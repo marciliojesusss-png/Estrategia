@@ -35,6 +35,7 @@ window.CAIXA_LOTERIAS_AUTH_USER = {$authUser};
 window.CAIXA_LOTERIAS_CSRF_TOKEN = {$csrfToken};
 window.CAIXA_LOTERIAS_IS_LOCAL = {$isLocal};
 window.CAIXA_LOTERIAS_ANO_REFERENCIA = {$anoReferencia};
+document.documentElement.setAttribute('data-ano-referencia', String({$anoReferencia}));
 window.CAIXA_LOTERIAS_ANO_URLS = {$anoUrls};
 window.APP_BASE_PATH = {$basePath};
 window.APP_PUBLIC_URL_PREFIX = {$publicPrefix};

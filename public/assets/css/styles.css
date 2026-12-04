@@ -6684,3 +6684,194 @@ select:disabled {
     color: var(--text-muted);
   }
 }
+
+/* Mandala estrategica 2027 */
+.mandala-2027 {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 8% 0%, rgba(17, 24, 232, 0.20), transparent 32%),
+    radial-gradient(circle at 92% 100%, rgba(242, 140, 40, 0.14), transparent 30%),
+    var(--bg-panel, #071426);
+  border: 1px solid var(--border-soft);
+}
+.mandala-2027::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(115deg, rgba(255, 255, 255, 0.04), transparent 36%, rgba(255, 255, 255, 0.025));
+}
+.mandala-2027 > * {
+  position: relative;
+  z-index: 1;
+}
+.mandala-2027__badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 58px;
+  padding: 6px 12px;
+  border: 1px solid rgba(17, 24, 232, 0.55);
+  border-radius: 999px;
+  color: #dce6ff;
+  background: rgba(17, 24, 232, 0.22);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+.mandala-2027__layout {
+  display: grid;
+  grid-template-columns: minmax(320px, 1.08fr) minmax(300px, 0.92fr);
+  gap: 34px;
+  align-items: center;
+}
+.mandala-2027__chart {
+  width: 100%;
+  max-width: 560px;
+  margin: 0 auto;
+}
+.mandala-2027__chart svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 16px 24px rgba(0, 0, 0, 0.25));
+}
+.mandala-2027__center-brand {
+  font-family: inherit;
+  font-size: 27px;
+  font-weight: 800;
+  fill: #0b2a6f;
+  letter-spacing: 0.02em;
+}
+.mandala-2027__center-sub {
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  fill: #0b2a6f;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.mandala-2027__sector-title {
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 800;
+  fill: #ffffff;
+}
+.mandala-2027__sector-title--dark {
+  fill: #0b2a6f;
+}
+.mandala-2027__numbers text {
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  fill: #0b2a6f;
+}
+.mandala-2027__legend {
+  display: grid;
+  gap: 12px;
+}
+.mandala-2027__pillar {
+  --mandala-color: #1118e8;
+  border: 1px solid var(--border-soft);
+  border-left: 6px solid var(--mandala-color);
+  border-radius: 14px;
+  padding: 12px 16px;
+  background: rgba(7, 20, 38, 0.62);
+}
+.mandala-2027__pillar header {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-bottom: 8px;
+}
+.mandala-2027__pillar header span {
+  color: var(--text-muted);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.mandala-2027__pillar h3 {
+  margin: 0;
+  color: var(--text-main);
+  font-size: 15px;
+}
+.mandala-2027__pillar ol {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.mandala-2027__pillar li {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  color: var(--text-main);
+  font-size: 12.5px;
+  line-height: 1.35;
+}
+.mandala-2027__objective-number {
+  flex: 0 0 22px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--mandala-color);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 800;
+}
+.mandala-2027__pillar--market { --mandala-color: #1118e8; }
+.mandala-2027__pillar--people { --mandala-color: #f28c28; }
+.mandala-2027__pillar--performance { --mandala-color: #0b2a6f; }
+.mandala-2027__pillar--integrity { --mandala-color: #7d9bc4; }
+.mandala-2027__pillar--integrity .mandala-2027__objective-number {
+  color: #0b2a6f;
+  background: #dbe4f3;
+}
+html[data-theme="light"] .mandala-2027 {
+  background:
+    radial-gradient(circle at 8% 0%, rgba(17, 24, 232, 0.10), transparent 34%),
+    radial-gradient(circle at 92% 100%, rgba(242, 140, 40, 0.10), transparent 30%),
+    #ffffff;
+}
+html[data-theme="light"] .mandala-2027__pillar {
+  background: #f7f9fc;
+}
+html[data-theme="light"] .mandala-2027__pillar h3,
+html[data-theme="light"] .mandala-2027__pillar li {
+  color: #10284b;
+}
+html[data-theme="light"] .mandala-2027__pillar header span {
+  color: #5f7390;
+}
+@media (max-width: 1100px) {
+  .mandala-2027__layout {
+    grid-template-columns: 1fr;
+  }
+  .mandala-2027__chart {
+    max-width: 520px;
+  }
+}
+@media (max-width: 640px) {
+  .mandala-2027 {
+    padding: 16px;
+  }
+  .mandala-2027__chart {
+    max-width: 420px;
+  }
+  .mandala-2027__pillar {
+    padding: 10px 12px;
+  }
+  .mandala-2027__pillar h3 {
+    font-size: 14px;
+  }
+  .mandala-2027__pillar li {
+    font-size: 12px;
+  }
+}
+html:not([data-ano-referencia="2027"]) .mandala-2027 { display: none !important; }

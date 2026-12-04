@@ -61,6 +61,95 @@
 
       <section id="executiveCards" class="executive-summary-grid" aria-label="Indicadores gerais"></section>
 
+      <section id="mandalaEstrategica2027" class="panel mandala-2027" data-ano="2027" aria-labelledby="mandala2027Title">
+        <div class="section-heading executive-section-heading">
+          <div>
+            <p class="eyebrow">Mandala estratégica</p>
+            <h2 id="mandala2027Title">Mandala CAIXA Loterias: 4 pilares e 7 objetivos</h2>
+            <p class="section-subtitle">Mapa estratégico do ciclo 2027.</p>
+          </div>
+          <span class="mandala-2027__badge">2027</span>
+        </div>
+
+        <div class="mandala-2027__layout">
+          <div class="mandala-2027__chart">
+            <svg viewBox="0 0 560 560" role="img" aria-labelledby="mandala2027SvgTitle">
+              <title id="mandala2027SvgTitle">Mandala CAIXA Loterias 2027 com quatro pilares e sete objetivos estratégicos</title>
+
+              <path d="M 280 50 A 230 230 0 0 1 510 280 L 400 280 A 120 120 0 0 0 280 160 Z" fill="#1118e8" stroke="#ffffff" stroke-width="4"/>
+              <path d="M 510 280 A 230 230 0 0 1 280 510 L 280 400 A 120 120 0 0 0 400 280 Z" fill="#f28c28" stroke="#ffffff" stroke-width="4"/>
+              <path d="M 280 510 A 230 230 0 0 1 50 280 L 160 280 A 120 120 0 0 0 280 400 Z" fill="#0b2a6f" stroke="#ffffff" stroke-width="4"/>
+              <path d="M 50 280 A 230 230 0 0 1 280 50 L 280 160 A 120 120 0 0 0 160 280 Z" fill="#dbe4f3" stroke="#ffffff" stroke-width="4"/>
+
+              <circle cx="280" cy="280" r="118" fill="#ffffff" stroke="#0b2a6f" stroke-width="3"/>
+              <text x="280" y="270" text-anchor="middle" class="mandala-2027__center-brand">CAIXA</text>
+              <text x="280" y="294" text-anchor="middle" class="mandala-2027__center-sub">Loterias</text>
+
+              <text x="390" y="145" text-anchor="middle" class="mandala-2027__sector-title">
+                <tspan x="390" dy="0">Mercado &amp;</tspan>
+                <tspan x="390" dy="18">Clientes</tspan>
+              </text>
+              <text x="405" y="395" text-anchor="middle" class="mandala-2027__sector-title mandala-2027__sector-title--dark">
+                <tspan x="405" dy="0">Pessoas &amp;</tspan>
+                <tspan x="405" dy="18">Cultura</tspan>
+              </text>
+              <text x="160" y="382" text-anchor="middle" class="mandala-2027__sector-title">
+                <tspan x="160" dy="0">Resultado,</tspan>
+                <tspan x="160" dy="16">Operação &amp;</tspan>
+                <tspan x="160" dy="16">Performance</tspan>
+              </text>
+              <text x="160" y="148" text-anchor="middle" class="mandala-2027__sector-title mandala-2027__sector-title--dark">
+                <tspan x="160" dy="0">Integridade &amp;</tspan>
+                <tspan x="160" dy="18">Sustentabilidade</tspan>
+              </text>
+
+              <g class="mandala-2027__numbers">
+                <g><circle cx="343" cy="43" r="16" fill="#ffffff" stroke="#0b2a6f" stroke-width="2"/><text x="343" y="48" text-anchor="middle">1</text></g>
+                <g><circle cx="510" cy="196" r="16" fill="#ffffff" stroke="#0b2a6f" stroke-width="2"/><text x="510" y="201" text-anchor="middle">2</text></g>
+                <g><circle cx="481" cy="420" r="16" fill="#ffffff" stroke="#0b2a6f" stroke-width="2"/><text x="481" y="425" text-anchor="middle">3</text></g>
+                <g><circle cx="322" cy="521" r="16" fill="#ffffff" stroke="#0b2a6f" stroke-width="2"/><text x="322" y="526" text-anchor="middle">4</text></g>
+                <g><circle cx="158" cy="492" r="16" fill="#ffffff" stroke="#0b2a6f" stroke-width="2"/><text x="158" y="497" text-anchor="middle">5</text></g>
+                <g><circle cx="50" cy="364" r="16" fill="#ffffff" stroke="#0b2a6f" stroke-width="2"/><text x="50" y="369" text-anchor="middle">6</text></g>
+                <g><circle cx="92" cy="122" r="16" fill="#ffffff" stroke="#0b2a6f" stroke-width="2"/><text x="92" y="127" text-anchor="middle">7</text></g>
+              </g>
+            </svg>
+          </div>
+
+          <div class="mandala-2027__legend">
+            <article class="mandala-2027__pillar mandala-2027__pillar--market">
+              <header><span>Pilar</span><h3>Mercado &amp; Clientes</h3></header>
+              <ol>
+                <li><span class="mandala-2027__objective-number">1</span><span>Expansão Phygital e Capilaridade de Canais</span></li>
+                <li><span class="mandala-2027__objective-number">2</span><span>Ecossistema &amp; Parcerias Estratégicas</span></li>
+              </ol>
+            </article>
+
+            <article class="mandala-2027__pillar mandala-2027__pillar--people">
+              <header><span>Pilar</span><h3>Pessoas &amp; Cultura</h3></header>
+              <ol>
+                <li><span class="mandala-2027__objective-number">3</span><span>Cultura Ágil e Alinhamento Institucional</span></li>
+              </ol>
+            </article>
+
+            <article class="mandala-2027__pillar mandala-2027__pillar--performance">
+              <header><span>Pilar</span><h3>Resultado, Operação &amp; Performance</h3></header>
+              <ol>
+                <li><span class="mandala-2027__objective-number">4</span><span>Modernização Tecnológica e Inteligência de Dados</span></li>
+                <li><span class="mandala-2027__objective-number">5</span><span>Performance Comercial e Intencionalidade de Vendas</span></li>
+                <li><span class="mandala-2027__objective-number">6</span><span>Eficiência Operacional</span></li>
+              </ol>
+            </article>
+
+            <article class="mandala-2027__pillar mandala-2027__pillar--integrity">
+              <header><span>Pilar</span><h3>Integridade &amp; Sustentabilidade</h3></header>
+              <ol>
+                <li><span class="mandala-2027__objective-number">7</span><span>Jogo Responsável &amp; Impacto Social</span></li>
+              </ol>
+            </article>
+          </div>
+        </div>
+      </section>
+
       <section id="executivePerformanceMap" class="panel executive-performance-map-panel" aria-labelledby="executivePerformanceMapTitle">
         <div class="section-heading executive-section-heading">
           <div>

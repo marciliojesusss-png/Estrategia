@@ -22,6 +22,7 @@ assert.match(reports, /ANO_REFERENCIA/);
 const summary = fs.readFileSync(path.join(root, 'views', 'frontend', 'resumo-executivo.php'), 'utf8');
 assert.match(summary, /\/assets\/vendor\/chart\.umd\.min\.js/);
 assert.doesNotMatch(summary, /cdn\.jsdelivr\.net/);
+assert.match(summary, /mandalaEstrategica2027/);
 
 const frontendTemplate = fs.readFileSync(path.join(root, 'templates', 'frontend.php'), 'utf8');
 assert.match(frontendTemplate, /preg_replace_callback/);
