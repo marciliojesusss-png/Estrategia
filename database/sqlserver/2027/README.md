@@ -1,0 +1,107 @@
+# Banco e carga inicial do ciclo 2027
+
+Este diretório contém os scripts para criar a base local `Estrategia_2027` e carregar o catálogo inicial do MVP.
+
+## Premissas do MVP
+
+- Unidades apuradoras e diretorias fictícias, com sufixo `-MVP`.
+- Preenchimento manual pela unidade apuradora.
+- Evidência obrigatória como documento anexado.
+- Periodicidade mensal para todos os indicadores.
+- Metas e cálculos automáticos serão carregados nas próximas etapas.
+
+## Ordem de execução
+
+Execute a partir da raiz do projeto, em uma instância local com permissão de `sysadmin`:
+
+```powershell
+# 1. Criar o banco e definir compatibilidade 130 (SQL Server 2016)
+sqlcmd -S ".\SQLEXPRESS01" -E -b -I -i ".\database\sqlserver\2027\01-criar-banco.sql"
+
+# 2. Aplicar o schema completo
+sqlcmd -S ".\SQLEXPRESS01" -E -b -I -d Estrategia_2027 -i ".\database\sqlserver\schema.sql"
+
+# 3. Carregar o catálogo e os acessos iniciais
+sqlcmd -S ".\SQLEXPRESS01" -E -b -I -f 65001 -d Estrategia_2027 -i ".\database\sqlserver\2027\seed-2027.sql"
+```
+
+O parâmetro `-I` é necessário porque o schema possui índices que exigem `QUOTED_IDENTIFIER ON`. O parâmetro `-f 65001` garante a leitura correta dos textos em UTF-8.
+
+## O que o seed cria
+
+- 4 pilares e 7 objetivos estratégicos.
+- 20 indicadores do ciclo 2027.
+- 20 regras de preenchimento manual (`manual_homologado`).
+- 20 frequências de cobrança operacional mensais.
+- 14 unidades (7 reais legadas + 7 fictícias `-MVP`).
+- 8 diretorias (4 reais legadas + 4 fictícias `-MVP`).
+- 7 grupos de preenchimento `GRP-*-MVP`.
+- 19 usuários: os 8 existentes copiados do banco 2026 e 11 usuários de teste do MVP.
+- 1 concessão de auditoria copiada do banco 2026.
+
+## Status da execução local
+
+Em 04/12/2026, a carga foi executada com sucesso em `LUKIN\SQLEXPRESS01`:
+
+- banco `Estrategia_2027` criado com compatibilidade `130`;
+- 23 tabelas e schema equivalentes ao banco de 2026;
+- 4 pilares, 7 objetivos, 20 indicadores, 20 regras, 20 frequências, 19 usuários, 11 grupos e 1 concessão;
+- login, dashboard e API testados com o banco 2027;
+- rascunho de teste criado e excluído pela unidade `TESTE_MVP_CLIENTES`; a tabela `lancamentos` permaneceu vazia.
+
+A auditoria contém dois eventos de teste (`lancamento_criado` e `lancamento_excluido`) referentes ao smoke test.
+
+## O que ainda não foi carregado
+
+- Metas mensais de 2027 e metas plurianuais 2028–2031.
+- Cálculos automáticos dos indicadores novos/substituídos.
+- Prazos de apuração de 2027.
+- Fechamentos do Conselho de Administração de 2027.
+- Iniciativas estratégicas de 2027.
+- Evidências e lançamentos reais.
+
+## Validação rápida
+
+```sql
+USE [Estrategia_2027];
+
+SELECT 'configuracoes' AS item, COUNT(*) AS total FROM dbo.configuracoes
+UNION ALL SELECT 'indicadores', COUNT(*) FROM dbo.indicadores
+UNION ALL SELECT 'usuarios', COUNT(*) FROM dbo.usuarios_acesso
+UNION ALL SELECT 'grupos', COUNT(*) FROM dbo.grupos_preenchimento;
+
+SELECT chave, (SELECT COUNT(*) FROM OPENJSON(valor_json)) AS itens
+FROM dbo.configuracoes
+WHERE chave IN ('pilares', 'objetivos', 'unidades', 'diretorias',
+                'frequenciasCobrancaOperacional', 'regrasIndicadores')
+ORDER BY chave;
+```
+
+Resultado esperado:
+
+| Item | Total |
+|---|---:|
+| Configurações | 12 |
+| Indicadores | 20 |
+| Usuários | 19 |
+| Grupos | 11 |
+| Pilares | 4 |
+| Objetivos | 7 |
+| Unidades | 14 |
+| Diretorias | 8 |
+| Frequências | 20 |
+| Regras | 20 |
+
+## Backup antes de qualquer alteração
+
+O banco 2026 deve ser preservado. Antes de executar qualquer script neste diretório, gere um backup com `COPY_ONLY` e `CHECKSUM` e valide com `RESTORE VERIFYONLY`, conforme [`docs/controle-sid-backups-sqlserver.md`](../../../docs/controle-sid-backups-sqlserver.md).
+
+## Segurança
+
+- Não versione arquivos `.bak` nem credenciais.
+- O seed não copia lançamentos, homologações, evidências ou auditoria do banco 2026.
+- O banco `Estrategia_2027` é uma base local de MVP; a publicação corporativa exige validação de nome, SIDs, permissões e backup pelo DBA.
+
+## Ambiente corporativo
+
+O seed usa `Estrategia.dbo.*` como origem dos usuários, grupos e concessões. No ambiente corporativo, o banco de 2026 pode ter outro nome, como `DB5319_IndicadoresEstrategicos`. Nesse caso, ajuste as referências entre bancos e valide o script com o DBA antes de executar. A criação do banco 2027 no servidor da CAIXA também depende de autorização, nome oficial e política de SIDs.

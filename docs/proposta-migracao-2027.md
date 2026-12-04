@@ -361,6 +361,26 @@ Considerando o início de 2027, o MVP é o caminho mais seguro para não bloquea
 6. Implementar o MVP e, em seguida, os cálculos completos.
 7. Após a aprovação da proposta, substituir os cadastros fictícios pelas unidades/diretorias reais e evoluir as integrações de dados.
 
+## 14. Status da execução local
+
+Em 04/12/2026, a primeira etapa da migração foi executada na instância local `LUKIN\SQLEXPRESS01`:
+
+- backup do banco `Estrategia` gerado em `C:\Program Files\Microsoft SQL Server\MSSQL13.SQLEXPRESS01\MSSQL\Backup\Estrategia_pre_2027_20261204.bak` e validado com `RESTORE VERIFYONLY`;
+- banco `Estrategia_2027` criado com compatibilidade `130` (SQL Server 2016);
+- schema aplicado: 23 tabelas, sem diferenças estruturais em relação ao banco de 2026;
+- catálogo inicial carregado: 4 pilares, 7 objetivos, 20 indicadores, 20 regras manuais e 20 frequências mensais;
+- 19 usuários, 11 grupos de preenchimento e 1 concessão de auditoria;
+- aplicação testada apontando para o banco 2027:
+  - login `200`;
+  - dashboard `200`;
+  - `/api/indicadores` retornou 20 indicadores para o administrador;
+  - escopos por unidade retornaram 3, 2, 4, 2, 3, 3 e 3 indicadores.
+- smoke test de lançamento: rascunho criado (`201`) e excluído (`200`) pela unidade `TESTE_MVP_CLIENTES`; a tabela `lancamentos` permaneceu vazia e a auditoria registrou os dois eventos de teste.
+
+A configuração local de produção não foi alterada; o teste usou `SQLSERVER_DATABASE=Estrategia_2027` apenas no processo de teste.
+
+Ainda pendentes: metas de 2027, cálculos automáticos, prazos de apuração, fechamentos do CA, iniciativas e evidências. O banco de 2026 permanece intacto.
+
 ## Anexos
 
 ### A. Arquivos de referência
