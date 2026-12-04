@@ -1216,6 +1216,11 @@ button:focus-visible {
   gap: 10px;
 }
 
+.gauges-pilares-grid--2027 {
+  grid-template-columns: repeat(4, minmax(105px, 160px));
+  justify-content: center;
+}
+
 .pilar-gauge-card {
   display: flex;
   min-height: 174px;
@@ -1375,6 +1380,11 @@ button:focus-visible {
 
   .gauges-pilares-grid {
     grid-template-columns: repeat(3, minmax(140px, 1fr));
+  }
+
+  .gauges-pilares-grid--2027 {
+    grid-template-columns: repeat(2, minmax(140px, 220px));
+    justify-content: center;
   }
 }
 

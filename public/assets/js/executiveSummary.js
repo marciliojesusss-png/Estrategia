@@ -1200,6 +1200,7 @@
   function renderPillarGauges(groups) {
     const target = document.getElementById("executivePillarGauges");
     if (!target) return;
+    target.classList.toggle("gauges-pilares-grid--2027", ANO_REFERENCIA === 2027);
     target.innerHTML = groups.map((group) => {
       const percent = Number(group.attainedPercentage || 0);
       const percentLabel = percent.toLocaleString("pt-BR", { maximumFractionDigits: percent % 1 ? 1 : 0 });
