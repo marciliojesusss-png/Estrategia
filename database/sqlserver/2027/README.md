@@ -26,6 +26,9 @@ sqlcmd -S ".\SQLEXPRESS01" -E -b -I -f 65001 -d Estrategia_2027 -i ".\database\s
 
 # 4. Carregar as metas provisórias de 2027 e a referência plurianual
 sqlcmd -S ".\SQLEXPRESS01" -E -b -I -f 65001 -d Estrategia_2027 -i ".\database\sqlserver\2027\03-metas-2027.sql"
+
+# 5. Carregar prazos de apuração e fechamentos provisórios do CA
+sqlcmd -S ".\SQLEXPRESS01" -E -b -I -f 65001 -d Estrategia_2027 -i ".\database\sqlserver\2027\04-prazos-fechamentos-2027.sql"
 ```
 
 O parâmetro `-I` é necessário porque o schema possui índices que exigem `QUOTED_IDENTIFIER ON`. O parâmetro `-f 65001` garante a leitura correta dos textos em UTF-8.
@@ -48,13 +51,23 @@ O parâmetro `-I` é necessário porque o schema possui índices que exigem `QUO
 - 100 metas plurianuais de referência (20 indicadores x 5 anos), armazenadas na configuração `metasPlurianuais`.
 - As metas mensais seguem a distribuição descrita em [`docs/especificacao-indicadores-2027.md`](../../../docs/especificacao-indicadores-2027.md).
 
+## O que o script de prazos cria
+
+- 12 prazos mensais de 2027: preenchimento até o dia 5 e homologação até o dia 15 do mês seguinte.
+- 4 fechamentos trimestrais provisórios do CA:
+  - 1TRI/2027 — fechamento 20/04/2027, reunião 30/04/2027;
+  - 2TRI/2027 — fechamento 20/07/2027, reunião 30/07/2027;
+  - 3TRI/2027 — fechamento 20/10/2027, reunião 30/10/2027;
+  - 4TRI/2027 — fechamento 20/01/2028, reunião 30/01/2028.
+- As datas são provisórias e devem ser substituídas pelo calendário oficial do CA.
+
 ## Status da execução local
 
 Em 04/12/2026, a carga foi executada com sucesso em `LUKIN\SQLEXPRESS01`:
 
 - banco `Estrategia_2027` criado com compatibilidade `130`;
 - 23 tabelas e schema equivalentes ao banco de 2026;
-- 4 pilares, 7 objetivos, 20 indicadores, 20 regras, 20 frequências, 240 metas mensais provisórias, 100 metas plurianuais, 19 usuários, 11 grupos e 1 concessão;
+- 4 pilares, 7 objetivos, 20 indicadores, 20 regras, 20 frequências, 240 metas mensais provisórias, 100 metas plurianuais, 12 prazos e 4 fechamentos trimestrais do CA, 19 usuários, 11 grupos e 1 concessão;
 - login, dashboard e API testados com o banco 2027;
 - rascunho de teste criado e excluído pela unidade `TESTE_MVP_CLIENTES`; a tabela `lancamentos` permaneceu vazia.
 
@@ -64,8 +77,7 @@ A auditoria contém dois eventos de teste (`lancamento_criado` e `lancamento_exc
 
 - Metas oficiais (as metas provisórias do MVP já estão carregadas).
 - Cálculos automáticos dos indicadores novos/substituídos.
-- Prazos de apuração de 2027.
-- Fechamentos do Conselho de Administração de 2027.
+- Calendário oficial de prazos e reuniões do CA (o provisório já está carregado).
 - Iniciativas estratégicas de 2027.
 - Evidências e lançamentos reais.
 
@@ -77,13 +89,14 @@ USE [Estrategia_2027];
 SELECT 'configuracoes' AS item, COUNT(*) AS total FROM dbo.configuracoes
 UNION ALL SELECT 'indicadores', COUNT(*) FROM dbo.indicadores
 UNION ALL SELECT 'usuarios', COUNT(*) FROM dbo.usuarios_acesso
-UNION ALL SELECT 'grupos', COUNT(*) FROM dbo.grupos_preenchimento;
+UNION ALL SELECT 'grupos', COUNT(*) FROM dbo.grupos_preenchimento
+UNION ALL SELECT 'prazos', COUNT(*) FROM dbo.prazos_apuracao;
 
 SELECT chave, (SELECT COUNT(*) FROM OPENJSON(valor_json)) AS itens
 FROM dbo.configuracoes
 WHERE chave IN ('pilares', 'objetivos', 'unidades', 'diretorias',
                 'frequenciasCobrancaOperacional', 'regrasIndicadores',
-                'metas', 'metasPlurianuais')
+                'metas', 'metasPlurianuais', 'fechamentosConselhoAdministracao')
 ORDER BY chave;
 ```
 
@@ -103,6 +116,8 @@ Resultado esperado:
 | Regras | 20 |
 | Metas mensais | 240 |
 | Metas plurianuais | 100 |
+| Prazos de apuração | 12 |
+| Fechamentos do CA | 4 |
 
 ## Backup antes de qualquer alteração
 
