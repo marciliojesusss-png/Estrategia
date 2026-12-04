@@ -1,5 +1,5 @@
 (function () {
-  const PILLAR_ORDER = [
+  const PILLAR_ORDER_2026 = [
     "Cliente no Centro",
     "Eficiência e Rentabilidade",
     "Tecnologia e Inovação",
@@ -18,6 +18,16 @@
   const VIEW_SCOPE = Object.freeze({ OWN: "own", GENERAL: "general" });
   const ANO_REFERENCIA = Number(window.CAIXA_LOTERIAS_ANO_REFERENCIA || 2026);
   const EXPECTED_GENERAL_INDICATOR_COUNT = ANO_REFERENCIA === 2027 ? 20 : 23;
+
+  function orderedPillars() {
+    if (ANO_REFERENCIA === 2026) return PILLAR_ORDER_2026;
+    const order = [];
+    (state.indicators || []).forEach((indicator) => {
+      const pillar = String(indicator?.pilar || "").trim();
+      if (pillar && !order.includes(pillar)) order.push(pillar);
+    });
+    return order;
+  }
   const SUMMARY_CARD_FILTERS = {
     atingido: { label: "Indicadores atingidos", situation: "Atingido" },
     abaixo_da_meta: { label: "Indicadores abaixo da meta", situation: "Abaixo da meta" },
@@ -970,7 +980,7 @@
     const values = {
       periodo: ["Mensal", "Trimestral", "Anual"],
       plano: ["Todos", ...["PEI", "PN"].filter((plan) => state.indicators.some((item) => item.plano === plan))],
-      pilar: ["Todos", ...PILLAR_ORDER.filter((pillar) => state.indicators.some((item) => item.pilar === pillar))],
+      pilar: ["Todos", ...orderedPillars().filter((pillar) => state.indicators.some((item) => item.pilar === pillar))],
       unidade: ["Todos", ...unique(state.indicators.map((item) => item.unidadeApuradora)).sort()],
       diretoria: ["Todos", ...unique(state.indicators.map((item) => item.diretoriaResponsavel)).sort()],
       status: ["Todos", "Não iniciado", ...unique(state.launches.map((item) => item.status)).filter((item) => item !== "Não iniciado")],
@@ -1121,9 +1131,10 @@
 
   function groupByPillar(results) {
     const represented = unique(results.map((item) => item.indicador.pilar));
+    const order = orderedPillars();
     const pillars = [
-      ...PILLAR_ORDER,
-      ...represented.filter((pillar) => !PILLAR_ORDER.includes(pillar))
+      ...order,
+      ...represented.filter((pillar) => !order.includes(pillar))
     ];
     return pillars.map((pillar) => {
       const items = results.filter((item) => item.indicador.pilar === pillar);
@@ -1637,9 +1648,10 @@
   function renderTable(results) {
     const target = document.getElementById("executiveTable");
     renderExecutiveTableHeader();
+    const pillarOrder = orderedPillars();
     const ordered = [...results].sort((a, b) => (
       (PLAN_ORDER[a.indicador.plano] || 99) - (PLAN_ORDER[b.indicador.plano] || 99) ||
-      PILLAR_ORDER.indexOf(a.indicador.pilar) - PILLAR_ORDER.indexOf(b.indicador.pilar) ||
+      pillarOrder.indexOf(a.indicador.pilar) - pillarOrder.indexOf(b.indicador.pilar) ||
       Number(a.indicador.numero) - Number(b.indicador.numero)
     ));
     document.getElementById("executiveResultCount").textContent = `${ordered.length} indicador${ordered.length === 1 ? "" : "es"}`;

@@ -256,6 +256,19 @@
         </select>
       </form>` : "";
     const themePreference = storedThemePreference();
+    const anoAtual = Number(window.CAIXA_LOTERIAS_ANO_REFERENCIA || 2026);
+    const anoUrls = window.CAIXA_LOTERIAS_ANO_URLS || {};
+    const yearOptions = [2026, 2027].map((year) => {
+      const configured = String(anoUrls[year] || "").trim() !== "";
+      return `<option value="${year}" ${year === anoAtual ? "selected" : ""} ${configured ? "" : "disabled"}>${year}</option>`;
+    }).join("");
+    const yearSelector = `
+      <label class="theme-preference year-preference" for="yearPreferenceSelect">
+        <span>Ano</span>
+        <select id="yearPreferenceSelect" aria-label="Ano de referência do sistema">
+          ${yearOptions}
+        </select>
+      </label>`;
     const themeSelector = `
       <label class="theme-preference" for="themePreferenceSelect">
         <span>Tema</span>
@@ -274,6 +287,7 @@
           <span class="header-chip">${escapeHtml(user.perfil)}</span>
           <span class="header-chip">${escapeHtml(user.unidadeApuradora || user.diretoriaResponsavel || "Escopo geral")}</span>
           ${administratorView}
+          ${yearSelector}
           ${themeSelector}
           <button class="secondary-action logout-button btn-sair" type="button">Sair</button>
         </div>
@@ -297,6 +311,18 @@
     });
     header.querySelector("#themePreferenceSelect")?.addEventListener("change", (event) => {
       applyTheme(event.target.value, { persist: true, notify: true });
+    });
+    header.querySelector("#yearPreferenceSelect")?.addEventListener("change", (event) => {
+      const year = Number(event.target.value);
+      const target = String(window.CAIXA_LOTERIAS_ANO_URLS?.[year] || "").replace(/\/$/, "");
+      if (!target) return;
+      const currentRoute = new URLSearchParams(window.location.search).get("route") || "resumo-executivo";
+      const safeRoutes = new Set([
+        "resumo-executivo", "visao-trimestral", "indicadores", "lancamentos",
+        "homologacao", "relatorios", "administracao", "auditoria"
+      ]);
+      const nextRoute = safeRoutes.has(currentRoute) ? currentRoute : "resumo-executivo";
+      window.location.href = `${target}/index.php?route=${encodeURIComponent(nextRoute)}`;
     });
 
     const content = document.querySelector(".content");

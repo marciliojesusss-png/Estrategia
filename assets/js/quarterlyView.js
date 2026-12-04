@@ -1,5 +1,5 @@
 (function () {
-  const PILLAR_ORDER = [
+  const PILLAR_ORDER_2026 = [
     "Cliente no Centro",
     "Eficiência e Rentabilidade",
     "Tecnologia e Inovação",
@@ -7,8 +7,19 @@
     "Sustentabilidade e Cidadania",
     "Atuação em Ecossistema"
   ];
+  const ANO_REFERENCIA = Number(window.CAIXA_LOTERIAS_ANO_REFERENCIA || 2026);
   const PLAN_ORDER = ["PEI", "PN"];
   let state = {};
+
+  function orderedPillars() {
+    if (ANO_REFERENCIA === 2026) return PILLAR_ORDER_2026;
+    const order = [];
+    (state.indicators || []).forEach((indicator) => {
+      const pillar = String(indicator?.pilar || "").trim();
+      if (pillar && !order.includes(pillar)) order.push(pillar);
+    });
+    return order;
+  }
 
   function unique(values) {
     return [...new Set(values.filter(Boolean))];
@@ -50,7 +61,7 @@
       ano: years.length ? years : ["2026"],
       trimestre: ["Todos", "1TRI", "2TRI", "3TRI", "4TRI"],
       plano: ["Todos", ...PLAN_ORDER.filter((plan) => state.indicators.some((item) => item.plano === plan))],
-      pilar: ["Todos", ...PILLAR_ORDER.filter((pillar) => state.indicators.some((item) => item.pilar === pillar))],
+      pilar: ["Todos", ...orderedPillars().filter((pillar) => state.indicators.some((item) => item.pilar === pillar))],
       unidade: ["Todos", ...unique(state.indicators.map((item) => item.unidadeApuradora)).sort()],
       diretoria: ["Todos", ...unique(state.indicators.map((item) => item.diretoriaResponsavel)).sort()],
       status: ["Todos", "Sem dados", "Documental", "Parcial", "Fechado"]
@@ -241,9 +252,10 @@
       return;
     }
     const plans = PLAN_ORDER.filter((plan) => rows.some((row) => row.indicator.plano === plan));
+    const pillarOrder = orderedPillars();
     target.innerHTML = plans.map((plan) => {
       const planRows = rows.filter((row) => row.indicator.plano === plan);
-      const pillars = PILLAR_ORDER.filter((pillar) => planRows.some((row) => row.indicator.pilar === pillar));
+      const pillars = pillarOrder.filter((pillar) => planRows.some((row) => row.indicator.pilar === pillar));
       return `
         <article class="strategic-plan strategic-plan-${plan.toLowerCase()}">
           <header class="strategic-plan-header">
@@ -256,7 +268,7 @@
               return `
                 <section class="strategic-pillar">
                   <header class="strategic-pillar-header">
-                    <div><span>Pilar ${PILLAR_ORDER.indexOf(pillar) + 1}</span><h4>${escapeHtml(pillar)}</h4></div>
+                    <div><span>Pilar ${pillarOrder.indexOf(pillar) + 1}</span><h4>${escapeHtml(pillar)}</h4></div>
                     <strong>${items.length}</strong>
                   </header>
                   ${renderTable(items, quarterNumbers, year)}

@@ -52,6 +52,8 @@ function config_apply_server_file($path)
         'app_version' => array('APP_VERSION'),
         'app_base_path' => array('APP_BASE_PATH'),
         'app_ano_referencia' => array('APP_ANO_REFERENCIA'),
+        'app_ano_2026_url' => array('APP_ANO_2026_URL'),
+        'app_ano_2027_url' => array('APP_ANO_2027_URL'),
         'db_host' => array('SQLSERVER_HOST', 'DB_HOST'),
         'db_database' => array('SQLSERVER_DATABASE', 'DB_DATABASE'),
         'db_auth_mode' => array('DB_AUTH_MODE'),
@@ -93,6 +95,8 @@ if ($anoReferencia < 2000 || $anoReferencia > 2100) {
     $anoReferencia = 2026;
 }
 define('APP_ANO_REFERENCIA', $anoReferencia);
+define('APP_ANO_2026_URL', rtrim((string) (getenv('APP_ANO_2026_URL') ?: ''), '/'));
+define('APP_ANO_2027_URL', rtrim((string) (getenv('APP_ANO_2027_URL') ?: ''), '/'));
 define('APP_DEBUG', filter_var(getenv('APP_DEBUG') ?: 'false', FILTER_VALIDATE_BOOLEAN));
 define('APP_KEY', getenv('APP_KEY') ?: '');
 define('APP_URL', rtrim(getenv('APP_URL') ?: '', '/'));

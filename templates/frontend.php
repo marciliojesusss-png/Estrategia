@@ -23,6 +23,10 @@ function render_frontend_page($viewFile)
     );
     $csrfToken = json_encode(Auth::csrfToken(), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);
     $basePath = json_encode(APP_BASE_PATH, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);
+    $anoUrls = json_encode(array(
+        2026 => defined('APP_ANO_2026_URL') ? APP_ANO_2026_URL : '',
+        2027 => defined('APP_ANO_2027_URL') ? APP_ANO_2027_URL : '',
+    ), JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);
     $publicPrefix = json_encode(app_public_url_prefix(), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);
     $logoutScript = e(asset_url('assets/js/logout-modal.js?v=LOGOUT-MODAL-001'));
     $authScript = <<<HTML
@@ -31,6 +35,7 @@ window.CAIXA_LOTERIAS_AUTH_USER = {$authUser};
 window.CAIXA_LOTERIAS_CSRF_TOKEN = {$csrfToken};
 window.CAIXA_LOTERIAS_IS_LOCAL = {$isLocal};
 window.CAIXA_LOTERIAS_ANO_REFERENCIA = {$anoReferencia};
+window.CAIXA_LOTERIAS_ANO_URLS = {$anoUrls};
 window.APP_BASE_PATH = {$basePath};
 window.APP_PUBLIC_URL_PREFIX = {$publicPrefix};
 window.normalizeAppRoute = function(route) {

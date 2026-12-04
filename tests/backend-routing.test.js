@@ -8,6 +8,17 @@ const dataStore = fs.readFileSync(path.join(root, 'assets', 'js', 'dataStore.js'
 assert.doesNotMatch(dataStore, /pathname\?\.endsWith\("\.php"\)/);
 assert.match(dataStore, /Boolean\(window\.CAIXA_LOTERIAS_AUTH_USER\)/);
 
+const appShell = fs.readFileSync(path.join(root, 'assets', 'js', 'app.js'), 'utf8');
+assert.match(appShell, /yearPreferenceSelect/);
+assert.match(appShell, /CAIXA_LOTERIAS_ANO_URLS/);
+const executiveSummary = fs.readFileSync(path.join(root, 'assets', 'js', 'executiveSummary.js'), 'utf8');
+assert.match(executiveSummary, /orderedPillars/);
+assert.doesNotMatch(executiveSummary, /PILLAR_ORDER\.filter/);
+const quarterlyView = fs.readFileSync(path.join(root, 'assets', 'js', 'quarterlyView.js'), 'utf8');
+assert.match(quarterlyView, /orderedPillars/);
+const reports = fs.readFileSync(path.join(root, 'assets', 'js', 'reports.js'), 'utf8');
+assert.match(reports, /ANO_REFERENCIA/);
+
 const summary = fs.readFileSync(path.join(root, 'views', 'frontend', 'resumo-executivo.php'), 'utf8');
 assert.match(summary, /\/assets\/vendor\/chart\.umd\.min\.js/);
 assert.doesNotMatch(summary, /cdn\.jsdelivr\.net/);

@@ -4,6 +4,8 @@ return array(
     'app_env' => 'local',
     'app_base_path' => '/estrategia',
     'app_ano_referencia' => 2026,
+    'app_ano_2026_url' => '',
+    'app_ano_2027_url' => '',
 
     'db_driver' => 'sqlsrv',
     'db_host' => 'DF7436SR439',

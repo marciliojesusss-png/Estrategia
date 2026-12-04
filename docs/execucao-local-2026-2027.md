@@ -12,6 +12,14 @@ As duas podem ficar abertas ao mesmo tempo. Para evitar colisão de cookies de s
 | 2026 | `http://127.0.0.1:8012/estrategia/` | `Estrategia` | 2026 |
 | 2027 | `http://localhost:8011/estrategia/` | `Estrategia_2027` | 2027 |
 
+## Seletor de ano no sistema
+
+O cabeçalho da aplicação possui um seletor **Ano** com as opções **2026** e **2027**. Ao alterar o valor, o sistema navega para a instância correspondente e mantém a rota atual quando ela existe nos dois ciclos.
+
+As URLs são definidas pelas variáveis `APP_ANO_2026_URL` e `APP_ANO_2027_URL` no processo do servidor. Se uma delas estiver vazia, a opção do ano correspondente fica desabilitada. Também é possível declarar `app_ano_2026_url` e `app_ano_2027_url` no `servidor.local.php`.
+
+Como as instâncias usam hosts diferentes para isolar as sessões, a troca de ano pode solicitar um novo login.
+
 ## Iniciar a instância de 2026
 
 Em um terminal PowerShell, a partir da raiz do projeto:
@@ -21,6 +29,8 @@ $env:SQLSERVER_DATABASE='Estrategia'
 $env:DB_DATABASE='Estrategia'
 $env:APP_ANO_REFERENCIA='2026'
 $env:APP_ENV='development'
+$env:APP_ANO_2026_URL='http://127.0.0.1:8012/estrategia'
+$env:APP_ANO_2027_URL='http://localhost:8011/estrategia'
 php -S 127.0.0.1:8012 -t public public/router.php
 ```
 
@@ -35,6 +45,8 @@ $env:SQLSERVER_DATABASE='Estrategia_2027'
 $env:DB_DATABASE='Estrategia_2027'
 $env:APP_ANO_REFERENCIA='2027'
 $env:APP_ENV='development'
+$env:APP_ANO_2026_URL='http://127.0.0.1:8012/estrategia'
+$env:APP_ANO_2027_URL='http://localhost:8011/estrategia'
 php -S 127.0.0.1:8011 -t public public/router.php
 ```
 
