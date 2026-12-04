@@ -18,7 +18,7 @@ final class ExportacaoJsonService
                 'modo' => 'php_sqlserver',
                 'banco' => 'SQL Server',
                 'dataExportacao' => date('c'),
-                'anoReferencia' => 2026,
+                'anoReferencia' => defined('APP_ANO_REFERENCIA') ? APP_ANO_REFERENCIA : 2026,
             ],
             'indicadores' => $data['indicadores'],
             'lancamentos' => $data['lancamentos'],

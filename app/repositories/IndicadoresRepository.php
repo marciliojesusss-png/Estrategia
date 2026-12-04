@@ -159,6 +159,7 @@ final class IndicadoresRepository
             'id' => ctype_digit($id) ? (int) $id : $id,
             'numero' => (int) (isset($row['numero']) ? $row['numero'] : $row['id']),
             'indicador' => $row['nome'], 'nome' => $row['nome'], 'plano' => $row['plano'], 'pilar' => $row['pilar'],
+            'objetivoEstrategico' => isset($row['objetivo_estrategico']) ? $row['objetivo_estrategico'] : null,
             'unidadeApuradora' => $row['unidade_apuradora'], 'diretoriaResponsavel' => $row['diretoria_responsavel'],
             'periodicidade' => $row['periodicidade'], 'unidadeMedida' => $row['unidade_medida'],
             'tipoCalculo' => $row['tipo_calculo'], 'tipoConsolidacao' => $row['tipo_consolidacao'],

@@ -3,6 +3,7 @@
 return array(
     'app_env' => 'development',
     'app_base_path' => '/estrategia',
+    'app_ano_referencia' => 2026,
 
     'db_driver' => 'sqlsrv',
     'db_host' => 'localhost',

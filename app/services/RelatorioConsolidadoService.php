@@ -43,7 +43,7 @@ final class RelatorioConsolidadoService
     {
         $position = isset($source['posicao']) ? strtolower(trim((string) $source['posicao'])) : 'ultima';
         if (!in_array($position, array('ultima', 'competencia', 'trimestre'), true)) $position = 'ultima';
-        $year = isset($source['ano']) && ctype_digit((string) $source['ano']) ? (int) $source['ano'] : 2026;
+        $year = isset($source['ano']) && ctype_digit((string) $source['ano']) ? (int) $source['ano'] : (defined('APP_ANO_REFERENCIA') ? APP_ANO_REFERENCIA : 2026);
         $competence = isset($source['competencia']) && preg_match('/^\d{4}-(0[1-9]|1[0-2])$/', (string) $source['competencia'])
             ? (string) $source['competencia'] : '';
         $quarter = isset($source['trimestre']) && preg_match('/^[1-4]$/', (string) $source['trimestre'])

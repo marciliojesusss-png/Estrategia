@@ -28,7 +28,7 @@ final class RelatorioGovernancaService
         foreach ($input as $key => $value) {
             if (!in_array((string) $key, $known, true)) throw new InvalidArgumentException('Parametro de filtro desconhecido: ' . $key . '.');
         }
-        $year = isset($input['ano']) && ctype_digit((string) $input['ano']) ? (int) $input['ano'] : 2026;
+        $year = isset($input['ano']) && ctype_digit((string) $input['ano']) ? (int) $input['ano'] : (defined('APP_ANO_REFERENCIA') ? APP_ANO_REFERENCIA : 2026);
         if ($year < 2000 || $year > 2100) throw new InvalidArgumentException('Exercicio invalido.');
         $competence = self::clean($input, 'competencia', 7);
         if ($competence !== '' && !preg_match('/^\d{4}-(0[1-9]|1[0-2])$/', $competence)) throw new InvalidArgumentException('Competencia invalida.');

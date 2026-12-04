@@ -370,6 +370,8 @@ Em 04/12/2026, a primeira etapa da migração foi executada na instância local 
 - schema aplicado: 23 tabelas, sem diferenças estruturais em relação ao banco de 2026;
 - catálogo inicial carregado: 4 pilares, 7 objetivos, 20 indicadores, 20 regras manuais, 20 frequências mensais, 240 metas mensais provisórias, 100 metas plurianuais, 12 prazos de apuração e 4 fechamentos trimestrais do CA;
 - especificação dos 20 indicadores registrada em `docs/especificacao-indicadores-2027.md`;
+- código ajustado para usar `APP_ANO_REFERENCIA` nos relatórios e exportação, mantendo 2026 como padrão;
+- API de indicadores passou a expor `objetivoEstrategico` quando a coluna existe;
 - 19 usuários, 11 grupos de preenchimento e 1 concessão de auditoria;
 - aplicação testada apontando para o banco 2027:
   - login `200`;
@@ -379,6 +381,10 @@ Em 04/12/2026, a primeira etapa da migração foi executada na instância local 
 - smoke test de lançamento: rascunho criado (`201`) e excluído (`200`) pela unidade `TESTE_MVP_CLIENTES`; a tabela `lancamentos` permaneceu vazia e a auditoria registrou os dois eventos de teste.
 
 A configuração local de produção não foi alterada; o teste usou `SQLSERVER_DATABASE=Estrategia_2027` apenas no processo de teste.
+
+### 14.1 Correção de segurança
+
+O arquivo `app/config/servidor.example.php` continha uma senha SQL em texto claro. A senha foi removida do exemplo e substituída por valor vazio. Como o arquivo já estava versionado, a credencial deve ser rotacionada no ambiente corporativo e o histórico do Git deve ser tratado conforme a política de segurança.
 
 Ainda pendentes: metas oficiais (as provisórias já estão carregadas), cálculos automáticos, calendário oficial de prazos e reuniões do CA (o provisório já está carregado), iniciativas e evidências. O banco de 2026 permanece intacto.
 

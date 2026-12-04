@@ -51,6 +51,7 @@ function config_apply_server_file($path)
         'app_env' => array('APP_ENV'),
         'app_version' => array('APP_VERSION'),
         'app_base_path' => array('APP_BASE_PATH'),
+        'app_ano_referencia' => array('APP_ANO_REFERENCIA'),
         'db_host' => array('SQLSERVER_HOST', 'DB_HOST'),
         'db_database' => array('SQLSERVER_DATABASE', 'DB_DATABASE'),
         'db_auth_mode' => array('DB_AUTH_MODE'),
@@ -87,6 +88,11 @@ function config_apply_server_file($path)
 config_apply_server_file(APP_ROOT . '/app/config/servidor.local.php');
 define('APP_VERSION', getenv('APP_VERSION') ?: '1.0.0');
 define('APP_ENV', getenv('APP_ENV') ?: 'production');
+$anoReferencia = (int) (getenv('APP_ANO_REFERENCIA') ?: 2026);
+if ($anoReferencia < 2000 || $anoReferencia > 2100) {
+    $anoReferencia = 2026;
+}
+define('APP_ANO_REFERENCIA', $anoReferencia);
 define('APP_DEBUG', filter_var(getenv('APP_DEBUG') ?: 'false', FILTER_VALIDATE_BOOLEAN));
 define('APP_KEY', getenv('APP_KEY') ?: '');
 define('APP_URL', rtrim(getenv('APP_URL') ?: '', '/'));

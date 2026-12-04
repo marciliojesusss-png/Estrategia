@@ -67,6 +67,7 @@ Em 04/12/2026, a carga foi executada com sucesso em `LUKIN\SQLEXPRESS01`:
 
 - banco `Estrategia_2027` criado com compatibilidade `130`;
 - 23 tabelas e schema equivalentes ao banco de 2026;
+- código com `APP_ANO_REFERENCIA` e exposição de `objetivoEstrategico` na API, mantendo 2026 como padrão;
 - 4 pilares, 7 objetivos, 20 indicadores, 20 regras, 20 frequências, 240 metas mensais provisórias, 100 metas plurianuais, 12 prazos e 4 fechamentos trimestrais do CA, 19 usuários, 11 grupos e 1 concessão;
 - login, dashboard e API testados com o banco 2027;
 - rascunho de teste criado e excluído pela unidade `TESTE_MVP_CLIENTES`; a tabela `lancamentos` permaneceu vazia.
@@ -118,6 +119,26 @@ Resultado esperado:
 | Metas plurianuais | 100 |
 | Prazos de apuração | 12 |
 | Fechamentos do CA | 4 |
+
+## Configuração da aplicação 2027
+
+No deployment 2027, o `app/config/servidor.local.php` deve apontar para o banco novo e informar o ano de referência:
+
+```php
+return array(
+    'app_env' => 'production',
+    'app_base_path' => '/estrategia2027',
+    'app_ano_referencia' => 2027,
+    'db_driver' => 'sqlsrv',
+    'db_host' => 'SERVIDOR_SQL',
+    'db_database' => 'Estrategia_2027',
+    'db_auth_mode' => 'integrated',
+    'auth_provider' => 'legacy_file',
+    'auth_require_caixa_loterias_unit' => true,
+);
+```
+
+O código usa `APP_ANO_REFERENCIA` como padrão nos relatórios e na exportação. Sem a chave, o padrão continua sendo 2026 para preservar o comportamento atual.
 
 ## Backup antes de qualquer alteração
 

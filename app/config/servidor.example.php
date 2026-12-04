@@ -3,13 +3,15 @@
 return array(
     'app_env' => 'local',
     'app_base_path' => '/estrategia',
+    'app_ano_referencia' => 2026,
 
     'db_driver' => 'sqlsrv',
     'db_host' => 'DF7436SR439',
     'db_database' => 'DB5319_Monitoramento_Estrategia',
     'db_auth_mode' => 'sql',
     'db_username' => 's531902',
-    'db_password' => 'Gelot02',
+    // Nunca versione a senha real. Preencha apenas no servidor.local.php.
+    'db_password' => '',
 
     'auth_provider' => 'legacy_file',
     'ldap_legacy_path' => dirname(APP_ROOT) . '/acessoldap/LDAP.php',

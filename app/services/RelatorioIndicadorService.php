@@ -38,7 +38,7 @@ final class RelatorioIndicadorService
         if ($indicatorId === '' || strlen($indicatorId) > 100) {
             throw new InvalidArgumentException('Indicador invalido.');
         }
-        $year = isset($filters['ano']) && ctype_digit((string) $filters['ano']) ? (int) $filters['ano'] : 2026;
+        $year = isset($filters['ano']) && ctype_digit((string) $filters['ano']) ? (int) $filters['ano'] : (defined('APP_ANO_REFERENCIA') ? APP_ANO_REFERENCIA : 2026);
         if ($year < 2000 || $year > 2100) throw new InvalidArgumentException('Exercicio invalido.');
 
         $indicator = $this->indicadores->find($indicatorId);
