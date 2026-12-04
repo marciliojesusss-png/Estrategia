@@ -38,6 +38,9 @@ sqlcmd -S ".\SQLEXPRESS01" -E -b -I -f 65001 -d Estrategia_2027 -i ".\database\s
 
 # 8. Habilitar os primeiros cálculos automáticos (Arrecadação Total, Push e WLA)
 sqlcmd -S ".\SQLEXPRESS01" -E -b -I -f 65001 -d Estrategia_2027 -i ".\database\sqlserver\2027\07-regras-calculos-2027.sql"
+
+# 9. Habilitar Arrecadação de Base e os marcos ponderados
+sqlcmd -S ".\SQLEXPRESS01" -E -b -I -f 65001 -d Estrategia_2027 -i ".\database\sqlserver\2027\08-regras-calculos-2027-2.sql"
 ```
 
 O parâmetro `-I` é necessário porque o schema possui índices que exigem `QUOTED_IDENTIFIER ON`. O parâmetro `-f 65001` garante a leitura correta dos textos em UTF-8.
@@ -85,17 +88,21 @@ O parâmetro `-I` é necessário porque o schema possui índices que exigem `QUO
 
 ## Cálculos automáticos já habilitados
 
-O script `07-regras-calculos-2027.sql` ativa os primeiros três cálculos:
+Os scripts `07-regras-calculos-2027.sql` e `08-regras-calculos-2027-2.sql` ativam oito cálculos:
 
 | Indicador | Tipo | Fórmula/resultado |
 |---|---|---|
 | 25 — Arrecadação Total | `soma_arrecadacao_total` | Soma dos componentes de arrecadação informados |
 | 29 — Taxa de Conversão de Ofertas de Push | `taxa_conversao_push` | (conversão tratamento − controle) ÷ controle |
 | 31 — Iniciativas rumo ao Nível 4 da WLA | `percentual_conclusao_iniciativas` | iniciativas concluídas ÷ mapeadas |
+| 26 — Arrecadação de Base | `arrecadacao_base` | arrecadação bruta − exclusões de acumulados/especiais |
+| 24 — Inovação em Desenvolvimento de TI | `percentual_execucao_marcos` | percentual de execução dos marcos |
+| 27 — Ampliação da Capacidade de Novos Negócios | `percentual_execucao_marcos` | percentual de execução dos marcos |
+| 28 — Inovação do Canal Digital | `percentual_execucao_marcos` | percentual ponderado dos marcos |
+| 30 — Eficiência de Processos | `percentual_execucao_marcos` | percentual ponderado dos marcos |
 
-Os demais 17 indicadores continuam em preenchimento manual no MVP. Os próximos cálculos automáticos previstos são:
-Clientes Ativos, Arrecadação via Ecossistema, Inovação em Desenvolvimento de TI, Arrecadação de Base,
-Ampliação da Capacidade de Novos Negócios, Inovação do Canal Digital e Eficiência de Processos.
+Os demais 12 indicadores continuam em preenchimento manual no MVP. Os próximos cálculos automáticos previstos são
+**Clientes Ativos em Canais Digitais** e **Arrecadação via Ecossistema**, que exigem tratamento específico das regras de 2026.
 
 ## Comportamento do frontend em 2027
 
@@ -112,7 +119,7 @@ Em 04/12/2026, a carga foi executada com sucesso em `LUKIN\SQLEXPRESS01`:
 - código com `APP_ANO_REFERENCIA` e exposição de `objetivoEstrategico` na API, mantendo 2026 como padrão;
 - 4 pilares, 7 objetivos, 20 indicadores, 20 regras, 20 frequências, 240 metas mensais provisórias, 100 metas plurianuais, 12 prazos, 4 fechamentos trimestrais do CA, 19 usuários, 11 grupos e 1 concessão;
 - 240 competências de lançamento criadas para 2027, todas em aberto para preenchimento;
-- primeiros 3 cálculos automáticos habilitados: Arrecadação Total, Taxa de Conversão de Push e Iniciativas WLA;
+- primeiros 8 cálculos automáticos habilitados: Arrecadação Total, Push, WLA, Arrecadação de Base, Inovação em TI, Ampliação de Novos Negócios, Inovação do Canal Digital e Eficiência de Processos;
 - unidades de medida corrigidas para `moeda`, `percentual`, `inteiro` e `pontos`;
 - frontend ciente de `APP_ANO_REFERENCIA`, usando os dados do banco quando o ano é 2027;
 - login, dashboard e API testados com o banco 2027;
@@ -123,7 +130,7 @@ A auditoria contém dois eventos de teste (`lancamento_criado` e `lancamento_exc
 ## O que ainda não foi carregado
 
 - Metas oficiais (as metas provisórias do MVP já estão carregadas).
-- Cálculos automáticos restantes: Clientes Ativos, Ecossistema, Inovação em TI, Arrecadação de Base, Ampliação de Novos Negócios, Inovação do Canal Digital e Eficiência de Processos.
+- Cálculos automáticos restantes: Clientes Ativos em Canais Digitais e Arrecadação via Ecossistema.
 - Calendário oficial de prazos e reuniões do CA (o provisório já está carregado).
 - Iniciativas estratégicas de 2027.
 - Preenchimento real das competências e evidências (as 240 linhas estão criadas e vazias).

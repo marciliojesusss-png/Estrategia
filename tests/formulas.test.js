@@ -2606,6 +2606,50 @@ const wla = formulas.calcularIndicador(
 closeTo(wla.resultadoMensal, 0.75);
 closeTo(wla.percentualAtingidoMensal, 1);
 
+
+const regraArrecadacaoBase = {
+  indicadorId: 26,
+  tipoCalculo: "arrecadacao_base",
+  unidadeMedida: "moeda",
+  parametrosCalculo: {},
+  camposEntrada: []
+};
+const arrecadacaoBase = formulas.calcularIndicador(
+  indicador(26, "Arrecadação de Base"),
+  regraArrecadacaoBase,
+  {
+    mes: 1,
+    metaReferencia: 1558333333.33,
+    camposEntrada: {
+      arrecadacaoBrutaPrognosticos: 1600000000,
+      exclusoesAcumuladosEspeciais: 41666666.67
+    }
+  },
+  []
+);
+closeTo(arrecadacaoBase.resultadoMensal, 1558333333.33, 1);
+closeTo(arrecadacaoBase.percentualAtingidoMensal, 1);
+
+const regraMarcos = {
+  indicadorId: 24,
+  tipoCalculo: "percentual_execucao_marcos",
+  unidadeMedida: "percentual",
+  parametrosCalculo: {},
+  camposEntrada: []
+};
+const marcos = formulas.calcularIndicador(
+  indicador(24, "Inovação em Desenvolvimento de TI"),
+  regraMarcos,
+  {
+    mes: 1,
+    metaReferencia: 0.125,
+    camposEntrada: { percentualExecucao: "12,5" }
+  },
+  []
+);
+closeTo(marcos.resultadoMensal, 0.125);
+closeTo(marcos.percentualAtingidoMensal, 1);
+
 console.log("Testes de fórmulas OK");
 
 

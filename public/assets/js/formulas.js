@@ -3007,6 +3007,36 @@
     return ok(resultado, resultado, percentual, percentual, regra.unidadeMedida);
   }
 
+  function calcularArrecadacaoBase(indicador, regra, lancamentoAtual) {
+    const required = validarObrigatorios(regra, lancamentoAtual);
+    if (required) return erro(required, regra.unidadeMedida);
+    const bruta = campo(lancamentoAtual, "arrecadacaoBrutaPrognosticos");
+    const exclusoes = campo(lancamentoAtual, "exclusoesAcumuladosEspeciais") ?? 0;
+    if (bruta === null) return erro("Informe a arrecadação bruta dos prognósticos.", regra.unidadeMedida);
+    const resultado = Math.max(0, bruta - exclusoes);
+    const meta = requireMeta(
+      lancamentoAtual.metaReferencia ?? lancamentoAtual.metaMensal ?? regra.metaAnualValor,
+      regra.unidadeMedida
+    );
+    if (meta.erro) return meta;
+    const percentual = resultado / meta;
+    return ok(resultado, resultado, percentual, percentual, regra.unidadeMedida);
+  }
+
+  function calcularPercentualExecucaoMarcos(indicador, regra, lancamentoAtual) {
+    const required = validarObrigatorios(regra, lancamentoAtual);
+    if (required) return erro(required, regra.unidadeMedida);
+    const resultado = normalizarPercentual(campo(lancamentoAtual, "percentualExecucao"));
+    if (resultado === null) return erro("Informe o percentual de execução dos marcos.", regra.unidadeMedida);
+    const meta = requireMeta(
+      lancamentoAtual.metaReferencia ?? lancamentoAtual.metaMensal ?? regra.metaAnualValor,
+      regra.unidadeMedida
+    );
+    if (meta.erro) return meta;
+    const percentual = resultado / meta;
+    return ok(resultado, resultado, percentual, percentual, regra.unidadeMedida);
+  }
+
   function calcularIndicador(indicador, regra, lancamentoAtual, lancamentosDoAno) {
     if (!regra) return erro("Indicador sem regra cadastrada.", indicador && indicador.unidadeMedida);
     switch (regra.tipoCalculo) {
@@ -3062,6 +3092,10 @@
         return calcularTaxaConversaoPush(indicador, regra, lancamentoAtual, lancamentosDoAno);
       case "percentual_conclusao_iniciativas":
         return calcularPercentualConclusaoIniciativas(indicador, regra, lancamentoAtual, lancamentosDoAno);
+      case "arrecadacao_base":
+        return calcularArrecadacaoBase(indicador, regra, lancamentoAtual);
+      case "percentual_execucao_marcos":
+        return calcularPercentualExecucaoMarcos(indicador, regra, lancamentoAtual);
       case "percentual_execucao_plano_acao":
         return calcularPercentualExecucaoPlanoAcao(indicador, regra, lancamentoAtual, lancamentosDoAno);
       case "participacao_ecossistema_com_cenarios":
@@ -3108,6 +3142,8 @@
     calcularSomaArrecadacaoTotal,
     calcularTaxaConversaoPush,
     calcularPercentualConclusaoIniciativas,
+    calcularArrecadacaoBase,
+    calcularPercentualExecucaoMarcos,
     calcularOfertasPersonalizadas,
     calcularReducaoGap,
     calcularCrescimentoMediaMensal,

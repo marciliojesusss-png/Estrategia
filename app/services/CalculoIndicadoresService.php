@@ -130,6 +130,10 @@ final class CalculoIndicadoresService
             $derivado = $this->taxaConversaoPush($regra, $atual);
         } elseif ($tipo === 'percentual_conclusao_iniciativas') {
             $derivado = $this->percentualConclusaoIniciativas($regra, $atual);
+        } elseif ($tipo === 'arrecadacao_base') {
+            $derivado = $this->arrecadacaoBase($regra, $atual);
+        } elseif ($tipo === 'percentual_execucao_marcos') {
+            $derivado = $this->percentualExecucaoMarcos($regra, $atual);
         }
         if ($derivado === null && in_array($tipo, array('razao_canais_digitais','razao_pix'), true)) {
             throw new DomainException('Componentes obrigatorios ausentes para o calculo oficial.');
@@ -409,6 +413,52 @@ final class CalculoIndicadoresService
         $meta = $this->metaCompetencia($regra, $atual);
         if (!$meta) {
             throw new DomainException('Meta de conclusao das iniciativas ausente.');
+        }
+        $percentual = $resultado / $meta;
+        return $this->resultado(
+            $resultado,
+            $resultado,
+            $meta,
+            $percentual,
+            $percentual >= 1 ? 'Atingido' : 'Abaixo da meta'
+        );
+    }
+
+    private function arrecadacaoBase(array $regra, array $atual): array
+    {
+        $inputs = $this->inputs($atual);
+        $bruta = $this->numero($inputs['arrecadacaoBrutaPrognosticos'] ?? null);
+        $exclusoes = $this->numero($inputs['exclusoesAcumuladosEspeciais'] ?? null);
+        if ($bruta === null) {
+            throw new DomainException('Informe a arrecadacao bruta dos prognosticos.');
+        }
+        $exclusoes = $exclusoes === null ? 0.0 : $exclusoes;
+        $resultado = max(0.0, $bruta - $exclusoes);
+        $meta = $this->metaCompetencia($regra, $atual);
+        if (!$meta) {
+            throw new DomainException('Meta da arrecadacao de base ausente.');
+        }
+        $percentual = $resultado / $meta;
+        return $this->resultado(
+            $resultado,
+            $resultado,
+            $meta,
+            $percentual,
+            $percentual >= 1 ? 'Atingido' : 'Abaixo da meta'
+        );
+    }
+
+    private function percentualExecucaoMarcos(array $regra, array $atual): array
+    {
+        $inputs = $this->inputs($atual);
+        $resultado = $this->percentualEntrada($inputs['percentualExecucao'] ?? null);
+        if ($resultado === null) {
+            throw new DomainException('Informe o percentual de execucao dos marcos.');
+        }
+        $resultado = max(0.0, min(1.0, $resultado));
+        $meta = $this->metaCompetencia($regra, $atual);
+        if (!$meta) {
+            throw new DomainException('Meta de execucao dos marcos ausente.');
         }
         $percentual = $resultado / $meta;
         return $this->resultado(

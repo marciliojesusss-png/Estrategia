@@ -371,7 +371,7 @@ Em 04/12/2026, a primeira etapa da migração foi executada na instância local 
 - catálogo inicial carregado: 4 pilares, 7 objetivos, 20 indicadores, 20 regras manuais, 20 frequências mensais, 240 metas mensais provisórias, 100 metas plurianuais, 12 prazos de apuração, 4 fechamentos trimestrais do CA e 240 competências de lançamento;
 - especificação dos 20 indicadores registrada em `docs/especificacao-indicadores-2027.md`;
 - unidades de medida dos indicadores e regras corrigidas para `moeda`, `percentual`, `inteiro` e `pontos`;
-- primeiros 3 cálculos automáticos habilitados: Arrecadação Total, Taxa de Conversão de Push e Iniciativas WLA;
+- primeiros 8 cálculos automáticos habilitados: Arrecadação Total, Push, WLA, Arrecadação de Base, Inovação em TI, Ampliação de Novos Negócios, Inovação do Canal Digital e Eficiência de Processos;
 - frontend ajustado para usar `APP_ANO_REFERENCIA` e não aplicar nomes, pilares e metas fixas de 2026 quando o ciclo é 2027;
 - código ajustado para usar `APP_ANO_REFERENCIA` nos relatórios e exportação, mantendo 2026 como padrão;
 - API de indicadores passou a expor `objetivoEstrategico` quando a coluna existe;
@@ -407,6 +407,7 @@ Ainda pendentes: metas oficiais (as provisórias já estão carregadas), cálcul
 - `database/sqlserver/2027/05-lancamentos-2027.sql`
 - `database/sqlserver/2027/06-corrige-unidades-2027.sql`
 - `database/sqlserver/2027/07-regras-calculos-2027.sql`
+- `database/sqlserver/2027/08-regras-calculos-2027-2.sql`
 - `docs/controle-sid-backups-sqlserver.md`
 - `docs/governanca-acessos.md`
 - `docs/grupos-preenchimento-e-auditor-caixa.md`
