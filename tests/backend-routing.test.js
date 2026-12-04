@@ -14,8 +14,6 @@ assert.match(appShell, /CAIXA_LOTERIAS_ANO_URLS/);
 const executiveSummary = fs.readFileSync(path.join(root, 'assets', 'js', 'executiveSummary.js'), 'utf8');
 assert.match(executiveSummary, /orderedPillars/);
 assert.doesNotMatch(executiveSummary, /PILLAR_ORDER\.filter/);
-assert.match(executiveSummary, /renderMandala2027/);
-assert.match(executiveSummary, /mandalaArcPath/);
 const quarterlyView = fs.readFileSync(path.join(root, 'assets', 'js', 'quarterlyView.js'), 'utf8');
 assert.match(quarterlyView, /orderedPillars/);
 const reports = fs.readFileSync(path.join(root, 'assets', 'js', 'reports.js'), 'utf8');
@@ -25,9 +23,6 @@ const summary = fs.readFileSync(path.join(root, 'views', 'frontend', 'resumo-exe
 assert.match(summary, /\/assets\/vendor\/chart\.umd\.min\.js/);
 assert.doesNotMatch(summary, /cdn\.jsdelivr\.net/);
 assert.match(summary, /mandalaEstrategica2027/);
-assert.match(summary, /data-mandala-pillar/);
-assert.match(summary, /data-mandala-sector-percent/);
-assert.match(summary, /data-mandala-legend-percent/);
 
 const frontendTemplate = fs.readFileSync(path.join(root, 'templates', 'frontend.php'), 'utf8');
 assert.match(frontendTemplate, /preg_replace_callback/);

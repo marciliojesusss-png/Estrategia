@@ -66,25 +66,20 @@
           <div>
             <p class="eyebrow">Mandala estratégica</p>
             <h2 id="mandala2027Title">Mandala CAIXA Loterias: 4 pilares e 7 objetivos</h2>
-            <p class="section-subtitle">Acompanhe o atingimento por pilar e clique em um setor para filtrar os indicadores.</p>
+            <p class="section-subtitle">Mapa estratégico do ciclo 2027.</p>
           </div>
           <span class="mandala-2027__badge">2027</span>
         </div>
 
         <div class="mandala-2027__layout">
-          <div class="mandala-2027__chart" id="mandala2027Chart">
-            <svg viewBox="0 0 560 560" role="group" aria-labelledby="mandala2027SvgTitle">
-              <title id="mandala2027SvgTitle">Mandala interativa CAIXA Loterias 2027 com o atingimento dos quatro pilares</title>
+          <div class="mandala-2027__chart">
+            <svg viewBox="0 0 560 560" role="img" aria-labelledby="mandala2027SvgTitle">
+              <title id="mandala2027SvgTitle">Mandala CAIXA Loterias 2027 com quatro pilares e sete objetivos estratégicos</title>
 
-              <path class="mandala-2027__sector mandala-2027__sector--market" data-mandala-pillar="Mercado &amp; Clientes" role="button" tabindex="0" aria-pressed="false" d="M 280 50 A 230 230 0 0 1 510 280 L 400 280 A 120 120 0 0 0 280 160 Z" fill="#1118e8" stroke="#ffffff" stroke-width="4"/>
-              <path class="mandala-2027__sector mandala-2027__sector--people" data-mandala-pillar="Pessoas &amp; Cultura" role="button" tabindex="0" aria-pressed="false" d="M 510 280 A 230 230 0 0 1 280 510 L 280 400 A 120 120 0 0 0 400 280 Z" fill="#f28c28" stroke="#ffffff" stroke-width="4"/>
-              <path class="mandala-2027__sector mandala-2027__sector--performance" data-mandala-pillar="Resultado, Operação &amp; Performance" role="button" tabindex="0" aria-pressed="false" d="M 280 510 A 230 230 0 0 1 50 280 L 160 280 A 120 120 0 0 0 280 400 Z" fill="#0b2a6f" stroke="#ffffff" stroke-width="4"/>
-              <path class="mandala-2027__sector mandala-2027__sector--integrity" data-mandala-pillar="Integridade &amp; Sustentabilidade" role="button" tabindex="0" aria-pressed="false" d="M 50 280 A 230 230 0 0 1 280 50 L 280 160 A 120 120 0 0 0 160 280 Z" fill="#dbe4f3" stroke="#ffffff" stroke-width="4"/>
-
-              <path class="mandala-2027__sector-progress" data-mandala-progress="Mercado &amp; Clientes" d="" fill="none" stroke="#91a7bd" stroke-width="9" stroke-linecap="round"/>
-              <path class="mandala-2027__sector-progress" data-mandala-progress="Pessoas &amp; Cultura" d="" fill="none" stroke="#91a7bd" stroke-width="9" stroke-linecap="round"/>
-              <path class="mandala-2027__sector-progress" data-mandala-progress="Resultado, Operação &amp; Performance" d="" fill="none" stroke="#91a7bd" stroke-width="9" stroke-linecap="round"/>
-              <path class="mandala-2027__sector-progress" data-mandala-progress="Integridade &amp; Sustentabilidade" d="" fill="none" stroke="#91a7bd" stroke-width="9" stroke-linecap="round"/>
+              <path d="M 280 50 A 230 230 0 0 1 510 280 L 400 280 A 120 120 0 0 0 280 160 Z" fill="#1118e8" stroke="#ffffff" stroke-width="4"/>
+              <path d="M 510 280 A 230 230 0 0 1 280 510 L 280 400 A 120 120 0 0 0 400 280 Z" fill="#f28c28" stroke="#ffffff" stroke-width="4"/>
+              <path d="M 280 510 A 230 230 0 0 1 50 280 L 160 280 A 120 120 0 0 0 280 400 Z" fill="#0b2a6f" stroke="#ffffff" stroke-width="4"/>
+              <path d="M 50 280 A 230 230 0 0 1 280 50 L 280 160 A 120 120 0 0 0 160 280 Z" fill="#dbe4f3" stroke="#ffffff" stroke-width="4"/>
 
               <circle cx="280" cy="280" r="118" fill="#ffffff" stroke="#0b2a6f" stroke-width="3"/>
               <text x="280" y="270" text-anchor="middle" class="mandala-2027__center-brand">CAIXA</text>
@@ -98,20 +93,15 @@
                 <tspan x="405" dy="0">Pessoas &amp;</tspan>
                 <tspan x="405" dy="18">Cultura</tspan>
               </text>
-              <text x="160" y="370" text-anchor="middle" class="mandala-2027__sector-title">
+              <text x="160" y="382" text-anchor="middle" class="mandala-2027__sector-title">
                 <tspan x="160" dy="0">Resultado,</tspan>
                 <tspan x="160" dy="16">Operação &amp;</tspan>
                 <tspan x="160" dy="16">Performance</tspan>
               </text>
-              <text x="160" y="142" text-anchor="middle" class="mandala-2027__sector-title mandala-2027__sector-title--dark">
+              <text x="160" y="148" text-anchor="middle" class="mandala-2027__sector-title mandala-2027__sector-title--dark">
                 <tspan x="160" dy="0">Integridade &amp;</tspan>
                 <tspan x="160" dy="18">Sustentabilidade</tspan>
               </text>
-
-              <text x="390" y="194" text-anchor="middle" class="mandala-2027__sector-percent" data-mandala-sector-percent="Mercado &amp; Clientes">--%</text>
-              <text x="405" y="448" text-anchor="middle" class="mandala-2027__sector-percent" data-mandala-sector-percent="Pessoas &amp; Cultura">--%</text>
-              <text x="160" y="438" text-anchor="middle" class="mandala-2027__sector-percent" data-mandala-sector-percent="Resultado, Operação &amp; Performance">--%</text>
-              <text x="160" y="194" text-anchor="middle" class="mandala-2027__sector-percent" data-mandala-sector-percent="Integridade &amp; Sustentabilidade">--%</text>
 
               <g class="mandala-2027__numbers">
                 <g><circle cx="343" cy="43" r="16" fill="#ffffff" stroke="#0b2a6f" stroke-width="2"/><text x="343" y="48" text-anchor="middle">1</text></g>
@@ -123,57 +113,26 @@
                 <g><circle cx="92" cy="122" r="16" fill="#ffffff" stroke="#0b2a6f" stroke-width="2"/><text x="92" y="127" text-anchor="middle">7</text></g>
               </g>
             </svg>
-            <p class="mandala-2027__hint">O anel externo indica o percentual de indicadores com meta atingida no período. Clique em um setor ou pilar para filtrar.</p>
-            <div class="mandala-2027__status-legend" aria-label="Legenda de atingimento da mandala">
-              <span><i class="is-ok"></i>Meta atingida</span>
-              <span><i class="is-attention"></i>Abaixo da meta</span>
-              <span><i class="is-progress"></i>Em acompanhamento</span>
-              <span><i class="is-neutral"></i>Sem dados</span>
-            </div>
           </div>
 
           <div class="mandala-2027__legend">
-            <article class="mandala-2027__pillar mandala-2027__pillar--market" data-mandala-pillar="Mercado &amp; Clientes" role="button" tabindex="0" aria-pressed="false">
-              <header>
-                <span class="mandala-2027__pillar-label">Pilar</span>
-                <div class="mandala-2027__pillar-heading">
-                  <h3>Mercado &amp; Clientes</h3>
-                  <span class="mandala-2027__pillar-score"><strong data-mandala-legend-percent>--%</strong><small data-mandala-status>Sem dados</small></span>
-                </div>
-              </header>
-              <div class="mandala-2027__pillar-bar" aria-hidden="true"><span data-mandala-bar></span></div>
-              <p class="mandala-2027__pillar-count" data-mandala-count>Sem dados no período</p>
+            <article class="mandala-2027__pillar mandala-2027__pillar--market">
+              <header><span>Pilar</span><h3>Mercado &amp; Clientes</h3></header>
               <ol>
                 <li><span class="mandala-2027__objective-number">1</span><span>Expansão Phygital e Capilaridade de Canais</span></li>
                 <li><span class="mandala-2027__objective-number">2</span><span>Ecossistema &amp; Parcerias Estratégicas</span></li>
               </ol>
             </article>
 
-            <article class="mandala-2027__pillar mandala-2027__pillar--people" data-mandala-pillar="Pessoas &amp; Cultura" role="button" tabindex="0" aria-pressed="false">
-              <header>
-                <span class="mandala-2027__pillar-label">Pilar</span>
-                <div class="mandala-2027__pillar-heading">
-                  <h3>Pessoas &amp; Cultura</h3>
-                  <span class="mandala-2027__pillar-score"><strong data-mandala-legend-percent>--%</strong><small data-mandala-status>Sem dados</small></span>
-                </div>
-              </header>
-              <div class="mandala-2027__pillar-bar" aria-hidden="true"><span data-mandala-bar></span></div>
-              <p class="mandala-2027__pillar-count" data-mandala-count>Sem dados no período</p>
+            <article class="mandala-2027__pillar mandala-2027__pillar--people">
+              <header><span>Pilar</span><h3>Pessoas &amp; Cultura</h3></header>
               <ol>
                 <li><span class="mandala-2027__objective-number">3</span><span>Cultura Ágil e Alinhamento Institucional</span></li>
               </ol>
             </article>
 
-            <article class="mandala-2027__pillar mandala-2027__pillar--performance" data-mandala-pillar="Resultado, Operação &amp; Performance" role="button" tabindex="0" aria-pressed="false">
-              <header>
-                <span class="mandala-2027__pillar-label">Pilar</span>
-                <div class="mandala-2027__pillar-heading">
-                  <h3>Resultado, Operação &amp; Performance</h3>
-                  <span class="mandala-2027__pillar-score"><strong data-mandala-legend-percent>--%</strong><small data-mandala-status>Sem dados</small></span>
-                </div>
-              </header>
-              <div class="mandala-2027__pillar-bar" aria-hidden="true"><span data-mandala-bar></span></div>
-              <p class="mandala-2027__pillar-count" data-mandala-count>Sem dados no período</p>
+            <article class="mandala-2027__pillar mandala-2027__pillar--performance">
+              <header><span>Pilar</span><h3>Resultado, Operação &amp; Performance</h3></header>
               <ol>
                 <li><span class="mandala-2027__objective-number">4</span><span>Modernização Tecnológica e Inteligência de Dados</span></li>
                 <li><span class="mandala-2027__objective-number">5</span><span>Performance Comercial e Intencionalidade de Vendas</span></li>
@@ -181,16 +140,8 @@
               </ol>
             </article>
 
-            <article class="mandala-2027__pillar mandala-2027__pillar--integrity" data-mandala-pillar="Integridade &amp; Sustentabilidade" role="button" tabindex="0" aria-pressed="false">
-              <header>
-                <span class="mandala-2027__pillar-label">Pilar</span>
-                <div class="mandala-2027__pillar-heading">
-                  <h3>Integridade &amp; Sustentabilidade</h3>
-                  <span class="mandala-2027__pillar-score"><strong data-mandala-legend-percent>--%</strong><small data-mandala-status>Sem dados</small></span>
-                </div>
-              </header>
-              <div class="mandala-2027__pillar-bar" aria-hidden="true"><span data-mandala-bar></span></div>
-              <p class="mandala-2027__pillar-count" data-mandala-count>Sem dados no período</p>
+            <article class="mandala-2027__pillar mandala-2027__pillar--integrity">
+              <header><span>Pilar</span><h3>Integridade &amp; Sustentabilidade</h3></header>
               <ol>
                 <li><span class="mandala-2027__objective-number">7</span><span>Jogo Responsável &amp; Impacto Social</span></li>
               </ol>
