@@ -38,6 +38,7 @@
 
   function ajustarIndicador(indicador) {
     if (!isIndicador7(indicador)) return indicador;
+    if (indicador.tipoCalculo && indicador.tipoCalculo !== "lucro_recorrente_mensal") return indicador;
     return Object.assign({}, indicador, {
       periodicidade: "Mensal",
       tipoCalculo: "lucro_recorrente_mensal",
@@ -50,6 +51,7 @@
 
   function ajustarRegra(regra) {
     if (!regra || Number(regra.indicadorId) !== INDICADOR_LUCRO_RECORRENTE_ID) return regra;
+    if (regra.tipoCalculo && regra.tipoCalculo !== "lucro_recorrente_mensal") return regra;
     return Object.assign({}, regra, {
       tipoCalculo: "lucro_recorrente_mensal",
       tipoConsolidacao: "ultima_posicao_mensal_homologada",

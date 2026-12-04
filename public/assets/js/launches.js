@@ -2219,8 +2219,14 @@
     if (Number(regra?.indicadorId) === 1) {
       indicator01CalculatedDetails(resultado).forEach((detail) => details.push(detail));
     }
-    if (Number(regra?.indicadorId) === 2 || regra?.tipoCalculo === "nota_pesquisa_nps") {
+    if (regra?.tipoCalculo === "nota_pesquisa_nps") {
       indicator02CalculatedDetails(resultado, lancamento).forEach((detail) => details.push(detail));
+    }
+    if (regra?.tipoCalculo === "nps_percentuais") {
+      const memoriaNps = lancamento?.camposEntrada || {};
+      details.push(["Promotores", Calculations.formatarPercentual(memoriaNps.percentualPromotores)]);
+      details.push(["Detratores", Calculations.formatarPercentual(memoriaNps.percentualDetratores)]);
+      details.push(["NPS calculado", Calculations.formatarValor(resultado?.resultadoMensal, "pontos")]);
     }
     if (Number(regra?.indicadorId) === 3 && regra?.tipoCalculo === "crescimento_media_mensal") {
       indicator03CalculatedDetails(resultado, lancamento).forEach((detail) => details.push(detail));

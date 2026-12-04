@@ -72,7 +72,8 @@
   ));
 
   function isIeoRule(regra) {
-    return Boolean(regra) && Number(regra.indicadorId) === INDICADOR_IEO_ID;
+    const tipo = regra && regra.tipoCalculo;
+    return Boolean(regra) && Number(regra.indicadorId) === INDICADOR_IEO_ID && (!tipo || tipo === "indice_inverso");
   }
 
   function competenciaKey(value) {

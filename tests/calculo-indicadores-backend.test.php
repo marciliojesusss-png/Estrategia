@@ -65,4 +65,51 @@ $calc22 = $service->calcular(array('id'=>22,'tipoCalculo'=>'arrecadacao_ecossist
 backend_calc_ok($calc22 !== null && abs($calc22['resultado_calculado'] - 13125000.0) < 0.01, 'Arrecadacao do ecossistema nao calculada.');
 backend_calc_ok(abs($calc22['percentual_atingido'] - 1.0) < 0.000001, 'Atingimento do ecossistema incorreto.');
 
+$rule2 = array('indicadorId'=>2,'tipoCalculo'=>'nps_percentuais','parametrosCalculo'=>array());
+$launch2 = array('id'=>'2','indicadorId'=>2,'ano'=>2027,'mes'=>1,'competencia'=>'2027-01',
+    'metaReferencia'=>61.0,'dados_entrada'=>array('percentualPromotores'=>0.81,'percentualDetratores'=>0.20));
+$calc2 = $service->calcular(array('id'=>2,'tipoCalculo'=>'nps_percentuais'),$rule2,$launch2,array());
+backend_calc_ok($calc2 !== null && abs($calc2['resultado_calculado'] - 61.0) < 0.01, 'NPS nao calculado.');
+backend_calc_ok(abs($calc2['percentual_atingido'] - 1.0) < 0.000001, 'Atingimento do NPS incorreto.');
+
+$rule6 = array('indicadorId'=>6,'tipoCalculo'=>'indice_eficiencia_operacional','parametrosCalculo'=>array());
+$launch6 = array('id'=>'6','indicadorId'=>6,'ano'=>2027,'mes'=>1,'competencia'=>'2027-01',
+    'metaReferencia'=>0.2355,'dados_entrada'=>array(
+        'despesasGeraisAdministrativasMes'=>100.0,
+        'despesasServicosPagamentosMes'=>85.5,
+        'outrasDespesasOperacionaisMes'=>50.0,
+        'receitasOperacionaisMes'=>1100.0,
+        'despesasTributosMes'=>100.0
+    ));
+$calc6 = $service->calcular(array('id'=>6,'tipoCalculo'=>'indice_eficiencia_operacional'),$rule6,$launch6,array());
+backend_calc_ok($calc6 !== null && abs($calc6['resultado_calculado'] - 0.2355) < 0.000001, 'IEO nao calculado.');
+backend_calc_ok(abs($calc6['percentual_atingido'] - 1.0) < 0.000001, 'Atingimento do IEO incorreto.');
+
+$rule7 = array('indicadorId'=>7,'tipoCalculo'=>'valor_mensal','parametrosCalculo'=>array());
+$launch7 = array('id'=>'7','indicadorId'=>7,'ano'=>2027,'mes'=>1,'competencia'=>'2027-01',
+    'metaReferencia'=>128333333.33,'dados_entrada'=>array('lucroLiquidoRecorrenteMes'=>128333333.33));
+$calc7 = $service->calcular(array('id'=>7,'tipoCalculo'=>'valor_mensal'),$rule7,$launch7,array());
+backend_calc_ok($calc7 !== null && abs($calc7['resultado_calculado'] - 128333333.33) < 0.01, 'Lucro recorrente nao calculado.');
+backend_calc_ok(abs($calc7['percentual_atingido'] - 1.0) < 0.000001, 'Atingimento do lucro recorrente incorreto.');
+
+$ratioCases = array(
+    array('id'=>13,'numerador'=>'mulheresGestorasMes','denominador'=>'totalGestoresMes','meta'=>0.40,'valor'=>array('mulheresGestorasMes'=>4,'totalGestoresMes'=>10)),
+    array('id'=>14,'numerador'=>'gestoresEnquadradosMes','denominador'=>'totalGestoresMes','meta'=>0.30,'valor'=>array('gestoresEnquadradosMes'=>3,'totalGestoresMes'=>10)),
+    array('id'=>15,'numerador'=>'empregadosConcluintesTrilha','denominador'=>'empregadosComFuncao','meta'=>0.90,'valor'=>array('empregadosConcluintesTrilha'=>90,'empregadosComFuncao'=>100)),
+);
+foreach ($ratioCases as $case) {
+    $rule = array('indicadorId'=>$case['id'],'tipoCalculo'=>'percentual_direto','parametrosCalculo'=>array(
+        'numeradorCampo'=>$case['numerador'],
+        'denominadorCampo'=>$case['denominador'],
+        'validarNumeradorAteDenominador'=>true,
+        'arredondarResultadoAntesAtingimento'=>true,
+        'casasDecimaisResultadoPercentual'=>2
+    ));
+    $launch = array('id'=>(string)$case['id'],'indicadorId'=>$case['id'],'ano'=>2027,'mes'=>1,'competencia'=>'2027-01',
+        'metaReferencia'=>$case['meta'],'dados_entrada'=>$case['valor']);
+    $calc = $service->calcular(array('id'=>$case['id'],'tipoCalculo'=>'percentual_direto'),$rule,$launch,array());
+    backend_calc_ok($calc !== null && abs($calc['resultado_calculado'] - $case['meta']) < 0.000001, 'Percentual direto nao calculado no indicador ' . $case['id'] . '.');
+    backend_calc_ok(abs($calc['percentual_atingido'] - 1.0) < 0.000001, 'Atingimento do percentual direto incorreto no indicador ' . $case['id'] . '.');
+}
+
 echo "calculo-indicadores-backend.test.php: ok\n";

@@ -21,8 +21,8 @@ usam preenchimento manual (`manual_homologado`) e evidência anexada.
 
 ## Cálculos automáticos implementados no MVP
 
-Os indicadores **3, 22, 24, 25, 26, 27, 28, 29, 30 e 31** já possuem cálculo automático no backend e no frontend.
-Os demais continuam com preenchimento manual nesta etapa.
+Os indicadores **2, 3, 6, 7, 13, 14, 15, 22, 24, 25, 26, 27, 28, 29, 30 e 31** já possuem cálculo automático no backend e no frontend.
+Os indicadores **4, 12, 16 e 18** continuam com preenchimento manual nesta etapa.
 
 ## Estratégia de metas provisórias
 
@@ -38,20 +38,20 @@ Os demais continuam com preenchimento manual nesta etapa.
 | ID | Plano | Indicador | Fórmula | Unidade | Meta 2027 | Campos de entrada | Cálculo |
 |---:|---|---|---|---|---|---|---|
 | 3 | PEI | Clientes Ativos em Canais Digitais | (Média móvel de 12 meses de clientes ativos no digital ÷ mesma média um ano antes − 1) × 100; a meta de 2027 é expressa em quantidade de clientes ativos (3,81 mi). | Clientes ativos (média móvel de 12 meses) e % sobre o ano anterior | 3,81 mi | Clientes ativos no digital no mês; mesma média de 12 meses do ano anterior; memória de cálculo. | Automático no MVP |
-| 2 | PEI | Índice de Satisfação de Clientes (NPS) | % promotores − % detratores | Pontos (−100 a 100) | 61 | % de promotores; % de detratores; NPS calculado; data-base e fonte da pesquisa. | Manual no MVP |
+| 2 | PEI | Índice de Satisfação de Clientes (NPS) | % promotores − % detratores | Pontos (−100 a 100) | 61 | % de promotores; % de detratores; NPS calculado; data-base e fonte da pesquisa. | Automático no MVP |
 | 22 | PEI | Arrecadação via Ecossistema | 2027: arrecadação via ecossistema no ano (R$); 2028–2031: (arrecadação no ano ÷ arrecadação no ano anterior − 1) × 100 | R$ (2027) e % (2028–2031) | R$ 157,5 mi | Arrecadação via ecossistema no mês; composição por LOTEX, novos jogos, canais e loterias estaduais. | Automático no MVP |
 | 12 | PEI | Clima Organizacional (GPTW) | Média geral da pesquisa GPTW (metodologia Index) | Média geral | 62 | Nota média da pesquisa GPTW; data-base e fonte. | Manual no MVP |
 | 24 | PEI | Inovação em Desenvolvimento de TI | (Etapa realizada ÷ etapa prevista) × 100, com pesos por etapa no ano | % | Lançar a plataforma com um novo produto de prognóstico numérico e migrar um produto do portfólio atual (75% no 1S e 25% no 2S) | Etapa/fase concluída; peso da etapa; evidência do marco; percentual do semestre. | Automático no MVP |
 | 25 | PEI | Arrecadação Total | Soma da arrecadação de todos os produtos de loterias no ano (R$) | R$ bilhões | R$ 28,05 bi | Arrecadação total do mês por produto; soma dos produtos. | Automático no MVP |
 | 26 | PEI | Arrecadação de Base | Arrecadação por concurso dos prognósticos numéricos, esportivos e especiais, excluindo concursos acumulados acima da normalidade de cada modalidade e concursos especiais, comparada ao ano anterior. | R$ bilhões | R$ 18,7 bi | Arrecadação por concurso; quantidade de acumulados por modalidade; exclusões de concursos especiais. | Automático no MVP |
-| 6 | PEI | Índice de Eficiência Operacional (IEO) | (Desp. G&A + serviços de pagamento + outras desp. operacionais) ÷ (receitas operacionais − tributos) × 100 | % | ≤ 23,55% | Despesas G&A; serviços de pagamento; outras despesas operacionais; receitas operacionais; tributos. | Manual no MVP |
-| 7 | PEI | Lucro Líquido Recorrente | Lucro líquido do exercício, excluídos os itens não recorrentes | R$ bilhões | R$ 1,54 bi | Lucro líquido do mês; itens não recorrentes excluídos. | Manual no MVP |
+| 6 | PEI | Índice de Eficiência Operacional (IEO) | (Desp. G&A + serviços de pagamento + outras desp. operacionais) ÷ (receitas operacionais − tributos) × 100 | % | ≤ 23,55% | Despesas G&A; serviços de pagamento; outras despesas operacionais; receitas operacionais; tributos. | Automático no MVP |
+| 7 | PEI | Lucro Líquido Recorrente | Lucro líquido do exercício, excluídos os itens não recorrentes | R$ bilhões | R$ 1,54 bi | Lucro líquido do mês; itens não recorrentes excluídos. | Automático no MVP |
 | 18 | PEI | Princípios de Jogo Responsável (RGF-WLA) | Nível de certificação RGF (Responsible Gaming Framework) obtido junto à World Lottery Association | Nível de certificação | Nível 3 | Nível RGF-WLA obtido; evidência da certificação. | Manual no MVP |
 | 4 | PN | Aprimoramento da Experiência do Cliente | (Melhorias entregues ÷ total de melhorias definidas para o ano) × 100 | % das melhorias definidas | 40% (6 de 15 ações) | Melhorias entregues; total de melhorias definidas; lista das 15 ações; aceite. | Manual no MVP |
 | 27 | PN | Ampliação da Capacidade de Novos Negócios | (Etapa realizada ÷ etapa prevista) × 100 | % | Uma contratação, parceria ou oportunidade de negócio em 2027 | Etapa realizada; etapa prevista; evidência da contratação, parceria ou oportunidade. | Automático no MVP |
-| 13 | PN | Mulheres Gestoras | (Mulheres gestoras ÷ total de gestores) × 100, apurado mensalmente | % | 40% | Mulheres gestoras; total de gestores; data-base. | Manual no MVP |
-| 14 | PN | Diversidade na Gestão | (Gestores pretos, pardos, amarelos ou indígenas e/ou PcD ÷ total de gestores) × 100, apurado mensalmente | % | 30% | Gestores pretos, pardos, amarelos, indígenas e/ou PcD; total de gestores; data-base. | Manual no MVP |
-| 15 | PN | Capacitação dos Empregados | (Empregados com função que concluíram a Trilha de Desenvolvimento ÷ total de empregados com função) × 100 | % | 90% | Empregados com função; concluintes da trilha de desenvolvimento. | Manual no MVP |
+| 13 | PN | Mulheres Gestoras | (Mulheres gestoras ÷ total de gestores) × 100, apurado mensalmente | % | 40% | Mulheres gestoras; total de gestores; data-base. | Automático no MVP |
+| 14 | PN | Diversidade na Gestão | (Gestores pretos, pardos, amarelos ou indígenas e/ou PcD ÷ total de gestores) × 100, apurado mensalmente | % | 30% | Gestores pretos, pardos, amarelos, indígenas e/ou PcD; total de gestores; data-base. | Automático no MVP |
+| 15 | PN | Capacitação dos Empregados | (Empregados com função que concluíram a Trilha de Desenvolvimento ÷ total de empregados com função) × 100 | % | 90% | Empregados com função; concluintes da trilha de desenvolvimento. | Automático no MVP |
 | 28 | PN | Inovação do Canal Digital de Loterias | M1 benchmark 15% + M2 diagnóstico 20% + M3 oportunidades 15% + M4 pelo menos 2 melhorias 25% OU M5 novo app 25% | % ponderado dos marcos | Benchmark, diagnóstico e oportunidades concluídos; pelo menos 2 melhorias implantadas ou novo app | Marcos M1 a M5; pesos; evidências de benchmark, diagnóstico, oportunidades, melhorias ou novo app. | Automático no MVP |
 | 29 | PN | Taxa de Conversão de Ofertas de Push | (Conversão de quem recebeu a oferta − conversão do grupo de controle) ÷ conversão do grupo de controle × 100 | % de conversão incremental sobre o grupo de controle | 1,5% de conversão incremental | Conversão do grupo de tratamento; conversão do grupo de controle; tamanho dos grupos. | Automático no MVP |
 | 30 | PN | Eficiência de Processos | M1 mapeamento 20% + M2 diagnóstico 25% + M3 propostas de melhoria ≥ 50% 25% + M4 melhorias implantadas ≥ 20% 30% | % ponderado dos marcos | Mapear e diagnosticar os processos críticos da CEOPL; propostas para ≥ 50%; implantar ≥ 20% | Marcos M1 a M4; processos mapeados; propostas; melhorias implantadas. | Automático no MVP |

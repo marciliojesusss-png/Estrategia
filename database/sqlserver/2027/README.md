@@ -8,7 +8,7 @@ Este diretório contém os scripts para criar a base local `Estrategia_2027` e c
 - Preenchimento manual pela unidade apuradora.
 - Evidência obrigatória como documento anexado.
 - Periodicidade mensal para todos os indicadores.
-- As metas provisórias já estão carregadas; os cálculos automáticos estão habilitados para 10 indicadores.
+- As metas provisórias já estão carregadas; os cálculos automáticos estão habilitados para 16 indicadores.
 
 ## Ordem de execução
 
@@ -44,6 +44,9 @@ sqlcmd -S ".\SQLEXPRESS01" -E -b -I -f 65001 -d Estrategia_2027 -i ".\database\s
 
 # 10. Habilitar Clientes Ativos e Arrecadação via Ecossistema
 sqlcmd -S ".\SQLEXPRESS01" -E -b -I -f 65001 -d Estrategia_2027 -i ".\database\sqlserver\2027\09-regras-calculos-2027-3.sql"
+
+# 11. Habilitar NPS, IEO, Lucro Recorrente e os indicadores de pessoas
+sqlcmd -S ".\SQLEXPRESS01" -E -b -I -f 65001 -d Estrategia_2027 -i ".\database\sqlserver\2027\10-regras-calculos-2027-4.sql"
 ```
 
 O parâmetro `-I` é necessário porque o schema possui índices que exigem `QUOTED_IDENTIFIER ON`. O parâmetro `-f 65001` garante a leitura correta dos textos em UTF-8.
@@ -91,12 +94,18 @@ O parâmetro `-I` é necessário porque o schema possui índices que exigem `QUO
 
 ## Cálculos automáticos já habilitados
 
-Os scripts `07-regras-calculos-2027.sql`, `08-regras-calculos-2027-2.sql` e `09-regras-calculos-2027-3.sql`
-ativam dez cálculos:
+Os scripts `07-regras-calculos-2027.sql`, `08-regras-calculos-2027-2.sql`, `09-regras-calculos-2027-3.sql` e `10-regras-calculos-2027-4.sql`
+ativam dezesseis cálculos:
 
 | Indicador | Tipo | Fórmula/resultado |
 |---|---|---|
+| 2 - Índice de Satisfação de Clientes (NPS) | `nps_percentuais` | (% promotores - % detratores) em pontos |
 | 3 — Clientes Ativos em Canais Digitais | `clientes_ativos_digitais` | quantidade informada no mês comparada à meta mensal |
+| 6 - Índice de Eficiência Operacional (IEO) | `indice_eficiencia_operacional` | despesas operacionais ÷ receitas líquidas de tributos |
+| 7 - Lucro Líquido Recorrente | `valor_mensal` | lucro líquido recorrente do mês comparado à meta |
+| 13 - Mulheres Gestoras | `percentual_direto` | mulheres gestoras ÷ total de gestores |
+| 14 - Diversidade na Gestão | `percentual_direto` | gestores enquadrados ÷ total de gestores |
+| 15 - Capacitação dos Empregados | `percentual_direto` | concluintes da trilha ÷ empregados com função |
 | 22 — Arrecadação via Ecossistema | `arrecadacao_ecossistema` | soma dos componentes LOTEX, novos jogos, canais, loterias estaduais e outras |
 | 24 — Inovação em Desenvolvimento de TI | `percentual_execucao_marcos` | percentual de execução dos marcos |
 | 25 — Arrecadação Total | `soma_arrecadacao_total` | Soma dos componentes de arrecadação informados |
@@ -107,7 +116,7 @@ ativam dez cálculos:
 | 30 — Eficiência de Processos | `percentual_execucao_marcos` | percentual ponderado dos marcos |
 | 31 — Iniciativas rumo ao Nível 4 da WLA | `percentual_conclusao_iniciativas` | iniciativas concluídas ÷ mapeadas |
 
-Os demais 10 indicadores continuam em preenchimento manual no MVP. Todos os cálculos automáticos previstos
+Os demais 4 indicadores (4, 12, 16 e 18) continuam em preenchimento manual no MVP. Todos os cálculos automáticos previstos
 para esta etapa foram implementados.
 
 ## Comportamento do frontend em 2027
@@ -125,7 +134,7 @@ Em 04/12/2026, a carga foi executada com sucesso em `LUKIN\SQLEXPRESS01`:
 - código com `APP_ANO_REFERENCIA` e exposição de `objetivoEstrategico` na API, mantendo 2026 como padrão;
 - 4 pilares, 7 objetivos, 20 indicadores, 20 regras, 20 frequências, 240 metas mensais provisórias, 100 metas plurianuais, 12 prazos, 4 fechamentos trimestrais do CA, 19 usuários, 11 grupos e 1 concessão;
 - 240 competências de lançamento criadas para 2027, todas em aberto para preenchimento;
-- 10 cálculos automáticos habilitados: Clientes Ativos, Ecossistema, Arrecadação Total, Push, WLA, Arrecadação de Base, Inovação em TI, Ampliação de Novos Negócios, Inovação do Canal Digital e Eficiência de Processos;
+- 16 cálculos automáticos habilitados: NPS, IEO, Lucro Recorrente, Mulheres Gestoras, Diversidade na Gestão, Capacitação, Clientes Ativos, Ecossistema, Arrecadação Total, Push, WLA, Arrecadação de Base, Inovação em TI, Ampliação de Novos Negócios, Inovação do Canal Digital e Eficiência de Processos;
 - unidades de medida corrigidas para `moeda`, `percentual`, `inteiro` e `pontos`;
 - frontend ciente de `APP_ANO_REFERENCIA`, usando os dados do banco quando o ano é 2027;
 - login, dashboard e API testados com o banco 2027;
@@ -151,7 +160,7 @@ $env:DB_DATABASE='Estrategia_2027'
 php tests\catalogo-2027.test.php
 ```
 
-O teste confere as 20 regras, as 240 metas e competências, a consistência de unidades e os 10 cálculos automáticos.
+O teste confere as 20 regras, as 240 metas e competências, a consistência de unidades e os 16 cálculos automáticos.
 Resultado esperado: `catalogo-2027.test.php: ok`.
 
 ## Homologação ponta a ponta

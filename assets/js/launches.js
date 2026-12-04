@@ -66,7 +66,9 @@
   }
 
   function isIndicator22Rule(regra) {
-    return regra?.tipoCalculo === "participacao_ecossistema_lotex" || Number(regra?.indicadorId) === 22;
+    return regra?.tipoCalculo === "participacao_ecossistema_lotex" ||
+      regra?.tipoCalculo === "participacao_ecossistema_com_cenarios" ||
+      (Number(regra?.indicadorId) === 22 && !regra?.tipoCalculo);
   }
 
   function indicator22IsClosure(lancamento) {
@@ -832,7 +834,7 @@
 
   function getDisplayMeta(regra, lancamento, metas = state.data?.metas || []) {
     const persistedMeta = lancamento?.metaReferencia ?? lancamento?.metaMensal ?? null;
-    if (Number(regra?.indicadorId) === 3) {
+    if (Number(regra?.indicadorId) === 3 && regra?.tipoCalculo === "crescimento_media_mensal") {
       const key = lancamento?.competencia || `${lancamento?.ano}-${String(lancamento?.mes).padStart(2, "0")}`;
       const canonical = regra?.parametrosCalculo?.metasCanonicasPorCompetencia || {};
       if (Object.prototype.hasOwnProperty.call(canonical, key)) return canonical[key];
@@ -933,7 +935,7 @@
         percentual: calculation?.percentualAtingidoOficialNPS ?? calculation?.percentualOficialNPS ?? calculation?.percentualAtingidoAnual ?? lancamento?.percentualAtingido ?? null
       };
     }
-    if (Number(regra?.indicadorId) === 3) {
+    if (Number(regra?.indicadorId) === 3 && regra?.tipoCalculo === "crescimento_media_mensal") {
       return {
         resultado: calculation?.resultadoOficialAnual ?? calculation?.resultadoAcumulado ?? lancamento?.resultadoOficialAnual ?? lancamento?.resultadoAcumulado ?? null,
         percentual: calculation?.percentualAtingidoAnual ?? calculation?.percentualAtingidoAcumulado ?? lancamento?.percentualAtingidoAnual ?? lancamento?.percentualAtingido ?? null
@@ -2217,10 +2219,16 @@
     if (Number(regra?.indicadorId) === 1) {
       indicator01CalculatedDetails(resultado).forEach((detail) => details.push(detail));
     }
-    if (Number(regra?.indicadorId) === 2 || regra?.tipoCalculo === "nota_pesquisa_nps") {
+    if (regra?.tipoCalculo === "nota_pesquisa_nps") {
       indicator02CalculatedDetails(resultado, lancamento).forEach((detail) => details.push(detail));
     }
-    if (Number(regra?.indicadorId) === 3) {
+    if (regra?.tipoCalculo === "nps_percentuais") {
+      const memoriaNps = lancamento?.camposEntrada || {};
+      details.push(["Promotores", Calculations.formatarPercentual(memoriaNps.percentualPromotores)]);
+      details.push(["Detratores", Calculations.formatarPercentual(memoriaNps.percentualDetratores)]);
+      details.push(["NPS calculado", Calculations.formatarValor(resultado?.resultadoMensal, "pontos")]);
+    }
+    if (Number(regra?.indicadorId) === 3 && regra?.tipoCalculo === "crescimento_media_mensal") {
       indicator03CalculatedDetails(resultado, lancamento).forEach((detail) => details.push(detail));
     }
     if (regra?.tipoCalculo === "iniciativas_apoiadas") {
@@ -3031,7 +3039,7 @@
       }
     }
 
-    if (action === "send" && Number(regra.indicadorId) === 3) {
+    if (action === "send" && Number(regra.indicadorId) === 3 && regra.tipoCalculo === "crescimento_media_mensal") {
       const hasQmaatu = result.camposEntrada.qmaatu !== null && result.camposEntrada.qmaatu !== undefined && result.camposEntrada.qmaatu !== "";
       const hasQmaant = result.camposEntrada.qmaant !== null && result.camposEntrada.qmaant !== undefined && result.camposEntrada.qmaant !== "";
       const documentedField = regra.parametrosCalculo?.campoResultadoDocumental || "resultadoDocumentalClientesAtivos";

@@ -138,6 +138,14 @@ final class CalculoIndicadoresService
             $derivado = $this->clientesAtivosDigitais($regra, $atual);
         } elseif ($tipo === 'arrecadacao_ecossistema') {
             $derivado = $this->arrecadacaoEcossistema($regra, $atual);
+        } elseif ($tipo === 'nps_percentuais') {
+            $derivado = $this->npsPercentuais($regra, $atual);
+        } elseif ($tipo === 'indice_eficiencia_operacional') {
+            $derivado = $this->indiceEficienciaOperacional($regra, $atual);
+        } elseif ($tipo === 'valor_mensal') {
+            $derivado = $this->valorMensal($regra, $atual);
+        } elseif ($tipo === 'percentual_direto') {
+            $derivado = $this->percentualDireto($regra, $atual);
         }
         if ($derivado === null && in_array($tipo, array('razao_canais_digitais','razao_pix'), true)) {
             throw new DomainException('Componentes obrigatorios ausentes para o calculo oficial.');
@@ -520,6 +528,125 @@ final class CalculoIndicadoresService
         $meta = $this->metaCompetencia($regra, $atual);
         if (!$meta) {
             throw new DomainException('Meta da arrecadacao via ecossistema ausente.');
+        }
+        $percentual = $resultado / $meta;
+        return $this->resultado(
+            $resultado,
+            $resultado,
+            $meta,
+            $percentual,
+            $percentual >= 1 ? 'Atingido' : 'Abaixo da meta'
+        );
+    }
+
+    private function npsPercentuais(array $regra, array $atual): array
+    {
+        $inputs = $this->inputs($atual);
+        $promotores = $this->percentualEntrada($inputs['percentualPromotores'] ?? null);
+        $detratores = $this->percentualEntrada($inputs['percentualDetratores'] ?? null);
+        if ($promotores === null || $detratores === null) {
+            throw new DomainException('Informe os percentuais de promotores e detratores.');
+        }
+        if ($promotores < 0 || $promotores > 1 || $detratores < 0 || $detratores > 1) {
+            throw new DomainException('Os percentuais de promotores e detratores devem estar entre 0 e 100.');
+        }
+        $resultado = round(($promotores - $detratores) * 100, 2);
+        $meta = $this->metaCompetencia($regra, $atual);
+        if (!$meta) {
+            throw new DomainException('Meta do NPS ausente.');
+        }
+        $percentual = $resultado / $meta;
+        return $this->resultado(
+            $resultado,
+            $resultado,
+            $meta,
+            $percentual,
+            $percentual >= 1 ? 'Atingido' : 'Abaixo da meta'
+        );
+    }
+
+    private function indiceEficienciaOperacional(array $regra, array $atual): array
+    {
+        $inputs = $this->inputs($atual);
+        $ga = $this->numero($inputs['despesasGeraisAdministrativasMes'] ?? null);
+        $servicos = $this->numero($inputs['despesasServicosPagamentosMes'] ?? null);
+        $outras = $this->numero($inputs['outrasDespesasOperacionaisMes'] ?? null);
+        $receitas = $this->numero($inputs['receitasOperacionaisMes'] ?? null);
+        $tributos = $this->numero($inputs['despesasTributosMes'] ?? null);
+        if ($ga === null || $servicos === null || $outras === null || $receitas === null || $tributos === null) {
+            throw new DomainException('Informe todos os componentes do IEO.');
+        }
+        $denominador = $receitas - $tributos;
+        if ($denominador <= 0) {
+            throw new DomainException('Receitas operacionais devem superar os tributos para calcular o IEO.');
+        }
+        $resultado = round(($ga + $servicos + $outras) / $denominador, 6);
+        $meta = $this->metaCompetencia($regra, $atual);
+        if (!$meta) {
+            throw new DomainException('Meta do IEO ausente.');
+        }
+        $percentual = $resultado / $meta;
+        return $this->resultado(
+            $resultado,
+            $resultado,
+            $meta,
+            $percentual,
+            $percentual >= 1 ? 'Atingido' : 'Abaixo da meta'
+        );
+    }
+
+    private function valorMensal(array $regra, array $atual): array
+    {
+        $inputs = $this->inputs($atual);
+        $resultado = $this->numero($inputs['lucroLiquidoRecorrenteMes'] ?? null);
+        if ($resultado === null) {
+            throw new DomainException('Informe o lucro liquido recorrente do mes.');
+        }
+        $resultado = round($resultado, 2);
+        $meta = $this->metaCompetencia($regra, $atual);
+        if (!$meta) {
+            throw new DomainException('Meta do lucro liquido recorrente ausente.');
+        }
+        $percentual = $resultado / $meta;
+        return $this->resultado(
+            $resultado,
+            $resultado,
+            $meta,
+            $percentual,
+            $percentual >= 1 ? 'Atingido' : 'Abaixo da meta'
+        );
+    }
+
+    private function percentualDireto(array $regra, array $atual): array
+    {
+        $params = $regra['parametrosCalculo'] ?? array();
+        $inputs = $this->inputs($atual);
+        $campoNumerador = $params['numeradorCampo'] ?? 'realizadoMensal';
+        $campoDenominador = $params['denominadorCampo'] ?? '';
+        $numerador = $this->numero($inputs[$campoNumerador] ?? null);
+        $denominador = $campoDenominador !== ''
+            ? $this->numero($inputs[$campoDenominador] ?? null)
+            : null;
+        if ($denominador === null || $denominador <= 0) {
+            throw new DomainException('O denominador do percentual deve ser maior que zero.');
+        }
+        if ($numerador === null || $numerador < 0) {
+            throw new DomainException('O numerador do percentual deve ser informado e nao pode ser negativo.');
+        }
+        if (($params['validarNumeradorAteDenominador'] ?? true) && $numerador > $denominador) {
+            throw new DomainException('O numerador nao pode ser maior que o denominador.');
+        }
+        $resultado = $numerador / $denominador;
+        if (!empty($params['arredondarResultadoAntesAtingimento'])) {
+            $casas = isset($params['casasDecimaisResultadoPercentual'])
+                ? (int) $params['casasDecimaisResultadoPercentual']
+                : 2;
+            $casas = max(0, min(10, $casas));
+            $resultado = round($resultado * 100, $casas) / 100;
+        }
+        $meta = $this->metaCompetencia($regra, $atual);
+        if (!$meta) {
+            throw new DomainException('Meta do percentual ausente.');
         }
         $percentual = $resultado / $meta;
         return $this->resultado(

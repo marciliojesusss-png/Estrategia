@@ -40,7 +40,13 @@ catalogo_ok(count($indicators) === 20, 'O catalogo 2027 deve conter 20 indicador
 catalogo_ok(count($launches) === 240, 'O catalogo 2027 deve conter 240 lancamentos.');
 
 $automatic = array(
+    2 => 'nps_percentuais',
     3 => 'clientes_ativos_digitais',
+    6 => 'indice_eficiencia_operacional',
+    7 => 'valor_mensal',
+    13 => 'percentual_direto',
+    14 => 'percentual_direto',
+    15 => 'percentual_direto',
     22 => 'arrecadacao_ecossistema',
     24 => 'percentual_execucao_marcos',
     25 => 'soma_arrecadacao_total',
@@ -101,7 +107,33 @@ foreach ($indicators as $indicator) {
 }
 
 $fixtures = array(
+    2 => array('mes' => 1, 'metaReferencia' => 61, 'dados_entrada' => array(
+        'percentualPromotores' => 0.81,
+        'percentualDetratores' => 0.20,
+    )),
     3 => array('mes' => 10, 'metaReferencia' => 3810000, 'dados_entrada' => array('clientesAtivosDigitaisMes' => 3810000)),
+    6 => array('mes' => 1, 'metaReferencia' => 0.2355, 'dados_entrada' => array(
+        'despesasGeraisAdministrativasMes' => 100,
+        'despesasServicosPagamentosMes' => 85.5,
+        'outrasDespesasOperacionaisMes' => 50,
+        'receitasOperacionaisMes' => 1100,
+        'despesasTributosMes' => 100,
+    )),
+    7 => array('mes' => 1, 'metaReferencia' => 128333333.33, 'dados_entrada' => array(
+        'lucroLiquidoRecorrenteMes' => 128333333.33,
+    )),
+    13 => array('mes' => 1, 'metaReferencia' => 0.40, 'dados_entrada' => array(
+        'mulheresGestorasMes' => 4,
+        'totalGestoresMes' => 10,
+    )),
+    14 => array('mes' => 1, 'metaReferencia' => 0.30, 'dados_entrada' => array(
+        'gestoresEnquadradosMes' => 3,
+        'totalGestoresMes' => 10,
+    )),
+    15 => array('mes' => 1, 'metaReferencia' => 0.90, 'dados_entrada' => array(
+        'empregadosConcluintesTrilha' => 90,
+        'empregadosComFuncao' => 100,
+    )),
     22 => array('mes' => 1, 'metaReferencia' => 13125000, 'dados_entrada' => array(
         'arrecadacaoEcossistemaLotex' => 5000000,
         'arrecadacaoEcossistemaNovosJogos' => 3125000,
@@ -159,4 +191,4 @@ foreach ($automatic as $id => $type) {
     catalogo_ok($result['situacao'] === 'Atingido', 'Situacao divergente no indicador ' . $id . '.');
 }
 
-echo "catalogo-2027.test.php: ok (20 indicadores, 240 lancamentos, 10 calculos automaticos)\n";
+echo "catalogo-2027.test.php: ok (20 indicadores, 240 lancamentos, 16 calculos automaticos)\n";

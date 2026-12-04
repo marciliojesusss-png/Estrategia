@@ -3092,6 +3092,81 @@
       });
   }
 
+  function calcularNpsPercentuais(indicador, regra, lancamentoAtual) {
+    const required = validarObrigatorios(regra, lancamentoAtual);
+    if (required) return erro(required, regra.unidadeMedida);
+    const promotores = normalizarPercentual(raw(lancamentoAtual, "percentualPromotores"));
+    const detratores = normalizarPercentual(raw(lancamentoAtual, "percentualDetratores"));
+    if (promotores === null || detratores === null) {
+      return erro("Informe os percentuais de promotores e detratores.", regra.unidadeMedida);
+    }
+    if (promotores < 0 || promotores > 1 || detratores < 0 || detratores > 1) {
+      return erro("Os percentuais de promotores e detratores devem estar entre 0 e 100.", regra.unidadeMedida);
+    }
+    const resultado = Math.round(((promotores - detratores) * 100 + Number.EPSILON) * 100) / 100;
+    const meta = requireMeta(
+      lancamentoAtual.metaReferencia ?? lancamentoAtual.metaMensal ?? regra.metaAnualValor,
+      regra.unidadeMedida
+    );
+    if (meta.erro) return meta;
+    const percentual = resultado / meta;
+    return ok(resultado, resultado, percentual, percentual, regra.unidadeMedida,
+      "NPS calculado pela diferença entre promotores e detratores.", {
+        percentualPromotores: promotores,
+        percentualDetratores: detratores,
+        npsCalculado: resultado
+      });
+  }
+
+  function calcularIndiceEficienciaOperacional(indicador, regra, lancamentoAtual) {
+    const required = validarObrigatorios(regra, lancamentoAtual);
+    if (required) return erro(required, regra.unidadeMedida);
+    const ga = campo(lancamentoAtual, "despesasGeraisAdministrativasMes");
+    const servicos = campo(lancamentoAtual, "despesasServicosPagamentosMes");
+    const outras = campo(lancamentoAtual, "outrasDespesasOperacionaisMes");
+    const receitas = campo(lancamentoAtual, "receitasOperacionaisMes");
+    const tributos = campo(lancamentoAtual, "despesasTributosMes");
+    if (ga === null || servicos === null || outras === null || receitas === null || tributos === null) {
+      return erro("Informe todos os componentes do IEO.", regra.unidadeMedida);
+    }
+    const denominador = receitas - tributos;
+    if (denominador <= 0) {
+      return erro("Receitas operacionais devem superar os tributos para calcular o IEO.", regra.unidadeMedida);
+    }
+    const resultado = Math.round(((ga + servicos + outras) / denominador + Number.EPSILON) * 1000000) / 1000000;
+    const meta = requireMeta(
+      lancamentoAtual.metaReferencia ?? lancamentoAtual.metaMensal ?? regra.metaAnualValor,
+      regra.unidadeMedida
+    );
+    if (meta.erro) return meta;
+    const percentual = resultado / meta;
+    return ok(resultado, resultado, percentual, percentual, regra.unidadeMedida,
+      "IEO calculado pela razão entre despesas operacionais e receitas líquidas de tributos.", {
+        despesasOperacionaisTotal: ga + servicos + outras,
+        receitasLiquidasTributos: denominador
+      });
+  }
+
+  function calcularValorMensal(indicador, regra, lancamentoAtual) {
+    const required = validarObrigatorios(regra, lancamentoAtual);
+    if (required) return erro(required, regra.unidadeMedida);
+    const valor = campo(lancamentoAtual, "lucroLiquidoRecorrenteMes");
+    if (valor === null) {
+      return erro("Informe o lucro líquido recorrente do mês.", regra.unidadeMedida);
+    }
+    const resultado = Math.round((valor + Number.EPSILON) * 100) / 100;
+    const meta = requireMeta(
+      lancamentoAtual.metaReferencia ?? lancamentoAtual.metaMensal ?? regra.metaAnualValor,
+      regra.unidadeMedida
+    );
+    if (meta.erro) return meta;
+    const percentual = resultado / meta;
+    return ok(resultado, resultado, percentual, percentual, regra.unidadeMedida,
+      "Valor mensal comparado à meta da competência.", {
+        lucroLiquidoRecorrenteMes: resultado
+      });
+  }
+
   function calcularIndicador(indicador, regra, lancamentoAtual, lancamentosDoAno) {
     if (!regra) return erro("Indicador sem regra cadastrada.", indicador && indicador.unidadeMedida);
     switch (regra.tipoCalculo) {
@@ -3155,6 +3230,12 @@
         return calcularClientesAtivosDigitais(indicador, regra, lancamentoAtual);
       case "arrecadacao_ecossistema":
         return calcularArrecadacaoEcossistema(indicador, regra, lancamentoAtual);
+      case "nps_percentuais":
+        return calcularNpsPercentuais(indicador, regra, lancamentoAtual);
+      case "indice_eficiencia_operacional":
+        return calcularIndiceEficienciaOperacional(indicador, regra, lancamentoAtual);
+      case "valor_mensal":
+        return calcularValorMensal(indicador, regra, lancamentoAtual);
       case "percentual_execucao_plano_acao":
         return calcularPercentualExecucaoPlanoAcao(indicador, regra, lancamentoAtual, lancamentosDoAno);
       case "participacao_ecossistema_com_cenarios":
@@ -3205,6 +3286,9 @@
     calcularPercentualExecucaoMarcos,
     calcularClientesAtivosDigitais,
     calcularArrecadacaoEcossistema,
+    calcularNpsPercentuais,
+    calcularIndiceEficienciaOperacional,
+    calcularValorMensal,
     calcularOfertasPersonalizadas,
     calcularReducaoGap,
     calcularCrescimentoMediaMensal,

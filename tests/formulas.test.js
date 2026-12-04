@@ -2715,6 +2715,126 @@ const ecossistemaSemComponentes = formulas.calcularIndicador(
 );
 assert.equal(ecossistemaSemComponentes.statusCalculo, "erro");
 
+
+const regraNps2027 = {
+  indicadorId: 2,
+  tipoCalculo: "nps_percentuais",
+  unidadeMedida: "pontos",
+  parametrosCalculo: {},
+  camposEntrada: [
+    { nome: "percentualPromotores", rotulo: "Promotores", tipo: "percentual", obrigatorio: true },
+    { nome: "percentualDetratores", rotulo: "Detratores", tipo: "percentual", obrigatorio: true }
+  ]
+};
+const nps2027 = formulas.calcularIndicador(
+  indicador(2, "NPS"),
+  regraNps2027,
+  { mes: 1, metaReferencia: 61, camposEntrada: { percentualPromotores: "45", percentualDetratores: "20" } },
+  []
+);
+closeTo(nps2027.resultadoMensal, 25);
+closeTo(nps2027.percentualAtingidoMensal, 25 / 61);
+
+const regraIeo2027 = {
+  indicadorId: 6,
+  tipoCalculo: "indice_eficiencia_operacional",
+  unidadeMedida: "percentual",
+  parametrosCalculo: {},
+  camposEntrada: [
+    { nome: "despesasGeraisAdministrativasMes", rotulo: "G&A", tipo: "moeda", obrigatorio: true },
+    { nome: "despesasServicosPagamentosMes", rotulo: "Serviços", tipo: "moeda", obrigatorio: true },
+    { nome: "outrasDespesasOperacionaisMes", rotulo: "Outras", tipo: "moeda", obrigatorio: true },
+    { nome: "receitasOperacionaisMes", rotulo: "Receitas", tipo: "moeda", obrigatorio: true },
+    { nome: "despesasTributosMes", rotulo: "Tributos", tipo: "moeda", obrigatorio: true }
+  ]
+};
+const ieo2027 = formulas.calcularIndicador(
+  indicador(6, "IEO"),
+  regraIeo2027,
+  {
+    mes: 1,
+    metaReferencia: 0.25,
+    camposEntrada: {
+      despesasGeraisAdministrativasMes: 100,
+      despesasServicosPagamentosMes: 50,
+      outrasDespesasOperacionaisMes: 25,
+      receitasOperacionaisMes: 800,
+      despesasTributosMes: 100
+    }
+  },
+  []
+);
+closeTo(ieo2027.resultadoMensal, 0.25);
+closeTo(ieo2027.percentualAtingidoMensal, 1);
+
+const regraLucro2027 = {
+  indicadorId: 7,
+  tipoCalculo: "valor_mensal",
+  unidadeMedida: "moeda",
+  parametrosCalculo: {},
+  camposEntrada: [
+    { nome: "lucroLiquidoRecorrenteMes", rotulo: "Lucro", tipo: "moeda", obrigatorio: true }
+  ]
+};
+const lucro2027 = formulas.calcularIndicador(
+  indicador(7, "Lucro Líquido Recorrente"),
+  regraLucro2027,
+  { mes: 1, metaReferencia: 128333333.33, camposEntrada: { lucroLiquidoRecorrenteMes: "128.333.333,33" } },
+  []
+);
+closeTo(lucro2027.resultadoMensal, 128333333.33, 0.01);
+closeTo(lucro2027.percentualAtingidoMensal, 1);
+
+const regraMulheres2027 = {
+  indicadorId: 13,
+  tipoCalculo: "percentual_direto",
+  unidadeMedida: "percentual",
+  parametrosCalculo: {
+    numeradorCampo: "mulheresGestorasMes",
+    denominadorCampo: "totalGestoresMes",
+    validarNumeradorAteDenominador: true,
+    arredondarResultadoAntesAtingimento: true,
+    casasDecimaisResultadoPercentual: 2
+  },
+  camposEntrada: [
+    { nome: "mulheresGestorasMes", rotulo: "Mulheres", tipo: "inteiro", obrigatorio: true },
+    { nome: "totalGestoresMes", rotulo: "Total", tipo: "inteiro", obrigatorio: true }
+  ]
+};
+const mulheres2027 = formulas.calcularIndicador(
+  indicador(13, "Mulheres Gestoras"),
+  regraMulheres2027,
+  { mes: 1, metaReferencia: 0.4, camposEntrada: { mulheresGestorasMes: 4, totalGestoresMes: 10 } },
+  []
+);
+closeTo(mulheres2027.resultadoMensal, 0.4);
+closeTo(mulheres2027.percentualAtingidoMensal, 1);
+
+const regraCapacitacao2027 = {
+  indicadorId: 15,
+  tipoCalculo: "percentual_direto",
+  unidadeMedida: "percentual",
+  parametrosCalculo: {
+    numeradorCampo: "empregadosConcluintesTrilha",
+    denominadorCampo: "empregadosComFuncao",
+    validarNumeradorAteDenominador: true,
+    arredondarResultadoAntesAtingimento: true,
+    casasDecimaisResultadoPercentual: 2
+  },
+  camposEntrada: [
+    { nome: "empregadosConcluintesTrilha", rotulo: "Concluintes", tipo: "inteiro", obrigatorio: true },
+    { nome: "empregadosComFuncao", rotulo: "Total", tipo: "inteiro", obrigatorio: true }
+  ]
+};
+const capacitacao2027 = formulas.calcularIndicador(
+  indicador(15, "Capacitação dos Empregados"),
+  regraCapacitacao2027,
+  { mes: 1, metaReferencia: 0.9, camposEntrada: { empregadosConcluintesTrilha: 90, empregadosComFuncao: 100 } },
+  []
+);
+closeTo(capacitacao2027.resultadoMensal, 0.9);
+closeTo(capacitacao2027.percentualAtingidoMensal, 1);
+
 console.log("Testes de fórmulas OK");
 
 
