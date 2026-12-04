@@ -597,15 +597,17 @@ final class CalculoIndicadoresService
 
     private function valorMensal(array $regra, array $atual): array
     {
+        $params = $regra['parametrosCalculo'] ?? array();
+        $campoValor = $params['campoValor'] ?? 'lucroLiquidoRecorrenteMes';
         $inputs = $this->inputs($atual);
-        $resultado = $this->numero($inputs['lucroLiquidoRecorrenteMes'] ?? null);
+        $resultado = $this->numero($inputs[$campoValor] ?? null);
         if ($resultado === null) {
-            throw new DomainException('Informe o lucro liquido recorrente do mes.');
+            throw new DomainException('Informe o valor mensal do indicador.');
         }
         $resultado = round($resultado, 2);
         $meta = $this->metaCompetencia($regra, $atual);
         if (!$meta) {
-            throw new DomainException('Meta do lucro liquido recorrente ausente.');
+            throw new DomainException('Meta do valor mensal ausente.');
         }
         $percentual = $resultado / $meta;
         return $this->resultado(
@@ -623,10 +625,15 @@ final class CalculoIndicadoresService
         $inputs = $this->inputs($atual);
         $campoNumerador = $params['numeradorCampo'] ?? 'realizadoMensal';
         $campoDenominador = $params['denominadorCampo'] ?? '';
+        $denominadorFixo = $this->numero($params['denominadorFixo'] ?? null);
         $numerador = $this->numero($inputs[$campoNumerador] ?? null);
-        $denominador = $campoDenominador !== ''
-            ? $this->numero($inputs[$campoDenominador] ?? null)
-            : null;
+        if ($campoDenominador !== '') {
+            $denominador = $this->numero($inputs[$campoDenominador] ?? null);
+        } elseif ($denominadorFixo !== null && $denominadorFixo > 0) {
+            $denominador = $denominadorFixo;
+        } else {
+            $denominador = null;
+        }
         if ($denominador === null || $denominador <= 0) {
             throw new DomainException('O denominador do percentual deve ser maior que zero.');
         }

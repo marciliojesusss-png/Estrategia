@@ -368,10 +368,10 @@ Em 04/12/2026, a primeira etapa da migração foi executada na instância local 
 - backup do banco `Estrategia` gerado em `C:\Program Files\Microsoft SQL Server\MSSQL13.SQLEXPRESS01\MSSQL\Backup\Estrategia_pre_2027_20261204.bak` e validado com `RESTORE VERIFYONLY`;
 - banco `Estrategia_2027` criado com compatibilidade `130` (SQL Server 2016);
 - schema aplicado: 23 tabelas, sem diferenças estruturais em relação ao banco de 2026;
-- catálogo inicial carregado: 4 pilares, 7 objetivos, 20 indicadores, 20 regras (16 automáticas e 4 manuais), 20 frequências mensais, 240 metas mensais provisórias, 100 metas plurianuais, 12 prazos de apuração, 4 fechamentos trimestrais do CA e 240 competências de lançamento;
+- catálogo inicial carregado: 4 pilares, 7 objetivos, 20 indicadores, 20 regras (18 automáticas e 2 manuais), 20 frequências mensais, 240 metas mensais provisórias, 100 metas plurianuais, 12 prazos de apuração, 4 fechamentos trimestrais do CA e 240 competências de lançamento;
 - especificação dos 20 indicadores registrada em `docs/especificacao-indicadores-2027.md`;
 - unidades de medida dos indicadores e regras corrigidas para `moeda`, `percentual`, `inteiro` e `pontos`;
-- 16 cálculos automáticos habilitados: NPS, IEO, Lucro Recorrente, Mulheres Gestoras, Diversidade na Gestão, Capacitação, Clientes Ativos, Ecossistema, Arrecadação Total, Push, WLA, Arrecadação de Base, Inovação em TI, Ampliação de Novos Negócios, Inovação do Canal Digital e Eficiência de Processos;
+- 18 cálculos automáticos habilitados: NPS, IEO, Lucro Recorrente, Mulheres Gestoras, Diversidade na Gestão, Capacitação, Aprimoramento da Experiência do Cliente, Apoio Socioambiental, Clientes Ativos, Ecossistema, Arrecadação Total, Push, WLA, Arrecadação de Base, Inovação em TI, Ampliação de Novos Negócios, Inovação do Canal Digital e Eficiência de Processos;
 - frontend ajustado para usar `APP_ANO_REFERENCIA` e não aplicar nomes, pilares e metas fixas de 2026 quando o ciclo é 2027;
 - código ajustado para usar `APP_ANO_REFERENCIA` nos relatórios e exportação, mantendo 2026 como padrão;
 - API de indicadores passou a expor `objetivoEstrategico` quando a coluna existe;
@@ -383,7 +383,7 @@ Em 04/12/2026, a primeira etapa da migração foi executada na instância local 
   - escopos por unidade retornaram 3, 2, 4, 2, 3, 3 e 3 indicadores.
 - smoke test de lançamento e homologação: cálculo salvo, enviado, conferido e aprovado pela diretoria homologadora, com snapshot de resultado; os dados de teste foram removidos.
 
-- validação automatizada do catálogo 2027 em `tests/catalogo-2027.test.php`, cobrindo 20 regras, 240 metas/competências e os 16 cálculos automáticos;
+- validação automatizada do catálogo 2027 em `tests/catalogo-2027.test.php`, cobrindo 20 regras, 240 metas/competências e os 18 cálculos automáticos;
 - regressão do frontend de 2026 confirmada para os indicadores 3 e 22, que continuam usando QMAATU/QMAANT e os campos ARR/Lotex;
 
 A configuração local de produção não foi alterada; o teste usou `SQLSERVER_DATABASE=Estrategia_2027` apenas no processo de teste.
@@ -413,6 +413,7 @@ Ainda pendentes: metas oficiais (as provisórias já estão carregadas), calend�
 - `database/sqlserver/2027/08-regras-calculos-2027-2.sql`
 - `database/sqlserver/2027/09-regras-calculos-2027-3.sql`
 - `database/sqlserver/2027/10-regras-calculos-2027-4.sql`
+- `database/sqlserver/2027/11-regras-calculos-2027-5.sql`
 - `docs/controle-sid-backups-sqlserver.md`
 - `docs/governanca-acessos.md`
 - `docs/grupos-preenchimento-e-auditor-caixa.md`

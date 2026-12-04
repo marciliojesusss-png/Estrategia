@@ -42,11 +42,13 @@ catalogo_ok(count($launches) === 240, 'O catalogo 2027 deve conter 240 lancament
 $automatic = array(
     2 => 'nps_percentuais',
     3 => 'clientes_ativos_digitais',
+    4 => 'percentual_direto',
     6 => 'indice_eficiencia_operacional',
     7 => 'valor_mensal',
     13 => 'percentual_direto',
     14 => 'percentual_direto',
     15 => 'percentual_direto',
+    16 => 'valor_mensal',
     22 => 'arrecadacao_ecossistema',
     24 => 'percentual_execucao_marcos',
     25 => 'soma_arrecadacao_total',
@@ -112,6 +114,9 @@ $fixtures = array(
         'percentualDetratores' => 0.20,
     )),
     3 => array('mes' => 10, 'metaReferencia' => 3810000, 'dados_entrada' => array('clientesAtivosDigitaisMes' => 3810000)),
+    4 => array('mes' => 12, 'metaReferencia' => 0.40, 'dados_entrada' => array(
+        'melhoriasEntreguesAcumuladas' => 6,
+    )),
     6 => array('mes' => 1, 'metaReferencia' => 0.2355, 'dados_entrada' => array(
         'despesasGeraisAdministrativasMes' => 100,
         'despesasServicosPagamentosMes' => 85.5,
@@ -133,6 +138,9 @@ $fixtures = array(
     15 => array('mes' => 1, 'metaReferencia' => 0.90, 'dados_entrada' => array(
         'empregadosConcluintesTrilha' => 90,
         'empregadosComFuncao' => 100,
+    )),
+    16 => array('mes' => 12, 'metaReferencia' => 4, 'dados_entrada' => array(
+        'iniciativasApoiadasAcumuladas' => 4,
     )),
     22 => array('mes' => 1, 'metaReferencia' => 13125000, 'dados_entrada' => array(
         'arrecadacaoEcossistemaLotex' => 5000000,
@@ -191,4 +199,4 @@ foreach ($automatic as $id => $type) {
     catalogo_ok($result['situacao'] === 'Atingido', 'Situacao divergente no indicador ' . $id . '.');
 }
 
-echo "catalogo-2027.test.php: ok (20 indicadores, 240 lancamentos, 16 calculos automaticos)\n";
+echo "catalogo-2027.test.php: ok (20 indicadores, 240 lancamentos, 18 calculos automaticos)\n";

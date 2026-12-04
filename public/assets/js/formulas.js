@@ -454,6 +454,7 @@
     const denominadorCampo = regra.parametrosCalculo?.denominadorCampo ||
       (temCampo("baseClientesAtivosCompetencia") ? "baseClientesAtivosCompetencia" : null) ||
       (temCampo("baseClientesAtivos") ? "baseClientesAtivos" : null);
+    const denominadorFixo = toNumber(regra.parametrosCalculo?.denominadorFixo);
     const meta = requireMeta(lancamentoAtual.metaReferencia ?? lancamentoAtual.metaMensal ?? regra.parametrosCalculo?.metaReferencia ?? regra.metaAnualValor, regra.unidadeMedida);
     if (meta.erro) return meta;
 
@@ -471,6 +472,13 @@
         return erro("Numerador não pode ser maior que o denominador informado.", regra.unidadeMedida);
       }
       resultadoMensal = numerador / denominador;
+    } else if (denominadorFixo !== null && denominadorFixo > 0) {
+      const numerador = campo(lancamentoAtual, numeradorCampo);
+      if (numerador === null || numerador < 0) return erro("Numerador deve ser informado e não pode ser negativo.", regra.unidadeMedida);
+      if (regra.parametrosCalculo?.validarNumeradorAteDenominador !== false && numerador > denominadorFixo) {
+        return erro("Numerador não pode ser maior que o denominador informado.", regra.unidadeMedida);
+      }
+      resultadoMensal = numerador / denominadorFixo;
     } else {
       resultadoMensal = campo(lancamentoAtual, numeradorCampo);
       if (resultadoMensal === null) return erro("Valor realizado deve ser informado.", regra.unidadeMedida);
@@ -3150,9 +3158,10 @@
   function calcularValorMensal(indicador, regra, lancamentoAtual) {
     const required = validarObrigatorios(regra, lancamentoAtual);
     if (required) return erro(required, regra.unidadeMedida);
-    const valor = campo(lancamentoAtual, "lucroLiquidoRecorrenteMes");
+    const campoValor = regra?.parametrosCalculo?.campoValor || "lucroLiquidoRecorrenteMes";
+    const valor = campo(lancamentoAtual, campoValor);
     if (valor === null) {
-      return erro("Informe o lucro líquido recorrente do mês.", regra.unidadeMedida);
+      return erro("Informe o valor mensal do indicador.", regra.unidadeMedida);
     }
     const resultado = Math.round((valor + Number.EPSILON) * 100) / 100;
     const meta = requireMeta(
@@ -3163,7 +3172,7 @@
     const percentual = resultado / meta;
     return ok(resultado, resultado, percentual, percentual, regra.unidadeMedida,
       "Valor mensal comparado à meta da competência.", {
-        lucroLiquidoRecorrenteMes: resultado
+        [campoValor]: resultado
       });
   }
 

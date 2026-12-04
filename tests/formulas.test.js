@@ -2835,6 +2835,49 @@ const capacitacao2027 = formulas.calcularIndicador(
 closeTo(capacitacao2027.resultadoMensal, 0.9);
 closeTo(capacitacao2027.percentualAtingidoMensal, 1);
 
+
+const regraMelhorias2027 = {
+  indicadorId: 4,
+  tipoCalculo: "percentual_direto",
+  unidadeMedida: "percentual",
+  parametrosCalculo: {
+    numeradorCampo: "melhoriasEntreguesAcumuladas",
+    denominadorFixo: 15,
+    validarNumeradorAteDenominador: true,
+    arredondarResultadoAntesAtingimento: true,
+    casasDecimaisResultadoPercentual: 2
+  },
+  camposEntrada: [
+    { nome: "melhoriasEntreguesAcumuladas", rotulo: "Melhorias entregues", tipo: "inteiro", obrigatorio: true }
+  ]
+};
+const melhorias2027 = formulas.calcularIndicador(
+  indicador(4, "Aprimoramento da Experiência do Cliente"),
+  regraMelhorias2027,
+  { mes: 1, metaReferencia: 0.4, camposEntrada: { melhoriasEntreguesAcumuladas: 6 } },
+  []
+);
+closeTo(melhorias2027.resultadoMensal, 0.4);
+closeTo(melhorias2027.percentualAtingidoMensal, 1);
+
+const regraSocioambiental2027 = {
+  indicadorId: 16,
+  tipoCalculo: "valor_mensal",
+  unidadeMedida: "inteiro",
+  parametrosCalculo: { campoValor: "iniciativasApoiadasAcumuladas" },
+  camposEntrada: [
+    { nome: "iniciativasApoiadasAcumuladas", rotulo: "Iniciativas apoiadas", tipo: "inteiro", obrigatorio: true }
+  ]
+};
+const socioambiental2027 = formulas.calcularIndicador(
+  indicador(16, "Apoio ao Desenvolvimento Socioambiental"),
+  regraSocioambiental2027,
+  { mes: 1, metaReferencia: 4, camposEntrada: { iniciativasApoiadasAcumuladas: 4 } },
+  []
+);
+closeTo(socioambiental2027.resultadoMensal, 4);
+closeTo(socioambiental2027.percentualAtingidoMensal, 1);
+
 console.log("Testes de fórmulas OK");
 
 

@@ -21,8 +21,8 @@ usam preenchimento manual (`manual_homologado`) e evidência anexada.
 
 ## Cálculos automáticos implementados no MVP
 
-Os indicadores **2, 3, 6, 7, 13, 14, 15, 22, 24, 25, 26, 27, 28, 29, 30 e 31** já possuem cálculo automático no backend e no frontend.
-Os indicadores **4, 12, 16 e 18** continuam com preenchimento manual nesta etapa.
+Os indicadores **2, 3, 4, 6, 7, 13, 14, 15, 16, 22, 24, 25, 26, 27, 28, 29, 30 e 31** já possuem cálculo automático no backend e no frontend.
+Os indicadores **12 (GPTW)** e **18 (RGF-WLA)** continuam com preenchimento manual nesta etapa.
 
 ## Estratégia de metas provisórias
 
@@ -47,7 +47,7 @@ Os indicadores **4, 12, 16 e 18** continuam com preenchimento manual nesta etapa
 | 6 | PEI | Índice de Eficiência Operacional (IEO) | (Desp. G&A + serviços de pagamento + outras desp. operacionais) ÷ (receitas operacionais − tributos) × 100 | % | ≤ 23,55% | Despesas G&A; serviços de pagamento; outras despesas operacionais; receitas operacionais; tributos. | Automático no MVP |
 | 7 | PEI | Lucro Líquido Recorrente | Lucro líquido do exercício, excluídos os itens não recorrentes | R$ bilhões | R$ 1,54 bi | Lucro líquido do mês; itens não recorrentes excluídos. | Automático no MVP |
 | 18 | PEI | Princípios de Jogo Responsável (RGF-WLA) | Nível de certificação RGF (Responsible Gaming Framework) obtido junto à World Lottery Association | Nível de certificação | Nível 3 | Nível RGF-WLA obtido; evidência da certificação. | Manual no MVP |
-| 4 | PN | Aprimoramento da Experiência do Cliente | (Melhorias entregues ÷ total de melhorias definidas para o ano) × 100 | % das melhorias definidas | 40% (6 de 15 ações) | Melhorias entregues; total de melhorias definidas; lista das 15 ações; aceite. | Manual no MVP |
+| 4 | PN | Aprimoramento da Experiência do Cliente | (Melhorias entregues ÷ total de melhorias definidas para o ano) × 100 | % das melhorias definidas | 40% (6 de 15 ações) | Melhorias entregues; total de melhorias definidas; lista das 15 ações; aceite. | Automático no MVP |
 | 27 | PN | Ampliação da Capacidade de Novos Negócios | (Etapa realizada ÷ etapa prevista) × 100 | % | Uma contratação, parceria ou oportunidade de negócio em 2027 | Etapa realizada; etapa prevista; evidência da contratação, parceria ou oportunidade. | Automático no MVP |
 | 13 | PN | Mulheres Gestoras | (Mulheres gestoras ÷ total de gestores) × 100, apurado mensalmente | % | 40% | Mulheres gestoras; total de gestores; data-base. | Automático no MVP |
 | 14 | PN | Diversidade na Gestão | (Gestores pretos, pardos, amarelos ou indígenas e/ou PcD ÷ total de gestores) × 100, apurado mensalmente | % | 30% | Gestores pretos, pardos, amarelos, indígenas e/ou PcD; total de gestores; data-base. | Automático no MVP |
@@ -56,7 +56,7 @@ Os indicadores **4, 12, 16 e 18** continuam com preenchimento manual nesta etapa
 | 29 | PN | Taxa de Conversão de Ofertas de Push | (Conversão de quem recebeu a oferta − conversão do grupo de controle) ÷ conversão do grupo de controle × 100 | % de conversão incremental sobre o grupo de controle | 1,5% de conversão incremental | Conversão do grupo de tratamento; conversão do grupo de controle; tamanho dos grupos. | Automático no MVP |
 | 30 | PN | Eficiência de Processos | M1 mapeamento 20% + M2 diagnóstico 25% + M3 propostas de melhoria ≥ 50% 25% + M4 melhorias implantadas ≥ 20% 30% | % ponderado dos marcos | Mapear e diagnosticar os processos críticos da CEOPL; propostas para ≥ 50%; implantar ≥ 20% | Marcos M1 a M4; processos mapeados; propostas; melhorias implantadas. | Automático no MVP |
 | 31 | PN | Iniciativas rumo ao Nível 4 da WLA | (Iniciativas concluídas ÷ iniciativas mapeadas) × 100, com pesos iguais | % | 75% (6 de 8 iniciativas) | Iniciativas concluídas; iniciativas mapeadas (8); evidências de conclusão. | Automático no MVP |
-| 16 | PN | Apoio ao Desenvolvimento Socioambiental | Nº de iniciativas socioambientais apoiadas no ano | Nº de iniciativas | 4 iniciativas | Iniciativas socioambientais apoiadas; setor e região; evidência. | Manual no MVP |
+| 16 | PN | Apoio ao Desenvolvimento Socioambiental | Nº de iniciativas socioambientais apoiadas no ano | Nº de iniciativas | 4 iniciativas | Iniciativas socioambientais apoiadas; setor e região; evidência. | Automático no MVP |
 
 ## Observações por indicador
 

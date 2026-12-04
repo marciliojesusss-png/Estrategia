@@ -112,4 +112,26 @@ foreach ($ratioCases as $case) {
     backend_calc_ok(abs($calc['percentual_atingido'] - 1.0) < 0.000001, 'Atingimento do percentual direto incorreto no indicador ' . $case['id'] . '.');
 }
 
+$rule4 = array('indicadorId'=>4,'tipoCalculo'=>'percentual_direto','parametrosCalculo'=>array(
+    'numeradorCampo'=>'melhoriasEntreguesAcumuladas',
+    'denominadorFixo'=>15,
+    'validarNumeradorAteDenominador'=>true,
+    'arredondarResultadoAntesAtingimento'=>true,
+    'casasDecimaisResultadoPercentual'=>2
+));
+$launch4 = array('id'=>'4','indicadorId'=>4,'ano'=>2027,'mes'=>1,'competencia'=>'2027-01',
+    'metaReferencia'=>0.4,'dados_entrada'=>array('melhoriasEntreguesAcumuladas'=>6));
+$calc4 = $service->calcular(array('id'=>4,'tipoCalculo'=>'percentual_direto'),$rule4,$launch4,array());
+backend_calc_ok($calc4 !== null && abs($calc4['resultado_calculado'] - 0.4) < 0.000001, 'Melhorias entregues nao calculadas.');
+backend_calc_ok(abs($calc4['percentual_atingido'] - 1.0) < 0.000001, 'Atingimento de melhorias incorreto.');
+
+$rule16 = array('indicadorId'=>16,'tipoCalculo'=>'valor_mensal','parametrosCalculo'=>array(
+    'campoValor'=>'iniciativasApoiadasAcumuladas'
+));
+$launch16 = array('id'=>'16','indicadorId'=>16,'ano'=>2027,'mes'=>1,'competencia'=>'2027-01',
+    'metaReferencia'=>4.0,'dados_entrada'=>array('iniciativasApoiadasAcumuladas'=>4));
+$calc16 = $service->calcular(array('id'=>16,'tipoCalculo'=>'valor_mensal'),$rule16,$launch16,array());
+backend_calc_ok($calc16 !== null && abs($calc16['resultado_calculado'] - 4.0) < 0.000001, 'Iniciativas socioambientais nao calculadas.');
+backend_calc_ok(abs($calc16['percentual_atingido'] - 1.0) < 0.000001, 'Atingimento socioambiental incorreto.');
+
 echo "calculo-indicadores-backend.test.php: ok\n";
