@@ -375,6 +375,9 @@ php tests\api-contract.test.php
 node tests\backend-routing.test.js
 ```
 
+Para validar o catálogo do ciclo 2027, aponte o ambiente para `Estrategia_2027` e execute
+`php tests\catalogo-2027.test.php`. O teste é ignorado automaticamente quando o banco atual é o de 2026.
+
 Antes de publicar, valide:
 
 - diagnosticos;

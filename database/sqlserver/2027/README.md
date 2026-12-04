@@ -125,13 +125,13 @@ Em 04/12/2026, a carga foi executada com sucesso em `LUKIN\SQLEXPRESS01`:
 - código com `APP_ANO_REFERENCIA` e exposição de `objetivoEstrategico` na API, mantendo 2026 como padrão;
 - 4 pilares, 7 objetivos, 20 indicadores, 20 regras, 20 frequências, 240 metas mensais provisórias, 100 metas plurianuais, 12 prazos, 4 fechamentos trimestrais do CA, 19 usuários, 11 grupos e 1 concessão;
 - 240 competências de lançamento criadas para 2027, todas em aberto para preenchimento;
-- primeiros 10 cálculos automáticos habilitados: Clientes Ativos, Ecossistema, Arrecadação Total, Push, WLA, Arrecadação de Base, Inovação em TI, Ampliação de Novos Negócios, Inovação do Canal Digital e Eficiência de Processos;
+- 10 cálculos automáticos habilitados: Clientes Ativos, Ecossistema, Arrecadação Total, Push, WLA, Arrecadação de Base, Inovação em TI, Ampliação de Novos Negócios, Inovação do Canal Digital e Eficiência de Processos;
 - unidades de medida corrigidas para `moeda`, `percentual`, `inteiro` e `pontos`;
 - frontend ciente de `APP_ANO_REFERENCIA`, usando os dados do banco quando o ano é 2027;
 - login, dashboard e API testados com o banco 2027;
-- rascunho de teste criado e excluído pela unidade `TESTE_MVP_CLIENTES`; a tabela `lancamentos` permaneceu vazia.
+- smoke test de criação e exclusão de rascunho validado; a carga final mantém as 240 competências de lançamento.
 
-A auditoria contém dois eventos de teste (`lancamento_criado` e `lancamento_excluido`) referentes ao smoke test.
+A auditoria foi limpa após os testes de validação da carga inicial.
 
 ## O que ainda não foi carregado
 
@@ -140,6 +140,29 @@ A auditoria contém dois eventos de teste (`lancamento_criado` e `lancamento_exc
 - Calendário oficial de prazos e reuniões do CA (o provisório já está carregado).
 - Iniciativas estratégicas de 2027.
 - Preenchimento real das competências e evidências (as 240 linhas estão criadas e vazias).
+
+## Validação automatizada do catálogo 2027
+
+Com o ambiente apontando para `Estrategia_2027`, execute:
+
+```powershell
+$env:SQLSERVER_DATABASE='Estrategia_2027'
+$env:DB_DATABASE='Estrategia_2027'
+php tests\catalogo-2027.test.php
+```
+
+O teste confere as 20 regras, as 240 metas e competências, a consistência de unidades e os 10 cálculos automáticos.
+Resultado esperado: `catalogo-2027.test.php: ok`.
+
+## Homologação ponta a ponta
+
+O fluxo foi validado em 04/12/2026 com uma competência de teste:
+
+1. a unidade `TESTE_MVP_CLIENTES` salvou o cálculo e enviou para homologação;
+2. o homologador `TESTE_MVP_HOM_MERCADO` aprovou o lançamento;
+3. o sistema gravou o snapshot de resultado homologado e a trilha de governança.
+
+Os dados de teste foram removidos após a validação.
 
 ## Validação rápida
 
