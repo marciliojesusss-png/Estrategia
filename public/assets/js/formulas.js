@@ -2928,6 +2928,85 @@
     return (regras || []).find((item) => Number(item.indicadorId) === Number(indicador.id)) || regraFallback(indicador);
   }
 
+  function somaCamposLancamento(lancamento, campos) {
+    return (campos || []).reduce((total, nome) => {
+      const valor = campo(lancamento, nome);
+      return total + (valor === null ? 0 : valor);
+    }, 0);
+  }
+
+  function possuiAlgumCampo(lancamento, campos) {
+    return (campos || []).some((nome) => campo(lancamento, nome) !== null);
+  }
+
+  function calcularSomaArrecadacaoTotal(indicador, regra, lancamentoAtual, lancamentosDoAno) {
+    const required = validarObrigatorios(regra, lancamentoAtual);
+    if (required) return erro(required, regra.unidadeMedida);
+    const campos = regra.parametrosCalculo?.camposSomados || [
+      "arrecadacaoLoteriasTradicionais",
+      "arrecadacaoJogosInstantaneos",
+      "arrecadacaoApostasEsportivas",
+      "arrecadacaoLoteriasEstaduais",
+      "outrasArrecadacoes"
+    ];
+    if (!possuiAlgumCampo(lancamentoAtual, campos)) {
+      return erro("Informe pelo menos um componente de arrecadação.", regra.unidadeMedida);
+    }
+    const resultado = somaCamposLancamento(lancamentoAtual, campos);
+    const meta = requireMeta(
+      lancamentoAtual.metaReferencia ?? lancamentoAtual.metaMensal ?? regra.metaAnualValor,
+      regra.unidadeMedida
+    );
+    if (meta.erro) return meta;
+    const anteriores = (lancamentosDoAno || []).filter((item) => Number(item.mes) < Number(lancamentoAtual.mes));
+    const acumulado = anteriores.reduce((total, item) => total + somaCamposLancamento(item, campos), 0) + resultado;
+    const metasAnteriores = anteriores.reduce((total, item) => total + Number(item.metaReferencia ?? item.metaMensal ?? 0), 0);
+    const metaAcumulada = metasAnteriores + meta;
+    const percentual = resultado / meta;
+    const percentualAcumulado = metaAcumulada > 0 ? acumulado / metaAcumulada : null;
+    return ok(resultado, acumulado, percentual, percentualAcumulado, regra.unidadeMedida);
+  }
+
+  function calcularTaxaConversaoPush(indicador, regra, lancamentoAtual) {
+    const required = validarObrigatorios(regra, lancamentoAtual);
+    if (required) return erro(required, regra.unidadeMedida);
+    const tratamento = normalizarPercentual(campo(lancamentoAtual, "conversaoGrupoTratamento"));
+    const controle = normalizarPercentual(campo(lancamentoAtual, "conversaoGrupoControle"));
+    if (tratamento === null || controle === null || controle <= 0) {
+      return erro("Informe as conversões dos grupos de tratamento e controle.", regra.unidadeMedida);
+    }
+    const resultado = Math.round(((tratamento - controle) / controle) * 1e6) / 1e6;
+    const meta = requireMeta(
+      lancamentoAtual.metaReferencia ?? lancamentoAtual.metaMensal ?? regra.metaAnualValor,
+      regra.unidadeMedida
+    );
+    if (meta.erro) return meta;
+    const percentual = resultado / meta;
+    return ok(resultado, resultado, percentual, percentual, regra.unidadeMedida);
+  }
+
+  function calcularPercentualConclusaoIniciativas(indicador, regra, lancamentoAtual) {
+    const required = validarObrigatorios(regra, lancamentoAtual);
+    if (required) return erro(required, regra.unidadeMedida);
+    const concluidas = campo(lancamentoAtual, "iniciativasConcluidas");
+    const mapeadas = campo(lancamentoAtual, "iniciativasMapeadas") ??
+      toNumber(regra.parametrosCalculo?.totalIniciativasMapeadas) ?? 8;
+    if (concluidas === null || mapeadas === null || mapeadas <= 0) {
+      return erro("Informe as iniciativas concluídas e mapeadas.", regra.unidadeMedida);
+    }
+    if (concluidas < 0 || concluidas > mapeadas) {
+      return erro("As iniciativas concluídas não podem superar as mapeadas.", regra.unidadeMedida);
+    }
+    const resultado = concluidas / mapeadas;
+    const meta = requireMeta(
+      lancamentoAtual.metaReferencia ?? lancamentoAtual.metaMensal ?? regra.metaAnualValor,
+      regra.unidadeMedida
+    );
+    if (meta.erro) return meta;
+    const percentual = resultado / meta;
+    return ok(resultado, resultado, percentual, percentual, regra.unidadeMedida);
+  }
+
   function calcularIndicador(indicador, regra, lancamentoAtual, lancamentosDoAno) {
     if (!regra) return erro("Indicador sem regra cadastrada.", indicador && indicador.unidadeMedida);
     switch (regra.tipoCalculo) {
@@ -2977,6 +3056,12 @@
         return calcularInvestimentoSocioambiental(indicador, regra, lancamentoAtual, lancamentosDoAno);
       case "execucao_acoes_propostas":
         return calcularExecucaoAcoesPropostas(indicador, regra, lancamentoAtual, lancamentosDoAno);
+      case "soma_arrecadacao_total":
+        return calcularSomaArrecadacaoTotal(indicador, regra, lancamentoAtual, lancamentosDoAno);
+      case "taxa_conversao_push":
+        return calcularTaxaConversaoPush(indicador, regra, lancamentoAtual, lancamentosDoAno);
+      case "percentual_conclusao_iniciativas":
+        return calcularPercentualConclusaoIniciativas(indicador, regra, lancamentoAtual, lancamentosDoAno);
       case "percentual_execucao_plano_acao":
         return calcularPercentualExecucaoPlanoAcao(indicador, regra, lancamentoAtual, lancamentosDoAno);
       case "participacao_ecossistema_com_cenarios":
@@ -3020,6 +3105,9 @@
     normalizarPercentual,
     calcularIndicador,
     calcularPercentualDireto,
+    calcularSomaArrecadacaoTotal,
+    calcularTaxaConversaoPush,
+    calcularPercentualConclusaoIniciativas,
     calcularOfertasPersonalizadas,
     calcularReducaoGap,
     calcularCrescimentoMediaMensal,

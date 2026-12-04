@@ -2537,6 +2537,75 @@ for (const regra of regras) {
   }
 }
 
+
+const regraArrecadacaoTotal = {
+  indicadorId: 25,
+  tipoCalculo: "soma_arrecadacao_total",
+  unidadeMedida: "moeda",
+  parametrosCalculo: {
+    camposSomados: ["arrecadacaoLoteriasTradicionais", "arrecadacaoJogosInstantaneos"]
+  },
+  camposEntrada: []
+};
+const arrecadacaoTotal = formulas.calcularIndicador(
+  indicador(25, "Arrecadação Total"),
+  regraArrecadacaoTotal,
+  {
+    mes: 1,
+    metaReferencia: 2337500000,
+    camposEntrada: {
+      arrecadacaoLoteriasTradicionais: 1500000000,
+      arrecadacaoJogosInstantaneos: 837500000
+    }
+  },
+  []
+);
+closeTo(arrecadacaoTotal.resultadoMensal, 2337500000);
+closeTo(arrecadacaoTotal.percentualAtingidoMensal, 1);
+
+const regraPush = {
+  indicadorId: 29,
+  tipoCalculo: "taxa_conversao_push",
+  unidadeMedida: "percentual",
+  parametrosCalculo: {},
+  camposEntrada: []
+};
+const push = formulas.calcularIndicador(
+  indicador(29, "Taxa de Conversão de Ofertas de Push"),
+  regraPush,
+  {
+    mes: 1,
+    metaReferencia: 0.015,
+    camposEntrada: {
+      conversaoGrupoTratamento: "2,03",
+      conversaoGrupoControle: "2,00"
+    }
+  },
+  []
+);
+closeTo(push.resultadoMensal, 0.015);
+closeTo(push.percentualAtingidoMensal, 1);
+
+const regraWla = {
+  indicadorId: 31,
+  tipoCalculo: "percentual_conclusao_iniciativas",
+  unidadeMedida: "percentual",
+  parametrosCalculo: { totalIniciativasMapeadas: 8 },
+  camposEntrada: []
+};
+const wla = formulas.calcularIndicador(
+  indicador(31, "Iniciativas rumo ao Nível 4 da WLA"),
+  regraWla,
+  {
+    mes: 1,
+    metaReferencia: 0.75,
+    camposEntrada: { iniciativasConcluidas: 6, iniciativasMapeadas: 8 }
+  },
+  []
+);
+closeTo(wla.resultadoMensal, 0.75);
+closeTo(wla.percentualAtingidoMensal, 1);
+
 console.log("Testes de fórmulas OK");
 
 

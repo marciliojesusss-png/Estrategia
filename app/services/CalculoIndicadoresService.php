@@ -124,6 +124,12 @@ final class CalculoIndicadoresService
             $derivado = $this->valorFinanceiro($regra, $atual);
         } elseif ($tipo === 'execucao_acoes_propostas') {
             $derivado = $this->acoesPropostas($regra, $atual, $historico);
+        } elseif ($tipo === 'soma_arrecadacao_total') {
+            $derivado = $this->somaArrecadacaoTotal($regra, $atual);
+        } elseif ($tipo === 'taxa_conversao_push') {
+            $derivado = $this->taxaConversaoPush($regra, $atual);
+        } elseif ($tipo === 'percentual_conclusao_iniciativas') {
+            $derivado = $this->percentualConclusaoIniciativas($regra, $atual);
         }
         if ($derivado === null && in_array($tipo, array('razao_canais_digitais','razao_pix'), true)) {
             throw new DomainException('Componentes obrigatorios ausentes para o calculo oficial.');
@@ -326,6 +332,102 @@ final class CalculoIndicadoresService
         return $this->resultado($resultado, $resultado, $meta, $percentual, $situacao);
     }
 
+    private function somaArrecadacaoTotal(array $regra, array $atual): array
+    {
+        $params = $regra['parametrosCalculo'] ?? array();
+        $campos = $params['camposSomados'] ?? array(
+            'arrecadacaoLoteriasTradicionais',
+            'arrecadacaoJogosInstantaneos',
+            'arrecadacaoApostasEsportivas',
+            'arrecadacaoLoteriasEstaduais',
+            'outrasArrecadacoes',
+        );
+        $inputs = $this->inputs($atual);
+        $resultado = 0.0;
+        $encontrou = false;
+        foreach ($campos as $campo) {
+            $valor = $this->numero($inputs[$campo] ?? null);
+            if ($valor === null) continue;
+            $resultado += $valor;
+            $encontrou = true;
+        }
+        if (!$encontrou) {
+            throw new DomainException('Informe pelo menos um componente de arrecadacao.');
+        }
+        $meta = $this->metaCompetencia($regra, $atual);
+        if (!$meta) {
+            throw new DomainException('Meta da arrecadacao total ausente.');
+        }
+        $percentual = $resultado / $meta;
+        return $this->resultado(
+            $resultado,
+            $resultado,
+            $meta,
+            $percentual,
+            $percentual >= 1 ? 'Atingido' : 'Abaixo da meta'
+        );
+    }
+
+    private function taxaConversaoPush(array $regra, array $atual): array
+    {
+        $inputs = $this->inputs($atual);
+        $tratamento = $this->percentualEntrada($inputs['conversaoGrupoTratamento'] ?? null);
+        $controle = $this->percentualEntrada($inputs['conversaoGrupoControle'] ?? null);
+        if ($tratamento === null || $controle === null || $controle <= 0) {
+            throw new DomainException('Informe as conversoes dos grupos de tratamento e controle.');
+        }
+        $resultado = round(($tratamento - $controle) / $controle, 6);
+        $meta = $this->metaCompetencia($regra, $atual);
+        if (!$meta) {
+            throw new DomainException('Meta da taxa de conversao ausente.');
+        }
+        $percentual = $resultado / $meta;
+        return $this->resultado(
+            $resultado,
+            $resultado,
+            $meta,
+            $percentual,
+            $percentual >= 1 ? 'Atingido' : 'Abaixo da meta'
+        );
+    }
+
+    private function percentualConclusaoIniciativas(array $regra, array $atual): array
+    {
+        $inputs = $this->inputs($atual);
+        $concluidas = $this->numero($inputs['iniciativasConcluidas'] ?? null);
+        $mapeadas = $this->numero($inputs['iniciativasMapeadas'] ?? null);
+        if ($mapeadas === null) {
+            $mapeadas = $this->numero($regra['parametrosCalculo']['totalIniciativasMapeadas'] ?? null);
+        }
+        if ($concluidas === null || $mapeadas === null || $mapeadas <= 0) {
+            throw new DomainException('Informe as iniciativas concluidas e mapeadas.');
+        }
+        if ($concluidas < 0 || $concluidas > $mapeadas) {
+            throw new DomainException('As iniciativas concluidas nao podem superar as mapeadas.');
+        }
+        $resultado = $concluidas / $mapeadas;
+        $meta = $this->metaCompetencia($regra, $atual);
+        if (!$meta) {
+            throw new DomainException('Meta de conclusao das iniciativas ausente.');
+        }
+        $percentual = $resultado / $meta;
+        return $this->resultado(
+            $resultado,
+            $resultado,
+            $meta,
+            $percentual,
+            $percentual >= 1 ? 'Atingido' : 'Abaixo da meta'
+        );
+    }
+
+    private function percentualEntrada($valor)
+    {
+        if (is_string($valor)) {
+            $valor = str_replace(',', '.', trim($valor));
+        }
+        return $this->percentual($valor);
+    }
+
     private function resultado($calculado, $oficial, $meta, $percentual, $situacao): array
     {
         return array(
@@ -377,8 +479,12 @@ final class CalculoIndicadoresService
 
     private function inputs(array $lancamento): array
     {
-        if (isset($lancamento['camposEntrada']) && is_array($lancamento['camposEntrada'])) return $lancamento['camposEntrada'];
-        if (isset($lancamento['dados_entrada']) && is_array($lancamento['dados_entrada'])) return $lancamento['dados_entrada'];
+        if (isset($lancamento['dados_entrada']) && is_array($lancamento['dados_entrada']) && $lancamento['dados_entrada'] !== array()) {
+            return $lancamento['dados_entrada'];
+        }
+        if (isset($lancamento['camposEntrada']) && is_array($lancamento['camposEntrada']) && $lancamento['camposEntrada'] !== array()) {
+            return $lancamento['camposEntrada'];
+        }
         return array();
     }
 

@@ -19,6 +19,12 @@ usam preenchimento manual (`manual_homologado`) e evidência anexada.
 - As metas mensais são provisórias e foram distribuídas a partir das metas anuais da apresentação.
 - A implementação dos cálculos automáticos será feita em etapa posterior.
 
+## Cálculos automáticos implementados no MVP
+
+Os indicadores **25 — Arrecadação Total**, **29 — Taxa de Conversão de Ofertas de Push** e
+**31 — Iniciativas rumo ao Nível 4 da WLA** já possuem cálculo automático no backend e no frontend.
+Os demais continuam com preenchimento manual nesta etapa.
+
 ## Estratégia de metas provisórias
 
 - Indicadores de percentual, nota ou nível: a meta anual é repetida em todos os meses.
@@ -37,7 +43,7 @@ usam preenchimento manual (`manual_homologado`) e evidência anexada.
 | 22 | PEI | Arrecadação via Ecossistema | 2027: arrecadação via ecossistema no ano (R$); 2028–2031: (arrecadação no ano ÷ arrecadação no ano anterior − 1) × 100 | R$ (2027) e % (2028–2031) | R$ 157,5 mi | Arrecadação via ecossistema no mês; composição por LOTEX, novos jogos, canais e loterias estaduais. | Manual no MVP |
 | 12 | PEI | Clima Organizacional (GPTW) | Média geral da pesquisa GPTW (metodologia Index) | Média geral | 62 | Nota média da pesquisa GPTW; data-base e fonte. | Manual no MVP |
 | 24 | PEI | Inovação em Desenvolvimento de TI | (Etapa realizada ÷ etapa prevista) × 100, com pesos por etapa no ano | % | Lançar a plataforma com um novo produto de prognóstico numérico e migrar um produto do portfólio atual (75% no 1S e 25% no 2S) | Etapa/fase concluída; peso da etapa; evidência do marco; percentual do semestre. | Manual no MVP |
-| 25 | PEI | Arrecadação Total | Soma da arrecadação de todos os produtos de loterias no ano (R$) | R$ bilhões | R$ 28,05 bi | Arrecadação total do mês por produto; soma dos produtos. | Manual no MVP |
+| 25 | PEI | Arrecadação Total | Soma da arrecadação de todos os produtos de loterias no ano (R$) | R$ bilhões | R$ 28,05 bi | Arrecadação total do mês por produto; soma dos produtos. | Automático no MVP |
 | 26 | PEI | Arrecadação de Base | Arrecadação por concurso dos prognósticos numéricos, esportivos e especiais, excluindo concursos acumulados acima da normalidade de cada modalidade e concursos especiais, comparada ao ano anterior. | R$ bilhões | R$ 18,7 bi | Arrecadação por concurso; quantidade de acumulados por modalidade; exclusões de concursos especiais. | Manual no MVP |
 | 6 | PEI | Índice de Eficiência Operacional (IEO) | (Desp. G&A + serviços de pagamento + outras desp. operacionais) ÷ (receitas operacionais − tributos) × 100 | % | ≤ 23,55% | Despesas G&A; serviços de pagamento; outras despesas operacionais; receitas operacionais; tributos. | Manual no MVP |
 | 7 | PEI | Lucro Líquido Recorrente | Lucro líquido do exercício, excluídos os itens não recorrentes | R$ bilhões | R$ 1,54 bi | Lucro líquido do mês; itens não recorrentes excluídos. | Manual no MVP |
@@ -48,9 +54,9 @@ usam preenchimento manual (`manual_homologado`) e evidência anexada.
 | 14 | PN | Diversidade na Gestão | (Gestores pretos, pardos, amarelos ou indígenas e/ou PcD ÷ total de gestores) × 100, apurado mensalmente | % | 30% | Gestores pretos, pardos, amarelos, indígenas e/ou PcD; total de gestores; data-base. | Manual no MVP |
 | 15 | PN | Capacitação dos Empregados | (Empregados com função que concluíram a Trilha de Desenvolvimento ÷ total de empregados com função) × 100 | % | 90% | Empregados com função; concluintes da trilha de desenvolvimento. | Manual no MVP |
 | 28 | PN | Inovação do Canal Digital de Loterias | M1 benchmark 15% + M2 diagnóstico 20% + M3 oportunidades 15% + M4 pelo menos 2 melhorias 25% OU M5 novo app 25% | % ponderado dos marcos | Benchmark, diagnóstico e oportunidades concluídos; pelo menos 2 melhorias implantadas ou novo app | Marcos M1 a M5; pesos; evidências de benchmark, diagnóstico, oportunidades, melhorias ou novo app. | Manual no MVP |
-| 29 | PN | Taxa de Conversão de Ofertas de Push | (Conversão de quem recebeu a oferta − conversão do grupo de controle) ÷ conversão do grupo de controle × 100 | % de conversão incremental sobre o grupo de controle | 1,5% de conversão incremental | Conversão do grupo de tratamento; conversão do grupo de controle; tamanho dos grupos. | Manual no MVP |
+| 29 | PN | Taxa de Conversão de Ofertas de Push | (Conversão de quem recebeu a oferta − conversão do grupo de controle) ÷ conversão do grupo de controle × 100 | % de conversão incremental sobre o grupo de controle | 1,5% de conversão incremental | Conversão do grupo de tratamento; conversão do grupo de controle; tamanho dos grupos. | Automático no MVP |
 | 30 | PN | Eficiência de Processos | M1 mapeamento 20% + M2 diagnóstico 25% + M3 propostas de melhoria ≥ 50% 25% + M4 melhorias implantadas ≥ 20% 30% | % ponderado dos marcos | Mapear e diagnosticar os processos críticos da CEOPL; propostas para ≥ 50%; implantar ≥ 20% | Marcos M1 a M4; processos mapeados; propostas; melhorias implantadas. | Manual no MVP |
-| 31 | PN | Iniciativas rumo ao Nível 4 da WLA | (Iniciativas concluídas ÷ iniciativas mapeadas) × 100, com pesos iguais | % | 75% (6 de 8 iniciativas) | Iniciativas concluídas; iniciativas mapeadas (8); evidências de conclusão. | Manual no MVP |
+| 31 | PN | Iniciativas rumo ao Nível 4 da WLA | (Iniciativas concluídas ÷ iniciativas mapeadas) × 100, com pesos iguais | % | 75% (6 de 8 iniciativas) | Iniciativas concluídas; iniciativas mapeadas (8); evidências de conclusão. | Automático no MVP |
 | 16 | PN | Apoio ao Desenvolvimento Socioambiental | Nº de iniciativas socioambientais apoiadas no ano | Nº de iniciativas | 4 iniciativas | Iniciativas socioambientais apoiadas; setor e região; evidência. | Manual no MVP |
 
 ## Observações por indicador
