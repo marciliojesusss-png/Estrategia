@@ -20,6 +20,10 @@
   min-width: 0;
 }
 
+.executive-evolution-panel {
+  margin-bottom: 18px;
+}
+
 .indicator-evolution-heading {
   align-items: end;
   gap: 20px;
