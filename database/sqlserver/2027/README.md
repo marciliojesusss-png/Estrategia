@@ -8,7 +8,7 @@ Este diretório contém os scripts para criar a base local `Estrategia_2027` e c
 - Preenchimento manual pela unidade apuradora.
 - Evidência obrigatória como documento anexado.
 - Periodicidade mensal para todos os indicadores.
-- Metas e cálculos automáticos serão carregados nas próximas etapas.
+- As metas provisórias já estão carregadas; os cálculos automáticos virão nas próximas etapas.
 
 ## Ordem de execução
 
@@ -23,6 +23,9 @@ sqlcmd -S ".\SQLEXPRESS01" -E -b -I -d Estrategia_2027 -i ".\database\sqlserver\
 
 # 3. Carregar o catálogo e os acessos iniciais
 sqlcmd -S ".\SQLEXPRESS01" -E -b -I -f 65001 -d Estrategia_2027 -i ".\database\sqlserver\2027\seed-2027.sql"
+
+# 4. Carregar as metas provisórias de 2027 e a referência plurianual
+sqlcmd -S ".\SQLEXPRESS01" -E -b -I -f 65001 -d Estrategia_2027 -i ".\database\sqlserver\2027\03-metas-2027.sql"
 ```
 
 O parâmetro `-I` é necessário porque o schema possui índices que exigem `QUOTED_IDENTIFIER ON`. O parâmetro `-f 65001` garante a leitura correta dos textos em UTF-8.
@@ -39,13 +42,19 @@ O parâmetro `-I` é necessário porque o schema possui índices que exigem `QUO
 - 19 usuários: os 8 existentes copiados do banco 2026 e 11 usuários de teste do MVP.
 - 1 concessão de auditoria copiada do banco 2026.
 
+## O que o script de metas cria
+
+- 240 metas mensais provisórias de 2027 (20 indicadores x 12 meses), marcadas com `fonte = MVP - distribuicao provisoria`.
+- 100 metas plurianuais de referência (20 indicadores x 5 anos), armazenadas na configuração `metasPlurianuais`.
+- As metas mensais seguem a distribuição descrita em [`docs/especificacao-indicadores-2027.md`](../../../docs/especificacao-indicadores-2027.md).
+
 ## Status da execução local
 
 Em 04/12/2026, a carga foi executada com sucesso em `LUKIN\SQLEXPRESS01`:
 
 - banco `Estrategia_2027` criado com compatibilidade `130`;
 - 23 tabelas e schema equivalentes ao banco de 2026;
-- 4 pilares, 7 objetivos, 20 indicadores, 20 regras, 20 frequências, 19 usuários, 11 grupos e 1 concessão;
+- 4 pilares, 7 objetivos, 20 indicadores, 20 regras, 20 frequências, 240 metas mensais provisórias, 100 metas plurianuais, 19 usuários, 11 grupos e 1 concessão;
 - login, dashboard e API testados com o banco 2027;
 - rascunho de teste criado e excluído pela unidade `TESTE_MVP_CLIENTES`; a tabela `lancamentos` permaneceu vazia.
 
@@ -53,7 +62,7 @@ A auditoria contém dois eventos de teste (`lancamento_criado` e `lancamento_exc
 
 ## O que ainda não foi carregado
 
-- Metas mensais de 2027 e metas plurianuais 2028–2031.
+- Metas oficiais (as metas provisórias do MVP já estão carregadas).
 - Cálculos automáticos dos indicadores novos/substituídos.
 - Prazos de apuração de 2027.
 - Fechamentos do Conselho de Administração de 2027.
@@ -73,7 +82,8 @@ UNION ALL SELECT 'grupos', COUNT(*) FROM dbo.grupos_preenchimento;
 SELECT chave, (SELECT COUNT(*) FROM OPENJSON(valor_json)) AS itens
 FROM dbo.configuracoes
 WHERE chave IN ('pilares', 'objetivos', 'unidades', 'diretorias',
-                'frequenciasCobrancaOperacional', 'regrasIndicadores')
+                'frequenciasCobrancaOperacional', 'regrasIndicadores',
+                'metas', 'metasPlurianuais')
 ORDER BY chave;
 ```
 
@@ -81,7 +91,7 @@ Resultado esperado:
 
 | Item | Total |
 |---|---:|
-| Configurações | 12 |
+| Configurações | 13 |
 | Indicadores | 20 |
 | Usuários | 19 |
 | Grupos | 11 |
@@ -91,6 +101,8 @@ Resultado esperado:
 | Diretorias | 8 |
 | Frequências | 20 |
 | Regras | 20 |
+| Metas mensais | 240 |
+| Metas plurianuais | 100 |
 
 ## Backup antes de qualquer alteração
 

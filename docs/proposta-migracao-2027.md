@@ -368,7 +368,8 @@ Em 04/12/2026, a primeira etapa da migração foi executada na instância local 
 - backup do banco `Estrategia` gerado em `C:\Program Files\Microsoft SQL Server\MSSQL13.SQLEXPRESS01\MSSQL\Backup\Estrategia_pre_2027_20261204.bak` e validado com `RESTORE VERIFYONLY`;
 - banco `Estrategia_2027` criado com compatibilidade `130` (SQL Server 2016);
 - schema aplicado: 23 tabelas, sem diferenças estruturais em relação ao banco de 2026;
-- catálogo inicial carregado: 4 pilares, 7 objetivos, 20 indicadores, 20 regras manuais e 20 frequências mensais;
+- catálogo inicial carregado: 4 pilares, 7 objetivos, 20 indicadores, 20 regras manuais, 20 frequências mensais, 240 metas mensais provisórias e 100 metas plurianuais;
+- especificação dos 20 indicadores registrada em `docs/especificacao-indicadores-2027.md`;
 - 19 usuários, 11 grupos de preenchimento e 1 concessão de auditoria;
 - aplicação testada apontando para o banco 2027:
   - login `200`;
@@ -379,7 +380,7 @@ Em 04/12/2026, a primeira etapa da migração foi executada na instância local 
 
 A configuração local de produção não foi alterada; o teste usou `SQLSERVER_DATABASE=Estrategia_2027` apenas no processo de teste.
 
-Ainda pendentes: metas de 2027, cálculos automáticos, prazos de apuração, fechamentos do CA, iniciativas e evidências. O banco de 2026 permanece intacto.
+Ainda pendentes: metas oficiais (as provisórias já estão carregadas), cálculos automáticos, prazos de apuração, fechamentos do CA, iniciativas e evidências. O banco de 2026 permanece intacto.
 
 ## Anexos
 
@@ -388,6 +389,11 @@ Ainda pendentes: metas de 2027, cálculos automáticos, prazos de apuração, fe
 - `Apresentação Indicadores PEI_PN_Cx Loterias 2026_2031.pptx`
 - `Apresentação PR PEI PN 2027-2031.pptx`
 - `docs/matriz-migracao-2026-2027.csv`
+- `docs/especificacao-indicadores-2027.md`
+- `database/sqlserver/2027/README.md`
+- `database/sqlserver/2027/01-criar-banco.sql`
+- `database/sqlserver/2027/seed-2027.sql`
+- `database/sqlserver/2027/03-metas-2027.sql`
 - `docs/controle-sid-backups-sqlserver.md`
 - `docs/governanca-acessos.md`
 - `docs/grupos-preenchimento-e-auditor-caixa.md`
