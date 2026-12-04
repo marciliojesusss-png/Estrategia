@@ -373,7 +373,6 @@ Em 04/12/2026, a primeira etapa da migração foi executada na instância local 
 - unidades de medida dos indicadores e regras corrigidas para `moeda`, `percentual`, `inteiro` e `pontos`;
 - 18 cálculos automáticos habilitados: NPS, IEO, Lucro Recorrente, Mulheres Gestoras, Diversidade na Gestão, Capacitação, Aprimoramento da Experiência do Cliente, Apoio Socioambiental, Clientes Ativos, Ecossistema, Arrecadação Total, Push, WLA, Arrecadação de Base, Inovação em TI, Ampliação de Novos Negócios, Inovação do Canal Digital e Eficiência de Processos;
 - carga fictícia disponível no banco 2027 para testes de dashboard, lançamentos, homologação e relatórios;
-- mandala estratégica de 2027 no Resumo Executivo, com os 4 pilares e os 7 objetivos do slide;
 - frontend ajustado para usar `APP_ANO_REFERENCIA` e não aplicar nomes, pilares e metas fixas de 2026 quando o ciclo é 2027;
 - código ajustado para usar `APP_ANO_REFERENCIA` nos relatórios e exportação, mantendo 2026 como padrão;
 - API de indicadores passou a expor `objetivoEstrategico` quando a coluna existe;
