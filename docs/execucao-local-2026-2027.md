@@ -96,7 +96,9 @@ Em 04/12/2026 foram validados:
 - formulário do indicador 3 com o valor de setembro/2027: `3.827.200 / 3.680.000 = 104,00%`;
 - fila de homologação com **20 lançamentos** de outubro/2027;
 - relatório consolidado com **20 indicadores**, situação e homologador preenchidos;
-- somente **2 indicadores manuais**: GPTW e RGF-WLA.
+- somente **2 indicadores manuais**: GPTW e RGF-WLA;
+- mandala interativa com **4 setores**, percentual de atingimento por pilar e filtro da tabela ao clicar em um setor ou cartão;
+- mandala de 2027 oculta na instância de 2026, sem alterar os 6 pilares do ciclo.
 
 ## Encerrar as instâncias
 

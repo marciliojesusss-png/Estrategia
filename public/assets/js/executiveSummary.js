@@ -1231,6 +1231,91 @@
     }).join("");
   }
 
+  const MANDALA_2027_SECTOR_ANGLES = {
+    "mercado & clientes": [0, 90],
+    "pessoas & cultura": [90, 180],
+    "resultado, operacao & performance": [180, 270],
+    "integridade & sustentabilidade": [270, 360]
+  };
+
+  function mandalaPolarPoint(radius, angle, center = 280) {
+    const radians = (angle - 90) * Math.PI / 180;
+    return {
+      x: center + radius * Math.cos(radians),
+      y: center + radius * Math.sin(radians)
+    };
+  }
+
+  function mandalaArcPath(startAngle, endAngle, radius = 213) {
+    if (!Number.isFinite(startAngle) || !Number.isFinite(endAngle) || endAngle - startAngle <= 0.1) return "";
+    const start = mandalaPolarPoint(radius, startAngle);
+    const end = mandalaPolarPoint(radius, endAngle);
+    const largeArc = endAngle - startAngle > 180 ? 1 : 0;
+    return `M ${start.x.toFixed(2)} ${start.y.toFixed(2)} A ${radius} ${radius} 0 ${largeArc} 1 ${end.x.toFixed(2)} ${end.y.toFixed(2)}`;
+  }
+
+  function renderMandala2027(groups) {
+    const root = document.getElementById("mandalaEstrategica2027");
+    if (!root || ANO_REFERENCIA !== 2027) return;
+    const groupByPillar = new Map(groups.map((group) => [normalizeText(group.pillar), group]));
+    const filterPillar = state.chartFilter.pilar ? normalizeText(state.chartFilter.pilar) : "";
+
+    const describe = (group) => {
+      const hasData = Boolean(group && group.gaugeTotal && group.noData !== group.gaugeTotal);
+      const percent = hasData ? Math.max(0, Math.min(Number(group.attainedPercentage || 0), 100)) : 0;
+      const percentLabel = hasData
+        ? `${percent.toLocaleString("pt-BR", { maximumFractionDigits: percent % 1 ? 1 : 0 })}%`
+        : "--";
+      const countLabel = hasData
+        ? `${group.achieved} de ${group.gaugeTotal} atingidos`
+        : "Sem dados no período";
+      const status = group?.statusGauge || "Sem dados";
+      return { hasData, percent, percentLabel, countLabel, status, tone: gaugeTone(status) };
+    };
+
+    root.querySelectorAll("[data-mandala-pillar]").forEach((node) => {
+      const pillar = String(node.dataset.mandalaPillar || "").trim();
+      const info = describe(groupByPillar.get(normalizeText(pillar)));
+      const active = Boolean(filterPillar) && normalizeText(pillar) === filterPillar;
+      node.classList.toggle("is-active", active);
+      node.dataset.mandalaTone = info.tone;
+      node.setAttribute("aria-pressed", active ? "true" : "false");
+      node.setAttribute("aria-label", `${pillar}: ${info.percentLabel} de indicadores atingidos. ${active ? "Filtro ativo; clique para limpar." : "Clique para filtrar os indicadores."}`);
+
+      const percentNode = node.querySelector("[data-mandala-legend-percent]");
+      if (percentNode) percentNode.textContent = info.percentLabel;
+      const statusNode = node.querySelector("[data-mandala-status]");
+      if (statusNode) statusNode.textContent = info.status;
+      const countNode = node.querySelector("[data-mandala-count]");
+      if (countNode) countNode.textContent = info.countLabel;
+      const bar = node.querySelector("[data-mandala-bar]");
+      if (bar) bar.style.width = `${info.percent}%`;
+    });
+
+    root.querySelectorAll("[data-mandala-sector-percent]").forEach((node) => {
+      const pillar = String(node.dataset.mandalaSectorPercent || "").trim();
+      const info = describe(groupByPillar.get(normalizeText(pillar)));
+      node.textContent = info.percentLabel;
+      node.style.fill = info.hasData ? gaugeColor(info.status) : "#c7d4e4";
+      node.style.opacity = info.hasData ? "1" : "0.75";
+    });
+
+    root.querySelectorAll("[data-mandala-progress]").forEach((node) => {
+      const pillar = String(node.dataset.mandalaProgress || "").trim();
+      const info = describe(groupByPillar.get(normalizeText(pillar)));
+      const angles = MANDALA_2027_SECTOR_ANGLES[normalizeText(pillar)];
+      if (!info.hasData || !angles || info.percent <= 0) {
+        node.setAttribute("d", "");
+        return;
+      }
+      const endAngle = angles[0] + (angles[1] - angles[0]) * (info.percent / 100);
+      node.setAttribute("d", mandalaArcPath(angles[0], endAngle));
+      node.setAttribute("stroke", gaugeColor(info.status));
+    });
+
+    document.getElementById("mandala2027Chart")?.classList.toggle("is-filtering", Boolean(filterPillar));
+  }
+
   function renderPillarCards(groups) {
     const target = document.getElementById("executivePillarCards");
     if (!groups.length) {
@@ -1693,6 +1778,7 @@
     renderPerformanceMap(results);
     renderExecutiveEvolution(results);
     renderPillarGauges(groups);
+    renderMandala2027(groups);
     renderChart(groups);
     renderChartFilterBanner();
     renderTable(tableResults);
@@ -1790,6 +1876,22 @@
         : null;
       if (!item) return;
       applyPillarGaugeFilter(item.dataset.gaugePilar);
+    });
+    document.getElementById("mandalaEstrategica2027")?.addEventListener("click", (event) => {
+      const item = event.target instanceof Element
+        ? event.target.closest("[data-mandala-pillar]")
+        : null;
+      if (!item) return;
+      applyPillarGaugeFilter(item.dataset.mandalaPillar);
+    });
+    document.getElementById("mandalaEstrategica2027")?.addEventListener("keydown", (event) => {
+      if (event.key !== "Enter" && event.key !== " ") return;
+      const item = event.target instanceof Element
+        ? event.target.closest("[data-mandala-pillar]")
+        : null;
+      if (!item) return;
+      event.preventDefault();
+      applyPillarGaugeFilter(item.dataset.mandalaPillar);
     });
     window.addEventListener("resize", () => balancePerformanceMapLastRow());
     updatePeriodFilters();
