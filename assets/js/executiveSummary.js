@@ -1295,6 +1295,18 @@
     `;
   }
 
+  function executivePillarAxisLabel(label) {
+    const text = String(label ?? "");
+    if (ANO_REFERENCIA !== 2027) return text;
+    if (text === "Resultado, Operação & Performance") {
+      return ["Resultado,", "Operação & Performance"];
+    }
+    if (text === "Integridade & Sustentabilidade") {
+      return ["Integridade &", "Sustentabilidade"];
+    }
+    return text;
+  }
+
   function renderChart(groups) {
     const canvas = document.getElementById("executivePillarChart");
     const empty = document.getElementById("executiveChartEmpty");
@@ -1402,7 +1414,11 @@
           y: {
             stacked: true,
             grid: { display: false },
-            ticks: { font: { size: 11, weight: "700", family: "Arial, Helvetica, sans-serif" } }
+            ticks: {
+              callback(value) { return executivePillarAxisLabel(this.getLabelForValue(value)); },
+              autoSkip: ANO_REFERENCIA !== 2027,
+              font: { size: 11, weight: "700", family: "Arial, Helvetica, sans-serif" }
+            }
           }
         }
       }
