@@ -134,6 +134,10 @@ final class CalculoIndicadoresService
             $derivado = $this->arrecadacaoBase($regra, $atual);
         } elseif ($tipo === 'percentual_execucao_marcos') {
             $derivado = $this->percentualExecucaoMarcos($regra, $atual);
+        } elseif ($tipo === 'clientes_ativos_digitais') {
+            $derivado = $this->clientesAtivosDigitais($regra, $atual);
+        } elseif ($tipo === 'arrecadacao_ecossistema') {
+            $derivado = $this->arrecadacaoEcossistema($regra, $atual);
         }
         if ($derivado === null && in_array($tipo, array('razao_canais_digitais','razao_pix'), true)) {
             throw new DomainException('Componentes obrigatorios ausentes para o calculo oficial.');
@@ -459,6 +463,63 @@ final class CalculoIndicadoresService
         $meta = $this->metaCompetencia($regra, $atual);
         if (!$meta) {
             throw new DomainException('Meta de execucao dos marcos ausente.');
+        }
+        $percentual = $resultado / $meta;
+        return $this->resultado(
+            $resultado,
+            $resultado,
+            $meta,
+            $percentual,
+            $percentual >= 1 ? 'Atingido' : 'Abaixo da meta'
+        );
+    }
+
+    private function clientesAtivosDigitais(array $regra, array $atual): array
+    {
+        $inputs = $this->inputs($atual);
+        $resultado = $this->numero($inputs['clientesAtivosDigitaisMes'] ?? null);
+        if ($resultado === null || $resultado < 0) {
+            throw new DomainException('Informe a quantidade de clientes ativos em canais digitais no mes.');
+        }
+        $meta = $this->metaCompetencia($regra, $atual);
+        if (!$meta) {
+            throw new DomainException('Meta de clientes ativos em canais digitais ausente.');
+        }
+        $percentual = $resultado / $meta;
+        return $this->resultado(
+            $resultado,
+            $resultado,
+            $meta,
+            $percentual,
+            $percentual >= 1 ? 'Atingido' : 'Abaixo da meta'
+        );
+    }
+
+    private function arrecadacaoEcossistema(array $regra, array $atual): array
+    {
+        $params = $regra['parametrosCalculo'] ?? array();
+        $campos = $params['camposSomados'] ?? array(
+            'arrecadacaoEcossistemaLotex',
+            'arrecadacaoEcossistemaNovosJogos',
+            'arrecadacaoEcossistemaCanais',
+            'arrecadacaoEcossistemaLoteriasEstaduais',
+            'arrecadacaoEcossistemaOutras',
+        );
+        $inputs = $this->inputs($atual);
+        $resultado = 0.0;
+        $encontrou = false;
+        foreach ($campos as $campo) {
+            $valor = $this->numero($inputs[$campo] ?? null);
+            if ($valor === null) continue;
+            $resultado += $valor;
+            $encontrou = true;
+        }
+        if (!$encontrou) {
+            throw new DomainException('Informe pelo menos um componente da arrecadacao via ecossistema.');
+        }
+        $meta = $this->metaCompetencia($regra, $atual);
+        if (!$meta) {
+            throw new DomainException('Meta da arrecadacao via ecossistema ausente.');
         }
         $percentual = $resultado / $meta;
         return $this->resultado(

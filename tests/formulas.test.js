@@ -2650,6 +2650,71 @@ const marcos = formulas.calcularIndicador(
 closeTo(marcos.resultadoMensal, 0.125);
 closeTo(marcos.percentualAtingidoMensal, 1);
 
+
+const regraClientesAtivos = {
+  indicadorId: 3,
+  tipoCalculo: "clientes_ativos_digitais",
+  unidadeMedida: "inteiro",
+  parametrosCalculo: {},
+  camposEntrada: [
+    { nome: "clientesAtivosDigitaisMes", rotulo: "Clientes ativos", tipo: "inteiro", obrigatorio: true }
+  ]
+};
+const clientesAtivos = formulas.calcularIndicador(
+  indicador(3, "Clientes Ativos em Canais Digitais"),
+  regraClientesAtivos,
+  {
+    mes: 10,
+    metaReferencia: 3810000,
+    camposEntrada: { clientesAtivosDigitaisMes: "3.810.000" }
+  },
+  []
+);
+closeTo(clientesAtivos.resultadoMensal, 3810000);
+closeTo(clientesAtivos.percentualAtingidoMensal, 1);
+
+const regraEcossistema2027 = {
+  indicadorId: 22,
+  tipoCalculo: "arrecadacao_ecossistema",
+  unidadeMedida: "moeda",
+  parametrosCalculo: {
+    camposSomados: [
+      "arrecadacaoEcossistemaLotex",
+      "arrecadacaoEcossistemaNovosJogos",
+      "arrecadacaoEcossistemaCanais",
+      "arrecadacaoEcossistemaLoteriasEstaduais",
+      "arrecadacaoEcossistemaOutras"
+    ]
+  },
+  camposEntrada: []
+};
+const ecossistema2027 = formulas.calcularIndicador(
+  indicador(22, "Arrecadação via Ecossistema"),
+  regraEcossistema2027,
+  {
+    mes: 1,
+    metaReferencia: 13125000,
+    camposEntrada: {
+      arrecadacaoEcossistemaLotex: "5.000.000,00",
+      arrecadacaoEcossistemaNovosJogos: "3.125.000,00",
+      arrecadacaoEcossistemaCanais: "2.500.000,00",
+      arrecadacaoEcossistemaLoteriasEstaduais: "1.500.000,00",
+      arrecadacaoEcossistemaOutras: "1.000.000,00"
+    }
+  },
+  []
+);
+closeTo(ecossistema2027.resultadoMensal, 13125000);
+closeTo(ecossistema2027.percentualAtingidoMensal, 1);
+
+const ecossistemaSemComponentes = formulas.calcularIndicador(
+  indicador(22, "Arrecadação via Ecossistema"),
+  regraEcossistema2027,
+  { mes: 1, metaReferencia: 13125000, camposEntrada: {} },
+  []
+);
+assert.equal(ecossistemaSemComponentes.statusCalculo, "erro");
+
 console.log("Testes de fórmulas OK");
 
 

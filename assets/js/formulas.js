@@ -3037,6 +3037,61 @@
     return ok(resultado, resultado, percentual, percentual, regra.unidadeMedida);
   }
 
+  function calcularClientesAtivosDigitais(indicador, regra, lancamentoAtual) {
+    const required = validarObrigatorios(regra, lancamentoAtual);
+    if (required) return erro(required, regra.unidadeMedida);
+    const resultado = campo(lancamentoAtual, "clientesAtivosDigitaisMes");
+    if (resultado === null || resultado < 0) {
+      return erro("Informe a quantidade de clientes ativos em canais digitais no mês.", regra.unidadeMedida);
+    }
+    const meta = requireMeta(
+      lancamentoAtual.metaReferencia ?? lancamentoAtual.metaMensal ?? regra.metaAnualValor,
+      regra.unidadeMedida
+    );
+    if (meta.erro) return meta;
+    const percentual = resultado / meta;
+    return ok(resultado, resultado, percentual, percentual, regra.unidadeMedida,
+      "Clientes ativos em canais digitais comparados à meta da competência.", {
+        clientesAtivosDigitaisMes: resultado
+      });
+  }
+
+  function calcularArrecadacaoEcossistema(indicador, regra, lancamentoAtual) {
+    const required = validarObrigatorios(regra, lancamentoAtual);
+    if (required) return erro(required, regra.unidadeMedida);
+    const campos = regra?.parametrosCalculo?.camposSomados || [
+      "arrecadacaoEcossistemaLotex",
+      "arrecadacaoEcossistemaNovosJogos",
+      "arrecadacaoEcossistemaCanais",
+      "arrecadacaoEcossistemaLoteriasEstaduais",
+      "arrecadacaoEcossistemaOutras"
+    ];
+    let resultado = 0;
+    let encontrou = false;
+    for (const nome of campos) {
+      const valor = campo(lancamentoAtual, nome);
+      if (valor === null) continue;
+      if (valor < 0) {
+        return erro("Os componentes da arrecadação via ecossistema não podem ser negativos.", regra.unidadeMedida);
+      }
+      resultado += valor;
+      encontrou = true;
+    }
+    if (!encontrou) {
+      return erro("Informe pelo menos um componente da arrecadação via ecossistema.", regra.unidadeMedida);
+    }
+    const meta = requireMeta(
+      lancamentoAtual.metaReferencia ?? lancamentoAtual.metaMensal ?? regra.metaAnualValor,
+      regra.unidadeMedida
+    );
+    if (meta.erro) return meta;
+    const percentual = resultado / meta;
+    return ok(resultado, resultado, percentual, percentual, regra.unidadeMedida,
+      "Arrecadação via ecossistema calculada pela soma dos componentes informados.", {
+        arrecadacaoEcossistemaTotal: resultado
+      });
+  }
+
   function calcularIndicador(indicador, regra, lancamentoAtual, lancamentosDoAno) {
     if (!regra) return erro("Indicador sem regra cadastrada.", indicador && indicador.unidadeMedida);
     switch (regra.tipoCalculo) {
@@ -3096,6 +3151,10 @@
         return calcularArrecadacaoBase(indicador, regra, lancamentoAtual);
       case "percentual_execucao_marcos":
         return calcularPercentualExecucaoMarcos(indicador, regra, lancamentoAtual);
+      case "clientes_ativos_digitais":
+        return calcularClientesAtivosDigitais(indicador, regra, lancamentoAtual);
+      case "arrecadacao_ecossistema":
+        return calcularArrecadacaoEcossistema(indicador, regra, lancamentoAtual);
       case "percentual_execucao_plano_acao":
         return calcularPercentualExecucaoPlanoAcao(indicador, regra, lancamentoAtual, lancamentosDoAno);
       case "participacao_ecossistema_com_cenarios":
@@ -3144,6 +3203,8 @@
     calcularPercentualConclusaoIniciativas,
     calcularArrecadacaoBase,
     calcularPercentualExecucaoMarcos,
+    calcularClientesAtivosDigitais,
+    calcularArrecadacaoEcossistema,
     calcularOfertasPersonalizadas,
     calcularReducaoGap,
     calcularCrescimentoMediaMensal,

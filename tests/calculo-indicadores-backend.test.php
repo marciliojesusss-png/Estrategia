@@ -37,4 +37,32 @@ $launch20 = array('id'=>'20','indicadorId'=>20,'ano'=>2026,'mes'=>6,'competencia
 $valid20 = $service->validar(array('id'=>20,'tipoCalculo'=>'execucao_acoes_propostas'),$rule20,$launch20,array($launch20));
 backend_calc_ok($valid20['valido'] === true, 'Indicador 20 correto foi rejeitado.');
 
+$rule3 = array('indicadorId'=>3,'tipoCalculo'=>'clientes_ativos_digitais','parametrosCalculo'=>array());
+$launch3 = array('id'=>'3','indicadorId'=>3,'ano'=>2027,'mes'=>10,'competencia'=>'2027-10',
+    'metaReferencia'=>3810000.0,'dados_entrada'=>array('clientesAtivosDigitaisMes'=>3810000));
+$calc3 = $service->calcular(array('id'=>3,'tipoCalculo'=>'clientes_ativos_digitais'),$rule3,$launch3,array());
+backend_calc_ok($calc3 !== null && abs($calc3['resultado_calculado'] - 3810000.0) < 0.01, 'Clientes ativos nao calculados.');
+backend_calc_ok(abs($calc3['percentual_atingido'] - 1.0) < 0.000001, 'Atingimento de clientes ativos incorreto.');
+
+$rule22 = array(
+    'indicadorId'=>22,
+    'tipoCalculo'=>'arrecadacao_ecossistema',
+    'parametrosCalculo'=>array('camposSomados'=>array(
+        'arrecadacaoEcossistemaLotex','arrecadacaoEcossistemaNovosJogos',
+        'arrecadacaoEcossistemaCanais','arrecadacaoEcossistemaLoteriasEstaduais',
+        'arrecadacaoEcossistemaOutras'
+    ))
+);
+$launch22 = array('id'=>'22','indicadorId'=>22,'ano'=>2027,'mes'=>1,'competencia'=>'2027-01',
+    'metaReferencia'=>13125000.0,'dados_entrada'=>array(
+        'arrecadacaoEcossistemaLotex'=>5000000,
+        'arrecadacaoEcossistemaNovosJogos'=>3125000,
+        'arrecadacaoEcossistemaCanais'=>2500000,
+        'arrecadacaoEcossistemaLoteriasEstaduais'=>1500000,
+        'arrecadacaoEcossistemaOutras'=>1000000
+    ));
+$calc22 = $service->calcular(array('id'=>22,'tipoCalculo'=>'arrecadacao_ecossistema'),$rule22,$launch22,array());
+backend_calc_ok($calc22 !== null && abs($calc22['resultado_calculado'] - 13125000.0) < 0.01, 'Arrecadacao do ecossistema nao calculada.');
+backend_calc_ok(abs($calc22['percentual_atingido'] - 1.0) < 0.000001, 'Atingimento do ecossistema incorreto.');
+
 echo "calculo-indicadores-backend.test.php: ok\n";

@@ -17,11 +17,11 @@ usam preenchimento manual (`manual_homologado`) e evidência anexada.
 - A evidência é um documento anexado.
 - A periodicidade é mensal.
 - As metas mensais são provisórias e foram distribuídas a partir das metas anuais da apresentação.
-- A implementação dos cálculos automáticos será feita em etapa posterior.
+- Os cálculos automáticos estão habilitados para 10 indicadores; os demais seguem em preenchimento manual no MVP.
 
 ## Cálculos automáticos implementados no MVP
 
-Os indicadores **24, 25, 26, 27, 28, 29, 30 e 31** já possuem cálculo automático no backend e no frontend.
+Os indicadores **3, 22, 24, 25, 26, 27, 28, 29, 30 e 31** já possuem cálculo automático no backend e no frontend.
 Os demais continuam com preenchimento manual nesta etapa.
 
 ## Estratégia de metas provisórias
@@ -37,9 +37,9 @@ Os demais continuam com preenchimento manual nesta etapa.
 
 | ID | Plano | Indicador | Fórmula | Unidade | Meta 2027 | Campos de entrada | Cálculo |
 |---:|---|---|---|---|---|---|---|
-| 3 | PEI | Clientes Ativos em Canais Digitais | (Média móvel de 12 meses de clientes ativos no digital ÷ mesma média um ano antes − 1) × 100; a meta de 2027 é expressa em quantidade de clientes ativos (3,81 mi). | Clientes ativos (média móvel de 12 meses) e % sobre o ano anterior | 3,81 mi | Clientes ativos no digital no mês; mesma média de 12 meses do ano anterior; memória de cálculo. | Manual no MVP |
+| 3 | PEI | Clientes Ativos em Canais Digitais | (Média móvel de 12 meses de clientes ativos no digital ÷ mesma média um ano antes − 1) × 100; a meta de 2027 é expressa em quantidade de clientes ativos (3,81 mi). | Clientes ativos (média móvel de 12 meses) e % sobre o ano anterior | 3,81 mi | Clientes ativos no digital no mês; mesma média de 12 meses do ano anterior; memória de cálculo. | Automático no MVP |
 | 2 | PEI | Índice de Satisfação de Clientes (NPS) | % promotores − % detratores | Pontos (−100 a 100) | 61 | % de promotores; % de detratores; NPS calculado; data-base e fonte da pesquisa. | Manual no MVP |
-| 22 | PEI | Arrecadação via Ecossistema | 2027: arrecadação via ecossistema no ano (R$); 2028–2031: (arrecadação no ano ÷ arrecadação no ano anterior − 1) × 100 | R$ (2027) e % (2028–2031) | R$ 157,5 mi | Arrecadação via ecossistema no mês; composição por LOTEX, novos jogos, canais e loterias estaduais. | Manual no MVP |
+| 22 | PEI | Arrecadação via Ecossistema | 2027: arrecadação via ecossistema no ano (R$); 2028–2031: (arrecadação no ano ÷ arrecadação no ano anterior − 1) × 100 | R$ (2027) e % (2028–2031) | R$ 157,5 mi | Arrecadação via ecossistema no mês; composição por LOTEX, novos jogos, canais e loterias estaduais. | Automático no MVP |
 | 12 | PEI | Clima Organizacional (GPTW) | Média geral da pesquisa GPTW (metodologia Index) | Média geral | 62 | Nota média da pesquisa GPTW; data-base e fonte. | Manual no MVP |
 | 24 | PEI | Inovação em Desenvolvimento de TI | (Etapa realizada ÷ etapa prevista) × 100, com pesos por etapa no ano | % | Lançar a plataforma com um novo produto de prognóstico numérico e migrar um produto do portfólio atual (75% no 1S e 25% no 2S) | Etapa/fase concluída; peso da etapa; evidência do marco; percentual do semestre. | Automático no MVP |
 | 25 | PEI | Arrecadação Total | Soma da arrecadação de todos os produtos de loterias no ano (R$) | R$ bilhões | R$ 28,05 bi | Arrecadação total do mês por produto; soma dos produtos. | Automático no MVP |

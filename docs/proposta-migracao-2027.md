@@ -311,7 +311,7 @@ Os demais indicadores podem ser reaproveitados com ajuste de metas e parâmetros
 
 **Cenário completo:** aproximadamente 8 a 10 semanas de trabalho.
 
-**Cenário MVP:** 4 a 5 semanas, com os 20 indicadores cadastrados, preenchimento manual pela unidade apuradora, evidência anexada e periodicidade mensal. Os cálculos automáticos mais complexos entram na fase seguinte.
+**Cenário MVP:** 4 a 5 semanas, com os 20 indicadores cadastrados, preenchimento pela unidade apuradora, evidência anexada e periodicidade mensal. Os cálculos automáticos previstos já estão habilitados; permanecem manuais os indicadores sem regra automática nesta etapa.
 
 Considerando o início de 2027, o MVP é o caminho mais seguro para não bloquear a operação.
 
@@ -371,7 +371,7 @@ Em 04/12/2026, a primeira etapa da migração foi executada na instância local 
 - catálogo inicial carregado: 4 pilares, 7 objetivos, 20 indicadores, 20 regras manuais, 20 frequências mensais, 240 metas mensais provisórias, 100 metas plurianuais, 12 prazos de apuração, 4 fechamentos trimestrais do CA e 240 competências de lançamento;
 - especificação dos 20 indicadores registrada em `docs/especificacao-indicadores-2027.md`;
 - unidades de medida dos indicadores e regras corrigidas para `moeda`, `percentual`, `inteiro` e `pontos`;
-- primeiros 8 cálculos automáticos habilitados: Arrecadação Total, Push, WLA, Arrecadação de Base, Inovação em TI, Ampliação de Novos Negócios, Inovação do Canal Digital e Eficiência de Processos;
+- primeiros 10 cálculos automáticos habilitados: Clientes Ativos, Ecossistema, Arrecadação Total, Push, WLA, Arrecadação de Base, Inovação em TI, Ampliação de Novos Negócios, Inovação do Canal Digital e Eficiência de Processos;
 - frontend ajustado para usar `APP_ANO_REFERENCIA` e não aplicar nomes, pilares e metas fixas de 2026 quando o ciclo é 2027;
 - código ajustado para usar `APP_ANO_REFERENCIA` nos relatórios e exportação, mantendo 2026 como padrão;
 - API de indicadores passou a expor `objetivoEstrategico` quando a coluna existe;
@@ -389,7 +389,7 @@ A configuração local de produção não foi alterada; o teste usou `SQLSERVER_
 
 O arquivo `app/config/servidor.example.php` continha uma senha SQL em texto claro. A senha foi removida do exemplo e substituída por valor vazio. Como o arquivo já estava versionado, a credencial deve ser rotacionada no ambiente corporativo e o histórico do Git deve ser tratado conforme a política de segurança.
 
-Ainda pendentes: metas oficiais (as provisórias já estão carregadas), cálculos automáticos restantes, calendário oficial de prazos e reuniões do CA (o provisório já está carregado), iniciativas, preenchimento real das competências e evidências. O banco de 2026 permanece intacto.
+Ainda pendentes: metas oficiais (as provisórias já estão carregadas), calendário oficial de prazos e reuniões do CA (o provisório já está carregado), iniciativas, preenchimento real das competências e evidências. O banco de 2026 permanece intacto.
 
 ## Anexos
 
@@ -408,6 +408,7 @@ Ainda pendentes: metas oficiais (as provisórias já estão carregadas), cálcul
 - `database/sqlserver/2027/06-corrige-unidades-2027.sql`
 - `database/sqlserver/2027/07-regras-calculos-2027.sql`
 - `database/sqlserver/2027/08-regras-calculos-2027-2.sql`
+- `database/sqlserver/2027/09-regras-calculos-2027-3.sql`
 - `docs/controle-sid-backups-sqlserver.md`
 - `docs/governanca-acessos.md`
 - `docs/grupos-preenchimento-e-auditor-caixa.md`
