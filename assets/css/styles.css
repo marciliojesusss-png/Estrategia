@@ -1217,8 +1217,8 @@ button:focus-visible {
 }
 
 .gauges-pilares-grid--2027 {
-  grid-template-columns: repeat(4, minmax(105px, 160px));
-  justify-content: center;
+  grid-template-columns: repeat(4, minmax(105px, 1fr));
+  gap: 28px;
 }
 
 .pilar-gauge-card {
