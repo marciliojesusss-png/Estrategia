@@ -29,6 +29,12 @@ sqlcmd -S ".\SQLEXPRESS01" -E -b -I -f 65001 -d Estrategia_2027 -i ".\database\s
 
 # 5. Carregar prazos de apuração e fechamentos provisórios do CA
 sqlcmd -S ".\SQLEXPRESS01" -E -b -I -f 65001 -d Estrategia_2027 -i ".\database\sqlserver\2027\04-prazos-fechamentos-2027.sql"
+
+# 6. Criar as 240 competências de lançamento (20 indicadores x 12 meses)
+sqlcmd -S ".\SQLEXPRESS01" -E -b -I -f 65001 -d Estrategia_2027 -i ".\database\sqlserver\2027\05-lancamentos-2027.sql"
+
+# 7. Corrigir as unidades de medida e as regras para os tipos reconhecidos pelo frontend
+sqlcmd -S ".\SQLEXPRESS01" -E -b -I -f 65001 -d Estrategia_2027 -i ".\database\sqlserver\2027\06-corrige-unidades-2027.sql"
 ```
 
 O parâmetro `-I` é necessário porque o schema possui índices que exigem `QUOTED_IDENTIFIER ON`. O parâmetro `-f 65001` garante a leitura correta dos textos em UTF-8.
@@ -61,6 +67,25 @@ O parâmetro `-I` é necessário porque o schema possui índices que exigem `QUO
   - 4TRI/2027 — fechamento 20/01/2028, reunião 30/01/2028.
 - As datas são provisórias e devem ser substituídas pelo calendário oficial do CA.
 
+## O que o script de lançamentos cria
+
+- 240 linhas de lançamento: 20 indicadores x 12 competências de 2027.
+- Todas começam com status `Não iniciado`, situação `Sem dados` e `dados_entrada_json = []`.
+- A meta de referência de cada linha vem da configuração `metas`.
+- Isso reproduz o modelo de 2026 (23 indicadores x 12 meses = 276 linhas) e permite que a unidade apuradora clique em **Preencher**.
+
+## O que o script de unidades corrige
+
+- Ajusta `unidade_medida` dos 20 indicadores para tipos reconhecidos pelo frontend: `moeda`, `percentual`, `inteiro` e `pontos`.
+- Atualiza `regrasIndicadores` com as mesmas unidades, evitando que valores como 3.810.000 clientes sejam formatados como percentual.
+- Mantém o preenchimento manual (`manual_homologado`) no MVP.
+
+## Comportamento do frontend em 2027
+
+O frontend recebe `window.CAIXA_LOTERIAS_ANO_REFERENCIA` a partir de `APP_ANO_REFERENCIA`.
+Quando o ano é 2027, o `dataStore` deixa de aplicar nomes, pilares, curvas e metas fixas de 2026 e usa os dados do banco.
+Com o padrão 2026, o comportamento anterior é preservado.
+
 ## Status da execução local
 
 Em 04/12/2026, a carga foi executada com sucesso em `LUKIN\SQLEXPRESS01`:
@@ -68,7 +93,10 @@ Em 04/12/2026, a carga foi executada com sucesso em `LUKIN\SQLEXPRESS01`:
 - banco `Estrategia_2027` criado com compatibilidade `130`;
 - 23 tabelas e schema equivalentes ao banco de 2026;
 - código com `APP_ANO_REFERENCIA` e exposição de `objetivoEstrategico` na API, mantendo 2026 como padrão;
-- 4 pilares, 7 objetivos, 20 indicadores, 20 regras, 20 frequências, 240 metas mensais provisórias, 100 metas plurianuais, 12 prazos e 4 fechamentos trimestrais do CA, 19 usuários, 11 grupos e 1 concessão;
+- 4 pilares, 7 objetivos, 20 indicadores, 20 regras, 20 frequências, 240 metas mensais provisórias, 100 metas plurianuais, 12 prazos, 4 fechamentos trimestrais do CA, 19 usuários, 11 grupos e 1 concessão;
+- 240 competências de lançamento criadas para 2027, todas em aberto para preenchimento;
+- unidades de medida corrigidas para `moeda`, `percentual`, `inteiro` e `pontos`;
+- frontend ciente de `APP_ANO_REFERENCIA`, usando os dados do banco quando o ano é 2027;
 - login, dashboard e API testados com o banco 2027;
 - rascunho de teste criado e excluído pela unidade `TESTE_MVP_CLIENTES`; a tabela `lancamentos` permaneceu vazia.
 
@@ -80,7 +108,7 @@ A auditoria contém dois eventos de teste (`lancamento_criado` e `lancamento_exc
 - Cálculos automáticos dos indicadores novos/substituídos.
 - Calendário oficial de prazos e reuniões do CA (o provisório já está carregado).
 - Iniciativas estratégicas de 2027.
-- Evidências e lançamentos reais.
+- Preenchimento real das competências e evidências (as 240 linhas estão criadas e vazias).
 
 ## Validação rápida
 
@@ -91,7 +119,8 @@ SELECT 'configuracoes' AS item, COUNT(*) AS total FROM dbo.configuracoes
 UNION ALL SELECT 'indicadores', COUNT(*) FROM dbo.indicadores
 UNION ALL SELECT 'usuarios', COUNT(*) FROM dbo.usuarios_acesso
 UNION ALL SELECT 'grupos', COUNT(*) FROM dbo.grupos_preenchimento
-UNION ALL SELECT 'prazos', COUNT(*) FROM dbo.prazos_apuracao;
+UNION ALL SELECT 'prazos', COUNT(*) FROM dbo.prazos_apuracao
+UNION ALL SELECT 'lancamentos', COUNT(*) FROM dbo.lancamentos;
 
 SELECT chave, (SELECT COUNT(*) FROM OPENJSON(valor_json)) AS itens
 FROM dbo.configuracoes
@@ -119,6 +148,7 @@ Resultado esperado:
 | Metas plurianuais | 100 |
 | Prazos de apuração | 12 |
 | Fechamentos do CA | 4 |
+| Lançamentos (competências) | 240 |
 
 ## Configuração da aplicação 2027
 

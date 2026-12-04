@@ -368,8 +368,10 @@ Em 04/12/2026, a primeira etapa da migração foi executada na instância local 
 - backup do banco `Estrategia` gerado em `C:\Program Files\Microsoft SQL Server\MSSQL13.SQLEXPRESS01\MSSQL\Backup\Estrategia_pre_2027_20261204.bak` e validado com `RESTORE VERIFYONLY`;
 - banco `Estrategia_2027` criado com compatibilidade `130` (SQL Server 2016);
 - schema aplicado: 23 tabelas, sem diferenças estruturais em relação ao banco de 2026;
-- catálogo inicial carregado: 4 pilares, 7 objetivos, 20 indicadores, 20 regras manuais, 20 frequências mensais, 240 metas mensais provisórias, 100 metas plurianuais, 12 prazos de apuração e 4 fechamentos trimestrais do CA;
+- catálogo inicial carregado: 4 pilares, 7 objetivos, 20 indicadores, 20 regras manuais, 20 frequências mensais, 240 metas mensais provisórias, 100 metas plurianuais, 12 prazos de apuração, 4 fechamentos trimestrais do CA e 240 competências de lançamento;
 - especificação dos 20 indicadores registrada em `docs/especificacao-indicadores-2027.md`;
+- unidades de medida dos indicadores e regras corrigidas para `moeda`, `percentual`, `inteiro` e `pontos`;
+- frontend ajustado para usar `APP_ANO_REFERENCIA` e não aplicar nomes, pilares e metas fixas de 2026 quando o ciclo é 2027;
 - código ajustado para usar `APP_ANO_REFERENCIA` nos relatórios e exportação, mantendo 2026 como padrão;
 - API de indicadores passou a expor `objetivoEstrategico` quando a coluna existe;
 - 19 usuários, 11 grupos de preenchimento e 1 concessão de auditoria;
@@ -386,7 +388,7 @@ A configuração local de produção não foi alterada; o teste usou `SQLSERVER_
 
 O arquivo `app/config/servidor.example.php` continha uma senha SQL em texto claro. A senha foi removida do exemplo e substituída por valor vazio. Como o arquivo já estava versionado, a credencial deve ser rotacionada no ambiente corporativo e o histórico do Git deve ser tratado conforme a política de segurança.
 
-Ainda pendentes: metas oficiais (as provisórias já estão carregadas), cálculos automáticos, calendário oficial de prazos e reuniões do CA (o provisório já está carregado), iniciativas e evidências. O banco de 2026 permanece intacto.
+Ainda pendentes: metas oficiais (as provisórias já estão carregadas), cálculos automáticos, calendário oficial de prazos e reuniões do CA (o provisório já está carregado), iniciativas, preenchimento real das competências e evidências. O banco de 2026 permanece intacto.
 
 ## Anexos
 
@@ -401,6 +403,8 @@ Ainda pendentes: metas oficiais (as provisórias já estão carregadas), cálcul
 - `database/sqlserver/2027/seed-2027.sql`
 - `database/sqlserver/2027/03-metas-2027.sql`
 - `database/sqlserver/2027/04-prazos-fechamentos-2027.sql`
+- `database/sqlserver/2027/05-lancamentos-2027.sql`
+- `database/sqlserver/2027/06-corrige-unidades-2027.sql`
 - `docs/controle-sid-backups-sqlserver.md`
 - `docs/governanca-acessos.md`
 - `docs/grupos-preenchimento-e-auditor-caixa.md`

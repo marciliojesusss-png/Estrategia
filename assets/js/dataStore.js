@@ -1,4 +1,5 @@
 ﻿(function () {
+  const ANO_REFERENCIA = Number(window.CAIXA_LOTERIAS_ANO_REFERENCIA || 2026);
   const DATA_FILES = {
     usuarios: "usuarios",
     planos: "planos",
@@ -1589,6 +1590,7 @@
     value = corrigirValorSalvo(value);
 
     if (key === "indicadores" && Array.isArray(value)) {
+      if (ANO_REFERENCIA !== 2026) return value;
       return value.map((indicator) => {
         const normalized = {
           ...indicator,
@@ -1815,6 +1817,7 @@
     }
 
     if (key === "regrasIndicadores" && Array.isArray(value)) {
+      if (ANO_REFERENCIA !== 2026) return value;
       return value.map((rule) => {
         const normalizedFields = (rule.camposEntrada || []).map((field) => {
           if (CURRENCY_FIELD_NAMES.has(field.nome)) return { ...field, tipo: "moeda" };
@@ -2703,6 +2706,7 @@
     }
 
     if (key === "metas" && Array.isArray(value)) {
+      if (ANO_REFERENCIA !== 2026) return value;
       return value.map((meta) => ({
         ...meta,
         metaMensal: resolveMeta(meta.indicadorId, meta.ano, meta.mes, value, meta.metaMensal)
@@ -2710,6 +2714,7 @@
     }
 
     if (key === "pilares" && Array.isArray(value)) {
+      if (ANO_REFERENCIA !== 2026) return value;
       return value.map((pillar) => ({
         ...pillar,
         nome: PILLAR_NAMES[Number(pillar.id) - 1] || pillar.nome
@@ -2717,6 +2722,18 @@
     }
 
     if (key === "lancamentos" && Array.isArray(value)) {
+      if (ANO_REFERENCIA !== 2026) {
+        return value.map((launch) => ({
+          ...launch,
+          id: /^\d+$/.test(String(launch.id ?? "")) ? Number(launch.id) : launch.id,
+          indicadorId: /^\d+$/.test(String(launch.indicadorId ?? launch.indicador_id ?? ""))
+            ? Number(launch.indicadorId ?? launch.indicador_id)
+            : (launch.indicadorId ?? launch.indicador_id),
+          competencia: launch.competencia || `${launch.ano}-${String(launch.mes).padStart(2, "0")}`,
+          trimestre: launch.trimestre || `${Math.ceil(Number(launch.mes) / 3)}TRI/${launch.ano}`,
+          nomeMes: launch.nomeMes || (MESES.find(([mes]) => mes === Number(launch.mes)) || [null, ""])[1]
+        }));
+      }
       return value.map((launch) => {
         const persistedMeta = launch.metaReferencia ?? launch.metaMensal ?? null;
         const normalized = normalizarSituacaoLancamento(normalizarCamposMoeda(migrarCampoJogoResponsavelCapacitacaoLegado(migrarCampoVisibilidadeRepassesLegado(migrarCampoIncentivoSocioambientalLegado(migrarCampoApoioSocioambientalLegado(migrarCampoPrincipiosJogoResponsavelLegado(migrarCampoCapacidadeTicLegado(migrarCampoPlataformaJogosLegado(migrarCampoAprimoramentoLegado(migrarCampoCapacitacaoLegado(migrarCampoClimaLegado(migrarCampoNpsLegado(migrarCampoOfertasLegado(migrarCampoRedeLotericaLegado(migrarCampoEcossistemaLegado(migrarCampoRepasseSocialLegado(migrarCampoGgrLegado({
