@@ -16,7 +16,8 @@
   const PLAN_ORDER = { PEI: 1, PN: 2 };
   const RVD_INDICATOR_IDS = new Set([2, 5, 6, 7]);
   const VIEW_SCOPE = Object.freeze({ OWN: "own", GENERAL: "general" });
-  const EXPECTED_GENERAL_INDICATOR_COUNT = 23;
+  const ANO_REFERENCIA = Number(window.CAIXA_LOTERIAS_ANO_REFERENCIA || 2026);
+  const EXPECTED_GENERAL_INDICATOR_COUNT = ANO_REFERENCIA === 2027 ? 20 : 23;
   const SUMMARY_CARD_FILTERS = {
     atingido: { label: "Indicadores atingidos", situation: "Atingido" },
     abaixo_da_meta: { label: "Indicadores abaixo da meta", situation: "Abaixo da meta" },
@@ -447,20 +448,20 @@
       if (selectedMonth) {
         return operationalLaunchForCompetence(
           result.indicador,
-          `2026-${String(selectedMonth).padStart(2, "0")}`
+          `${ANO_REFERENCIA}-${String(selectedMonth).padStart(2, "0")}`
         );
       }
       scopedDeadlines = activeDeadlines.filter((item) => String(item.competencia) <= referenceCompetence);
     } else if (filters.periodo === "Trimestral") {
-      const quarter = QuarterlyConsolidation.QUARTERS.find((item) => `${item.label}/2026` === filters.competencia);
+      const quarter = QuarterlyConsolidation.QUARTERS.find((item) => `${item.label}/${ANO_REFERENCIA}` === filters.competencia);
       const months = quarter?.months || quarter?.meses || [];
-      const competences = months.map((month) => `2026-${String(month).padStart(2, "0")}`);
+      const competences = months.map((month) => `${ANO_REFERENCIA}-${String(month).padStart(2, "0")}`);
       scopedDeadlines = activeDeadlines.filter((item) => (
         competences.includes(String(item.competencia)) && String(item.competencia) <= referenceCompetence
       ));
     } else {
       scopedDeadlines = activeDeadlines.filter((item) => (
-        String(item.competencia).startsWith("2026-") && String(item.competencia) <= referenceCompetence
+        String(item.competencia).startsWith(String(ANO_REFERENCIA) + "-") && String(item.competencia) <= referenceCompetence
       ));
     }
 
@@ -988,13 +989,13 @@
     const competence = document.querySelector('[data-executive-filter="competencia"]');
     const status = document.querySelector('[data-executive-filter="status"]');
     if (period === "Trimestral") {
-      fillSelect(competence, QuarterlyConsolidation.QUARTERS.map((item) => `${item.label}/2026`));
+      fillSelect(competence, QuarterlyConsolidation.QUARTERS.map((item) => `${item.label}/${ANO_REFERENCIA}`));
       fillSelect(status, ["Todos", "Sem dados", "Parcial", "Fechado"]);
       updateExecutiveVisibilityByProfile();
       return;
     }
     if (period === "Anual") {
-      fillSelect(competence, ["2026"]);
+      fillSelect(competence, [String(ANO_REFERENCIA)]);
       fillSelect(status, ["Todos", "Não iniciado", ...unique(state.launches.map((item) => item.status)).filter((item) => item !== "Não iniciado")]);
       updateExecutiveVisibilityByProfile();
       return;
@@ -1053,7 +1054,7 @@
       : null;
     const launches = state.launches.filter((launch) => (
       ids.has(Number(launch.indicadorId)) &&
-      Number(launch.ano) === 2026 &&
+      Number(launch.ano) === ANO_REFERENCIA &&
       (!selectedMonth || Number(launch.mes) <= selectedMonth)
     ));
     const summary = StrategicResults.calcularDashboard({

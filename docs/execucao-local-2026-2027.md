@@ -47,6 +47,18 @@ O `public/router.php` lê o `app_base_path` do `app/config/servidor.local.php`. 
 - **2026:** `C079494` (administrador).
 - **2027:** `TESTE_MVP_CLIENTES` (unidade apuradora) ou `C079494` (administrador).
 
+## Popular dados fictícios no ciclo 2027
+
+Com a instância de 2027 parada ou em execução, rode:
+
+```powershell
+$env:SQLSERVER_DATABASE='Estrategia_2027'
+$env:DB_DATABASE='Estrategia_2027'
+php database\sqlserver\2027\seed-dados-ficticios-2027.php
+```
+
+A carga cria dados de janeiro a dezembro de 2027: nove meses homologados, outubro na fila de homologação, novembro em preenchimento e dezembro sem dados. Para substituir uma carga anterior, use `--force`.
+
 ## Validação executada via browser-harness
 
 Em 04/12/2026 foram validados:
@@ -67,7 +79,11 @@ Em 04/12/2026 foram validados:
 - API de indicadores retornando **20 indicadores** para administrador;
 - escopo da unidade retornando **3 indicadores**;
 - formulário do indicador 3 com o campo de 2027 (`clientesAtivosDigitaisMes`);
-- cálculo automático do indicador 3 na interface: `3.810.000 / 3.810.000 = 100,00%`;
+- carga fictícia com **180 competências homologadas**, **20 enviadas para homologação**, **20 em preenchimento** e **20 não iniciadas**;
+- dashboard com a última competência oficial em **9/2027**;
+- formulário do indicador 3 com o valor de setembro/2027: `3.827.200 / 3.680.000 = 104,00%`;
+- fila de homologação com **20 lançamentos** de outubro/2027;
+- relatório consolidado com **20 indicadores**, situação e homologador preenchidos;
 - somente **2 indicadores manuais**: GPTW e RGF-WLA.
 
 ## Encerrar as instâncias

@@ -585,13 +585,13 @@ final class CalculoIndicadoresService
         if (!$meta) {
             throw new DomainException('Meta do IEO ausente.');
         }
-        $percentual = $resultado / $meta;
+        $percentual = 1 - (($resultado - $meta) / max(0.000001, 1 - $meta));
         return $this->resultado(
             $resultado,
             $resultado,
             $meta,
             $percentual,
-            $percentual >= 1 ? 'Atingido' : 'Abaixo da meta'
+            $resultado <= $meta ? 'Atingido' : 'Abaixo da meta'
         );
     }
 

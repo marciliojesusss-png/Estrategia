@@ -395,6 +395,7 @@
     optionsInitialized: false,
     sort: { key: "codigo", direction: 1 }
   };
+  const ANO_REFERENCIA = Number(window.CAIXA_LOTERIAS_ANO_REFERENCIA || 2026);
 
   const MONTHS = [
     [1, "Janeiro"], [2, "Fevereiro"], [3, "Março"], [4, "Abril"],
@@ -470,21 +471,21 @@
 
   function initializeOfficialOptions(options) {
     if (officialState.optionsInitialized) return;
-    selectOptions("officialFilterYear", options.anos || [2026], null);
+    selectOptions("officialFilterYear", options.anos || [ANO_REFERENCIA], null);
     selectOptions("officialFilterPlan", options.planos || [], "Todos");
     selectOptions("officialFilterBoard", options.diretorias || [], "Todas");
     selectOptions("officialFilterUnit", options.unidades || [], "Todas");
     selectOptions("officialFilterSituation", options.situacoes || [], "Todas", (item) => item, situationLabel);
     selectOptions("officialFilterIndicator", options.indicadores || [], "Todos", (item) => item.id, (item) => `${String(item.codigo).padStart(2, "0")} — ${item.nome}`);
-    selectOptions("officialFilterCompetence", MONTHS, null, ([month]) => `2026-${String(month).padStart(2, "0")}`, ([, name]) => name);
+    selectOptions("officialFilterCompetence", MONTHS, null, ([month]) => `${ANO_REFERENCIA}-${String(month).padStart(2, "0")}`, ([, name]) => name);
     const competence = document.getElementById("officialFilterCompetence");
-    if (competence) competence.value = "2026-03";
+    if (competence) competence.value = `${ANO_REFERENCIA}-03`;
     officialState.optionsInitialized = true;
   }
 
   function officialFilters() {
     const value = (id) => document.getElementById(id)?.value || "";
-    const year = value("officialFilterYear") || "2026";
+    const year = value("officialFilterYear") || String(ANO_REFERENCIA);
     const competenceValue = value("officialFilterCompetence");
     return {
       ano: year,

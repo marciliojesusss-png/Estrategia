@@ -2972,7 +2972,9 @@
     const metaAcumulada = metasAnteriores + meta;
     const percentual = resultado / meta;
     const percentualAcumulado = metaAcumulada > 0 ? acumulado / metaAcumulada : null;
-    return ok(resultado, acumulado, percentual, percentualAcumulado, regra.unidadeMedida);
+    return ok(resultado, acumulado, percentual, percentualAcumulado, regra.unidadeMedida, undefined, {
+      metaAcumulada
+    });
   }
 
   function calcularTaxaConversaoPush(indicador, regra, lancamentoAtual) {
@@ -3147,11 +3149,12 @@
       regra.unidadeMedida
     );
     if (meta.erro) return meta;
-    const percentual = resultado / meta;
+    const percentual = 1 - ((resultado - meta) / Math.max(0.000001, 1 - meta));
     return ok(resultado, resultado, percentual, percentual, regra.unidadeMedida,
       "IEO calculado pela razão entre despesas operacionais e receitas líquidas de tributos.", {
         despesasOperacionaisTotal: ga + servicos + outras,
-        receitasLiquidasTributos: denominador
+        receitasLiquidasTributos: denominador,
+        situacao: resultado <= meta ? "Atingido" : "Abaixo da meta"
       });
   }
 

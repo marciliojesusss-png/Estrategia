@@ -2878,6 +2878,53 @@ const socioambiental2027 = formulas.calcularIndicador(
 closeTo(socioambiental2027.resultadoMensal, 4);
 closeTo(socioambiental2027.percentualAtingidoMensal, 1);
 
+
+const ieo2027Melhor = formulas.calcularIndicador(
+  indicador(6, "IEO"),
+  regraIeo2027,
+  {
+    mes: 2,
+    metaReferencia: 0.2355,
+    camposEntrada: {
+      despesasGeraisAdministrativasMes: 99,
+      despesasServicosPagamentosMes: 66,
+      outrasDespesasOperacionaisMes: 33,
+      receitasOperacionaisMes: 1000,
+      despesasTributosMes: 100
+    }
+  },
+  []
+);
+closeTo(ieo2027Melhor.resultadoMensal, 0.22);
+assert.ok(ieo2027Melhor.percentualAtingidoMensal > 1);
+assert.equal(ieo2027Melhor.situacao, "Atingido");
+
+const arrecadacaoJaneiro = {
+  id: "25-jan", indicadorId: 25, ano: 2027, mes: 1, competencia: "2027-01",
+  metaReferencia: 2337500000,
+  camposEntrada: {
+    arrecadacaoLoteriasTradicionais: 1500000000,
+    arrecadacaoJogosInstantaneos: 837500000
+  }
+};
+const arrecadacaoFevereiro = {
+  id: "25-fev", indicadorId: 25, ano: 2027, mes: 2, competencia: "2027-02",
+  metaReferencia: 2337500000,
+  camposEntrada: {
+    arrecadacaoLoteriasTradicionais: 1500000000,
+    arrecadacaoJogosInstantaneos: 837500000
+  }
+};
+const arrecadacaoTotalAcumulada = formulas.calcularIndicador(
+  indicador(25, "Arrecadação Total"),
+  regraArrecadacaoTotal,
+  arrecadacaoFevereiro,
+  [arrecadacaoJaneiro, arrecadacaoFevereiro]
+);
+closeTo(arrecadacaoTotalAcumulada.resultadoOficialAnual, 4675000000);
+closeTo(arrecadacaoTotalAcumulada.metaAcumulada, 4675000000);
+closeTo(arrecadacaoTotalAcumulada.percentualAtingidoAcumulado, 1);
+
 console.log("Testes de fórmulas OK");
 
 

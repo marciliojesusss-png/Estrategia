@@ -157,6 +157,10 @@
   }
 
   function getOfficialMeta(regra, lancamento, resultado) {
+    if (regra?.tipoCalculo === "soma_arrecadacao_total") {
+      const metaAcumulada = toFiniteNumber(resultado?.metaAcumulada);
+      if (metaAcumulada !== null) return metaAcumulada;
+    }
     if (regra?.tipoCalculo === "melhorias_acumuladas") {
       const metaCalculada = window.IndicatorFormulas?.resolverMetaAprimoramento?.(regra, lancamento)?.metaPercentual;
       if (toFiniteNumber(metaCalculada) !== null) return toFiniteNumber(metaCalculada);

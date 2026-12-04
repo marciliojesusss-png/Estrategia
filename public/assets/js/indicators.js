@@ -1,4 +1,5 @@
 ﻿(function () {
+  const ANO_REFERENCIA = Number(window.CAIXA_LOTERIAS_ANO_REFERENCIA || 2026);
   const TIPOS_CALCULO = [
     "percentual_direto",
     "percentual_inverso",
@@ -1142,7 +1143,7 @@
     const isRepasseSocial = Number(indicador.id) === 17;
     const isAccumulatedGoalCurve = usesAccumulatedGoalCurve(regra);
     const launches = state.data.lancamentos
-      .filter((item) => String(item.indicadorId) === String(indicador.id) && Number(item.ano) === 2026)
+      .filter((item) => String(item.indicadorId) === String(indicador.id) && Number(item.ano) === ANO_REFERENCIA)
       .sort((a, b) => Number(a.mes) - Number(b.mes));
     renderIndicatorEvolution(indicador);
     const byMonth = Object.fromEntries(launches.map((item) => [Number(item.mes), item]));
@@ -1748,7 +1749,7 @@
         `;
       }
       if (isGgrFormula) {
-        const syntheticLaunch = launch || { ano: 2026, mes: month, competencia: `2026-${String(month).padStart(2, "0")}` };
+        const syntheticLaunch = launch || { ano: ANO_REFERENCIA, mes: month, competencia: `${ANO_REFERENCIA}-${String(month).padStart(2, "0")}` };
         const calculationScope = launches.filter((item) => Number(item.mes) <= month);
         const calculated = launch
           ? calculateIndicatorForDisplay(indicador, regra, launch, calculationScope)
@@ -1774,7 +1775,7 @@
         `;
       }
       if (isIeoInverse) {
-        const syntheticLaunch = launch || { ano: 2026, mes: month, competencia: `2026-${String(month).padStart(2, "0")}` };
+        const syntheticLaunch = launch || { ano: ANO_REFERENCIA, mes: month, competencia: `${ANO_REFERENCIA}-${String(month).padStart(2, "0")}` };
         const calculationScope = launches.filter((item) => Number(item.mes) <= month);
         const calculated = launch
           ? calculateIndicatorForDisplay(indicador, regra, launch, calculationScope)
@@ -1798,7 +1799,7 @@
         `;
       }
       if (isRepasseSocial) {
-        const syntheticLaunch = launch || { ano: 2026, mes: month, competencia: `2026-${String(month).padStart(2, "0")}` };
+        const syntheticLaunch = launch || { ano: ANO_REFERENCIA, mes: month, competencia: `${ANO_REFERENCIA}-${String(month).padStart(2, "0")}` };
         const calculationScope = launches.filter((item) => Number(item.mes) <= month);
         const calculated = launch
           ? calculateIndicatorForDisplay(indicador, regra, launch, calculationScope)
@@ -1900,7 +1901,7 @@
         `;
       }
       if (isAccumulatedGoalCurve) {
-        const syntheticLaunch = launch || { ano: 2026, mes: month, competencia: `2026-${String(month).padStart(2, "0")}` };
+        const syntheticLaunch = launch || { ano: ANO_REFERENCIA, mes: month, competencia: `${ANO_REFERENCIA}-${String(month).padStart(2, "0")}` };
         const calculationScope = launches.filter((item) => Number(item.mes) <= month);
         const calculated = launch
           ? calculateIndicatorForDisplay(indicador, regra, launch, calculationScope)

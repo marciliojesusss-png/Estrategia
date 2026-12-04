@@ -155,6 +155,24 @@ A auditoria foi limpa após os testes de validação da carga inicial.
 - Iniciativas estratégicas de 2027.
 - Preenchimento real das competências e evidências (as 240 linhas estão criadas e vazias).
 
+## Carga fictícia para testes
+
+O script `seed-dados-ficticios-2027.php` preenche o ciclo 2027 com uma massa de teste coerente:
+
+- 180 competências homologadas (janeiro a setembro);
+- 20 competências enviadas para homologação (outubro);
+- 20 competências em preenchimento (novembro);
+- 20 competências não iniciadas (dezembro);
+- 180 snapshots de resultado homologado.
+
+```powershell
+$env:SQLSERVER_DATABASE='Estrategia_2027'
+$env:DB_DATABASE='Estrategia_2027'
+php database\sqlserver\2027\seed-dados-ficticios-2027.php
+```
+
+O script só executa no banco `Estrategia_2027`. Se já houver dados, ele recusa a execução; use `--force` para substituir a carga anterior.
+
 ## Validação automatizada do catálogo 2027
 
 Com o ambiente apontando para `Estrategia_2027`, execute:

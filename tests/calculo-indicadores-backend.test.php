@@ -85,6 +85,19 @@ $calc6 = $service->calcular(array('id'=>6,'tipoCalculo'=>'indice_eficiencia_oper
 backend_calc_ok($calc6 !== null && abs($calc6['resultado_calculado'] - 0.2355) < 0.000001, 'IEO nao calculado.');
 backend_calc_ok(abs($calc6['percentual_atingido'] - 1.0) < 0.000001, 'Atingimento do IEO incorreto.');
 
+$launch6Better = array('id'=>'6b','indicadorId'=>6,'ano'=>2027,'mes'=>2,'competencia'=>'2027-02',
+    'metaReferencia'=>0.2355,'dados_entrada'=>array(
+        'despesasGeraisAdministrativasMes'=>99.0,
+        'despesasServicosPagamentosMes'=>66.0,
+        'outrasDespesasOperacionaisMes'=>33.0,
+        'receitasOperacionaisMes'=>1000.0,
+        'despesasTributosMes'=>100.0
+    ));
+$calc6Better = $service->calcular(array('id'=>6,'tipoCalculo'=>'indice_eficiencia_operacional'),$rule6,$launch6Better,array());
+backend_calc_ok($calc6Better !== null && abs($calc6Better['resultado_calculado'] - 0.22) < 0.000001, 'IEO melhor nao calculado.');
+backend_calc_ok($calc6Better['percentual_atingido'] > 1.0, 'IEO menor que a meta deveria superar 100%.');
+backend_calc_ok($calc6Better['situacao'] === 'Atingido', 'IEO menor que a meta deveria estar atingido.');
+
 $rule7 = array('indicadorId'=>7,'tipoCalculo'=>'valor_mensal','parametrosCalculo'=>array());
 $launch7 = array('id'=>'7','indicadorId'=>7,'ano'=>2027,'mes'=>1,'competencia'=>'2027-01',
     'metaReferencia'=>128333333.33,'dados_entrada'=>array('lucroLiquidoRecorrenteMes'=>128333333.33));
