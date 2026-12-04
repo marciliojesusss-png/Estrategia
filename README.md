@@ -360,6 +360,11 @@ JavaScript deve usar um tipo JavaScript válido. Não desative
 `X-Content-Type-Options: nosniff` para contornar respostas `500` ou MIME
 incorreto; corrija primeiro a resposta do IIS.
 
+## Ambientes locais 2026 e 2027
+
+As duas bases podem ser executadas simultaneamente em instâncias locais separadas. O roteiro completo, com portas, variáveis de ambiente e usuários de teste, está em
+[`docs/execucao-local-2026-2027.md`](docs/execucao-local-2026-2027.md).
+
 ## Banco e migrations
 
 O schema versionado fica em `database/sqlserver/schema.sql`. Migrations

@@ -4,6 +4,15 @@ declare(strict_types=1);
 $path = (string) parse_url(isset($_SERVER['REQUEST_URI']) ? $_SERVER['REQUEST_URI'] : '/', PHP_URL_PATH);
 $basePath = getenv('APP_BASE_PATH');
 if ($basePath === false) {
+    $localConfigPath = __DIR__ . '/../app/config/servidor.local.php';
+    if (is_file($localConfigPath)) {
+        $localConfig = require $localConfigPath;
+        if (is_array($localConfig) && array_key_exists('app_base_path', $localConfig)) {
+            $basePath = (string) $localConfig['app_base_path'];
+        }
+    }
+}
+if ($basePath === false) {
     $basePath = (getenv('APP_ENV') ?: 'production') === 'production' ? '/estrategia' : '';
 }
 $basePath = '/' . trim((string) $basePath, '/');
