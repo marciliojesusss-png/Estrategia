@@ -72,7 +72,7 @@ assert.match(styles, /\.executive-chart-filter-banner\[hidden\]/);
 assert.match(styles, /\.executive-table-panel\s*\{[\s\S]*scroll-margin-top: 140px;/);
 assert.match(styles, /\.executive-performance-map-panel/);
 assert.match(styles, /\.executive-performance-map-groups\s*\{[\s\S]*grid-template-columns: repeat\(12, minmax\(0, 1fr\)\);/);
-assert.match(styles, /\.executive-performance-map-groups\s*\{[\s\S]*grid-auto-flow: dense;/);
+assert.match(styles, /\.executive-performance-map-groups\s*\{[\s\S]*grid-auto-flow: row;/);
 assert.match(styles, /\.executive-performance-map-groups\s*\{[\s\S]*grid-auto-rows: minmax\(70px, auto\);/);
 assert.match(styles, /\.executive-performance-map-groups\s*\{[\s\S]*gap: 4px;/);
 assert.doesNotMatch(performanceMapGroupsRule, /min-height:/);
@@ -83,7 +83,7 @@ assert.match(styles, /\.executive-performance-card\s*\{[\s\S]*padding: 5px 8px;/
 assert.match(styles, /\.deadline-alert\s*\{[\s\S]*padding: 4px 7px;/);
 assert.match(styles, /\.executive-performance-size-featured\s*\{[\s\S]*min-height: 98px;/);
 assert.match(styles, /\.executive-performance-size-wide\s*\{[\s\S]*grid-column: span var\(--performance-map-span, 4\);/);
-assert.match(styles, /\.executive-performance-size-tall\s*\{[\s\S]*grid-row: span 2;/);
+assert.match(styles, /\.executive-performance-size-tall\s*\{[\s\S]*grid-row: auto;/);
 assert.match(styles, /\.executive-performance-name\s*\{[\s\S]*font-size: 0\.8rem;/);
 assert.match(styles, /\.executive-performance-card strong\s*\{[\s\S]*font-size: 1\.45rem;/);
 assert.match(styles, /\.executive-performance-size-wide \.executive-performance-value\s*\{[\s\S]*text-overflow: clip;/);

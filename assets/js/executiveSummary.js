@@ -1537,18 +1537,32 @@
     return spans;
   }
 
-  function balancePerformanceMapLastRow(target = document.getElementById("executivePerformanceMapGroups")) {
+  function layoutPerformanceMap(target = document.getElementById("executivePerformanceMapGroups")) {
     if (!target) return;
     const cards = [...target.querySelectorAll(".executive-performance-card")];
     cards.forEach((card) => card.style.removeProperty("--performance-map-span"));
     if (!cards.length || window.innerWidth <= 1120) return;
 
-    const lastRowTop = Math.max(...cards.map((card) => card.offsetTop));
-    const lastRow = cards.filter((card) => card.offsetTop === lastRowTop);
-    const baseSpans = lastRow.map((card) => card.dataset.mapSize === "wide" ? 4 : 2);
-    const balancedSpans = performanceMapBalancedSpans(baseSpans);
-    lastRow.forEach((card, index) => {
-      card.style.setProperty("--performance-map-span", String(balancedSpans[index]));
+    const rows = [];
+    let currentRow = [];
+    let currentColumns = 0;
+    cards.forEach((card) => {
+      const baseSpan = card.dataset.mapSize === "wide" ? 4 : 2;
+      if (currentRow.length && currentColumns + baseSpan > 12) {
+        rows.push(currentRow);
+        currentRow = [];
+        currentColumns = 0;
+      }
+      currentRow.push({ card, baseSpan });
+      currentColumns += baseSpan;
+    });
+    if (currentRow.length) rows.push(currentRow);
+
+    rows.forEach((row) => {
+      const spans = performanceMapBalancedSpans(row.map((item) => item.baseSpan), 12);
+      row.forEach((item, index) => {
+        item.card.style.setProperty("--performance-map-span", String(spans[index]));
+      });
     });
   }
 
@@ -1563,7 +1577,7 @@
     ));
     empty.hidden = Boolean(ordered.length);
     target.innerHTML = ordered.map((result, index) => performanceMapCard(result, index)).join("");
-    balancePerformanceMapLastRow(target);
+    layoutPerformanceMap(target);
   }
 
   function renderExecutiveEvolution(results) {
@@ -1806,7 +1820,7 @@
       if (!item) return;
       applyPillarGaugeFilter(item.dataset.gaugePilar);
     });
-    window.addEventListener("resize", () => balancePerformanceMapLastRow());
+    window.addEventListener("resize", () => layoutPerformanceMap());
     updatePeriodFilters();
     refresh();
   }
