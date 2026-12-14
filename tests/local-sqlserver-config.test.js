@@ -8,6 +8,9 @@ const exampleConfig = fs.readFileSync(path.join(root, "app/config/servidor.local
 const gitignore = fs.readFileSync(path.join(root, ".gitignore"), "utf8");
 
 assert.doesNotMatch(serverScript, /DB_CONNECTION\s*=\s*['"][^'"]+['"]/, "O iniciador nao deve trocar o driver SQL Server.");
+assert.match(serverScript, /servidor-local\.port/);
+assert.match(serverScript, /Get-PortInUse/);
+assert.match(serverScript, /Usando a porta/);
 assert.match(exampleConfig, /'db_driver'\s*=>\s*'sqlsrv'/);
 assert.match(exampleConfig, /'app_env'\s*=>\s*'development'/);
 assert.match(gitignore, /\/app\/config\/servidor\.local\.php/);

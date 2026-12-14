@@ -69,6 +69,7 @@ $routerArgument = 'public/router.php'
 $runtimePath = Join-Path $root 'storage\temporarios'
 $logPath = Join-Path $root 'storage\logs'
 $pidFile = Join-Path $runtimePath ("php-server-{0}.pid" -f $Port)
+$activePortFile = Join-Path $runtimePath 'servidor-local.port'
 $routerPattern = [regex]::Escape($routerPath)
 $routerRelativePattern = '(?i)(^|\s|")public[\\/]+router\.php("|\s|$)'
 $publicPathPattern = [regex]::Escape($publicPath)
@@ -179,10 +180,99 @@ function Get-ApplicationProcessIds {
   return ($processIds | ForEach-Object { [int]$_ })
 }
 
+function Get-PortInUse {
+  param([int]$TargetPort)
+
+  try {
+    if ($null -ne (Get-Command Get-NetTCPConnection -ErrorAction SilentlyContinue)) {
+      $connection = Get-NetTCPConnection -LocalPort $TargetPort -State Listen -ErrorAction SilentlyContinue | Select-Object -First 1
+      if ($null -ne $connection) { return $true }
+    }
+  } catch {
+    # Usa netstat como fallback.
+  }
+
+  try {
+    $portSuffix = [regex]::Escape(':' + $TargetPort) + '\s'
+    foreach ($line in (& netstat.exe -ano -p tcp 2>$null)) {
+      $text = [string]$line
+      if ($text -match '^\s*TCP\s+\S+' -and $text -match $portSuffix -and $text -match '\s+LISTENING\s+\d+\s*$') {
+        return $true
+      }
+    }
+  } catch {
+    return $false
+  }
+
+  return $false
+}
+
+function Get-PortOwnerDescription {
+  param([int]$TargetPort)
+
+  $ownerProcessId = 0
+  try {
+    $connection = Get-NetTCPConnection -LocalPort $TargetPort -State Listen -ErrorAction SilentlyContinue | Select-Object -First 1
+    if ($null -ne $connection -and $connection.OwningProcess -gt 0) {
+      $ownerProcessId = [int]$connection.OwningProcess
+    }
+  } catch {
+    $ownerProcessId = 0
+  }
+
+  if ($ownerProcessId -le 0) {
+    try {
+      $portSuffix = [regex]::Escape(':' + $TargetPort) + '\s'
+      foreach ($line in (& netstat.exe -ano -p tcp 2>$null)) {
+        $text = [string]$line
+        if ($text -match '^\s*TCP\s+\S+' -and $text -match $portSuffix -and $text -match '\s+LISTENING\s+(\d+)\s*$') {
+          $ownerProcessId = [int]$Matches[1]
+          break
+        }
+      }
+    } catch {
+      $ownerProcessId = 0
+    }
+  }
+
+  if ($ownerProcessId -gt 0) {
+    $owner = Get-Process -Id $ownerProcessId -ErrorAction SilentlyContinue
+    if ($null -ne $owner) {
+      return ("{0} (PID {1})" -f $owner.ProcessName, $ownerProcessId)
+    }
+  }
+
+  return 'outro processo'
+}
+
+function Read-ActiveServerPort {
+  if (-not (Test-Path $activePortFile -PathType Leaf)) { return 0 }
+  $storedPort = 0
+  $storedText = [string](Get-Content $activePortFile -Raw -ErrorAction SilentlyContinue)
+  if ([int]::TryParse($storedText.Trim(), [ref]$storedPort) -and $storedPort -ge 1 -and $storedPort -le 65535) {
+    return $storedPort
+  }
+  return 0
+}
+
+function Save-ActiveServerPort {
+  New-Item -ItemType Directory -Force -Path $runtimePath | Out-Null
+  Set-Content -Path $activePortFile -Value $Port -Encoding ASCII
+}
+
+function Clear-ActiveServerPort {
+  if (-not (Test-Path $activePortFile -PathType Leaf)) { return }
+  $storedPort = Read-ActiveServerPort
+  if ($storedPort -eq 0 -or $storedPort -eq $Port) {
+    Remove-Item $activePortFile -Force -ErrorAction SilentlyContinue
+  }
+}
+
 function Stop-ApplicationServer {
   $processIds = @(Get-ApplicationProcessIds)
   if ($processIds.Count -eq 0) {
     Remove-Item $pidFile -Force -ErrorAction SilentlyContinue
+    Clear-ActiveServerPort
     Write-Host "Nenhum servidor local encontrado na porta $Port." -ForegroundColor Yellow
     return
   }
@@ -205,6 +295,7 @@ function Stop-ApplicationServer {
   }
 
   Remove-Item $pidFile -Force -ErrorAction SilentlyContinue
+  Clear-ActiveServerPort
   Write-Host 'Servidor finalizado.' -ForegroundColor Green
 }
 
@@ -262,12 +353,15 @@ function Start-ApplicationServer {
     }
 
     Set-Content -Path $pidFile -Value $process.Id -Encoding ASCII
+    Save-ActiveServerPort
     Write-Host "Servidor iniciado em segundo plano. PID: $($process.Id)" -ForegroundColor Green
     Write-Host "Logs: $stdoutFile e $stderrFile" -ForegroundColor Gray
     return
   }
 
+  Save-ActiveServerPort
   & $phpPath -S $address -t $publicArgument $routerArgument
+  Clear-ActiveServerPort
   Write-Host 'Servidor finalizado.' -ForegroundColor Cyan
 }
 
@@ -326,6 +420,47 @@ function Show-DryRun {
     'reiniciar' {
       Write-Host "Finalizaria e iniciaria em segundo plano na porta $Port com BasePath '$BasePath'." -ForegroundColor Gray
     }
+  }
+}
+
+$explicitPort = $PSBoundParameters.ContainsKey('Port')
+$storedActivePort = if ($explicitPort) { 0 } else { Read-ActiveServerPort }
+
+if (-not $explicitPort -and $storedActivePort -gt 0) {
+  $Port = $storedActivePort
+  $pidFile = Join-Path $runtimePath ("php-server-{0}.pid" -f $Port)
+  $portPattern = '(?i)(^|\s)-S\s+\S*:' + $Port + '(\s|$)'
+}
+
+if ($Acao -eq 'executar' -and -not $DryRun) {
+  $runningProcessIds = @(Get-ApplicationProcessIds)
+  if ($runningProcessIds.Count -gt 0) {
+    Write-Host "Ja existe um servidor local em execucao na porta $Port (PID $($runningProcessIds -join ', '))." -ForegroundColor Yellow
+    Write-Host "URL local: $(Get-ApplicationUrl 'login')" -ForegroundColor Green
+    return
+  }
+}
+
+if (($Acao -eq 'executar' -or $Acao -eq 'reiniciar') -and (Get-PortInUse -TargetPort $Port)) {
+  $occupiedByApplication = @(Get-ApplicationProcessIds).Count -gt 0
+  if (-not $occupiedByApplication) {
+    if ($explicitPort) {
+      throw "A porta $Port ja esta em uso por $(Get-PortOwnerDescription -TargetPort $Port). Informe outra porta com -Port."
+    }
+
+    $originalPort = $Port
+    $candidatePort = $Port + 1
+    while ($candidatePort -le 65535 -and (Get-PortInUse -TargetPort $candidatePort)) {
+      $candidatePort++
+    }
+    if ($candidatePort -gt 65535) {
+      throw "Nao foi possivel encontrar uma porta livre a partir de $($originalPort + 1)."
+    }
+
+    Write-Host "Aviso: a porta $originalPort esta em uso por $(Get-PortOwnerDescription -TargetPort $originalPort). Usando a porta $candidatePort." -ForegroundColor Yellow
+    $Port = $candidatePort
+    $pidFile = Join-Path $runtimePath ("php-server-{0}.pid" -f $Port)
+    $portPattern = '(?i)(^|\s)-S\s+\S*:' + $Port + '(\s|$)'
   }
 }
 

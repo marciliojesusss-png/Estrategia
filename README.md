@@ -108,6 +108,17 @@ URL local:
 http://127.0.0.1:8000/estrategia/index.php?route=login
 ```
 
+Se a porta 8000 estiver em uso por outro programa, o script escolhe
+automaticamente a proxima porta livre e mostra a URL correta. A porta escolhida
+fica registrada em `storage/temporarios/servidor-local.port`; assim,
+`finalizar` e `reiniciar` sem `-Port` usam a mesma porta.
+
+Para fixar uma porta especifica:
+
+```powershell
+.\scripts\servidor.ps1 executar -Port 8013
+```
+
 Se houver mais de um PHP instalado:
 
 ```powershell
