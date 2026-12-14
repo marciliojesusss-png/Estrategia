@@ -1558,10 +1558,8 @@
     if (!target || !empty) return;
 
     const ordered = [...results].sort((a, b) => (
-      Number(b.percentualAtingido !== null && b.percentualAtingido !== undefined) - Number(a.percentualAtingido !== null && a.percentualAtingido !== undefined) ||
-      performanceToneRank(performanceToneForResult(a)) - performanceToneRank(performanceToneForResult(b)) ||
-      (PLAN_ORDER[a.indicador.plano] || 99) - (PLAN_ORDER[b.indicador.plano] || 99) ||
-      Number(a.indicador.numero) - Number(b.indicador.numero)
+      Number(a.indicador.numero) - Number(b.indicador.numero) ||
+      Number(a.indicador.id) - Number(b.indicador.id)
     ));
     empty.hidden = Boolean(ordered.length);
     target.innerHTML = ordered.map((result, index) => performanceMapCard(result, index)).join("");
