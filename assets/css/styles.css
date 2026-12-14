@@ -5410,15 +5410,32 @@ select:disabled {
   display: inline-flex;
   align-items: baseline;
   gap: 8px;
+  flex: 1 1 auto;
   min-width: 0;
   overflow: hidden;
   white-space: nowrap;
 }
 #appHeader.app-header .brand-system-name,
 .app-header .brand-system-name {
+  flex: 1 1 auto;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+@media (min-width: 901px) and (max-width: 1500px) {
+  #appHeader.app-header .administrator-view-form label,
+  .app-header .administrator-view-form label {
+    display: none;
+  }
+  #appHeader.app-header .administrator-view-form select,
+  .app-header .administrator-view-form select {
+    width: 190px;
+    max-width: 190px;
+  }
+  #appHeader.app-header .theme-preference select,
+  .app-header .theme-preference select {
+    width: 140px;
+  }
 }
 #appHeader.app-header .system-version,
 .app-header .system-version {

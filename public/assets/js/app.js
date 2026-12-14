@@ -251,7 +251,7 @@
       <form class="administrator-view-form" method="post" action="${escapeHtml(window.appUrl ? window.appUrl("alternar-visao") : pageUrl("alternar-visao"))}">
         <input type="hidden" name="_csrf_token" value="${escapeHtml(user.csrfToken || "")}">
         <label for="administratorViewSelect">Visualizar como</label>
-        <select id="administratorViewSelect" name="visao" onchange="this.form.submit()">
+        <select id="administratorViewSelect" name="visao" aria-label="Visualizar como" onchange="this.form.submit()">
           ${administratorOptions}
         </select>
       </form>` : "";
