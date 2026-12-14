@@ -95,8 +95,18 @@ if ($anoReferencia < 2000 || $anoReferencia > 2100) {
     $anoReferencia = 2026;
 }
 define('APP_ANO_REFERENCIA', $anoReferencia);
-define('APP_ANO_2026_URL', rtrim((string) (getenv('APP_ANO_2026_URL') ?: ''), '/'));
-define('APP_ANO_2027_URL', rtrim((string) (getenv('APP_ANO_2027_URL') ?: ''), '/'));
+$ano2026Url = trim((string) (getenv('APP_ANO_2026_URL') ?: ''));
+$ano2027Url = trim((string) (getenv('APP_ANO_2027_URL') ?: ''));
+if (APP_ENV === 'development') {
+    if ($ano2026Url === '') {
+        $ano2026Url = 'http://127.0.0.1:8012/estrategia';
+    }
+    if ($ano2027Url === '') {
+        $ano2027Url = 'http://localhost:8011/estrategia';
+    }
+}
+define('APP_ANO_2026_URL', rtrim($ano2026Url, '/'));
+define('APP_ANO_2027_URL', rtrim($ano2027Url, '/'));
 define('APP_DEBUG', filter_var(getenv('APP_DEBUG') ?: 'false', FILTER_VALIDATE_BOOLEAN));
 define('APP_KEY', getenv('APP_KEY') ?: '');
 define('APP_URL', rtrim(getenv('APP_URL') ?: '', '/'));

@@ -16,7 +16,7 @@ As duas podem ficar abertas ao mesmo tempo. Para evitar colisão de cookies de s
 
 O cabeçalho da aplicação possui um seletor **Ano** com as opções **2026** e **2027**. Ao alterar o valor, o sistema navega para a instância correspondente e mantém a rota atual quando ela existe nos dois ciclos.
 
-As URLs são definidas pelas variáveis `APP_ANO_2026_URL` e `APP_ANO_2027_URL` no processo do servidor. Se uma delas estiver vazia, a opção do ano correspondente fica desabilitada. Também é possível declarar `app_ano_2026_url` e `app_ano_2027_url` no `servidor.local.php`.
+As URLs são definidas pelas variáveis `APP_ANO_2026_URL` e `APP_ANO_2027_URL` no processo do servidor. Também é possível declarar `app_ano_2026_url` e `app_ano_2027_url` no `servidor.local.php`. Em desenvolvimento, quando não definidas, o sistema usa `http://127.0.0.1:8012/estrategia` para 2026 e `http://localhost:8011/estrategia` para 2027. Em produção, se uma delas estiver vazia, a opção do ano correspondente fica desabilitada.
 
 Como as instâncias usam hosts diferentes para isolar as sessões, a troca de ano pode solicitar um novo login.
 
