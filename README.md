@@ -119,6 +119,26 @@ Para fixar uma porta especifica:
 .\scripts\servidor.ps1 executar -Port 8013
 ```
 
+### Ciclos 2026 e 2027
+
+Para usar o seletor de ano, execute as duas instancias em terminais separados:
+
+```powershell
+# terminal 1 - 2026
+.\scripts\servidor.ps1 executar -Ano 2026
+
+# terminal 2 - 2027
+.\scripts\servidor.ps1 executar -Ano 2027
+```
+
+- **2026:** `http://127.0.0.1:8012/estrategia/index.php?route=login`
+- **2027:** `http://localhost:8011/estrategia/index.php?route=login`
+
+O parametro `-Ano` configura automaticamente o banco (`Estrategia` ou
+`Estrategia_2027`), o `APP_ANO_REFERENCIA`, as URLs do seletor e as portas
+8012/8011. Para finalizar cada instancia use `finalizar -Ano 2026` ou
+`finalizar -Ano 2027`.
+
 Se houver mais de um PHP instalado:
 
 ```powershell

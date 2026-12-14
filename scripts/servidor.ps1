@@ -33,6 +33,8 @@ param(
   [string]$Acao = 'executar',
   [string]$BindHost = '127.0.0.1',
   [int]$Port = 8000,
+  [ValidateSet('2026', '2027')]
+  [string]$Ano,
   [string]$BasePath = '/estrategia',
   [switch]$Background = $false,
   [switch]$DryRun = $false,
@@ -60,6 +62,30 @@ $actionMap = @{
 }
 if ($actionMap.ContainsKey($Acao)) {
   $Acao = $actionMap[$Acao]
+}
+
+$anoSelecionado = if ($PSBoundParameters.ContainsKey('Ano')) { $Ano } else { '' }
+if ($anoSelecionado -ne '') {
+  $yearDatabase = if ($anoSelecionado -eq '2027') { 'Estrategia_2027' } else { 'Estrategia' }
+  $env:APP_ANO_REFERENCIA = $anoSelecionado
+  $env:SQLSERVER_DATABASE = $yearDatabase
+  $env:DB_DATABASE = $yearDatabase
+  if (-not $PSBoundParameters.ContainsKey('Port')) {
+    $Port = if ($anoSelecionado -eq '2027') { 8011 } else { 8012 }
+  }
+}
+
+$UrlHost = $BindHost
+if ($anoSelecionado -eq '2027' -and -not $PSBoundParameters.ContainsKey('BindHost')) {
+  $UrlHost = 'localhost'
+}
+
+if ($anoSelecionado -ne '') {
+  $currentYearUrl = "http://$UrlHost`:$Port/estrategia"
+  $default2026Url = if ($anoSelecionado -eq '2026') { $currentYearUrl } else { 'http://127.0.0.1:8012/estrategia' }
+  $default2027Url = if ($anoSelecionado -eq '2027') { $currentYearUrl } else { 'http://localhost:8011/estrategia' }
+  if ([string]::IsNullOrWhiteSpace($env:APP_ANO_2026_URL)) { $env:APP_ANO_2026_URL = $default2026Url }
+  if ([string]::IsNullOrWhiteSpace($env:APP_ANO_2027_URL)) { $env:APP_ANO_2027_URL = $default2027Url }
 }
 
 $publicPath = Join-Path $root 'public'
@@ -366,11 +392,12 @@ function Start-ApplicationServer {
 }
 
 function Get-ApplicationUrl {
-  param([string]$Route = 'login')
+  param([string]$Route = 'login', [string]$HostName = '')
 
+  if ([string]::IsNullOrWhiteSpace($HostName)) { $HostName = $UrlHost }
   $normalizedBasePath = '/' + $BasePath.Trim('/')
   if ($normalizedBasePath -eq '/') { $normalizedBasePath = '' }
-  return "http://$BindHost`:$Port$normalizedBasePath/index.php?route=$Route"
+  return "http://$HostName`:$Port$normalizedBasePath/index.php?route=$Route"
 }
 
 function Wait-ApplicationReady {
@@ -423,7 +450,7 @@ function Show-DryRun {
   }
 }
 
-$explicitPort = $PSBoundParameters.ContainsKey('Port')
+$explicitPort = $PSBoundParameters.ContainsKey('Port') -or ($anoSelecionado -ne '')
 $storedActivePort = if ($explicitPort) { 0 } else { Read-ActiveServerPort }
 
 if (-not $explicitPort -and $storedActivePort -gt 0) {
@@ -469,19 +496,21 @@ if ($DryRun) {
   return
 }
 
-Write-Host "Acao: $Acao | Host: $BindHost | Porta: $Port | APP_BASE_PATH: '$BasePath'" -ForegroundColor Yellow
+$anoLog = if ($anoSelecionado -ne '') { " | Ano: $anoSelecionado" } else { '' }
+Write-Host "Acao: $Acao$anoLog | Host: $BindHost | Porta: $Port | APP_BASE_PATH: '$BasePath'" -ForegroundColor Yellow
 
 switch ($Acao) {
   'executar' {
     $env:APP_ENV = 'development'
     # O SQL Server e obrigatorio tambem no desenvolvimento.
     $env:APP_BASE_PATH = $BasePath
-    $applicationUrl = Get-ApplicationUrl 'login'
-    Write-Host "URL local: $applicationUrl" -ForegroundColor Green
+    $environmentAppUrl = Get-ApplicationUrl 'login'
+    $readinessUrl = Get-ApplicationUrl 'login' $BindHost
+    Write-Host "URL local: $environmentAppUrl" -ForegroundColor Green
     if ($Background) {
       Start-ApplicationServer
-      Wait-ApplicationReady $applicationUrl | Out-Null
-      if ($OpenBrowser) { Open-ApplicationBrowser $applicationUrl }
+      Wait-ApplicationReady $readinessUrl | Out-Null
+      if ($OpenBrowser) { Open-ApplicationBrowser $environmentAppUrl }
     } else {
       Write-Host 'Abra essa URL no navegador. Nao abra public/index.php diretamente pelo Explorador.' -ForegroundColor Yellow
       Start-ApplicationServer
@@ -497,9 +526,10 @@ switch ($Acao) {
     # Mantem a mesma regra da acao executar: servidor.local.php pode selecionar sqlsrv.
     $env:APP_BASE_PATH = $BasePath
     Start-ApplicationServer
-    $applicationUrl = Get-ApplicationUrl 'login'
-    Wait-ApplicationReady $applicationUrl | Out-Null
-    Write-Host "Restart concluido. Acesse $applicationUrl" -ForegroundColor Green
-    if ($OpenBrowser) { Open-ApplicationBrowser $applicationUrl }
+    $environmentAppUrl = Get-ApplicationUrl 'login'
+    $readinessUrl = Get-ApplicationUrl 'login' $BindHost
+    Wait-ApplicationReady $readinessUrl | Out-Null
+    Write-Host "Restart concluido. Acesse $environmentAppUrl" -ForegroundColor Green
+    if ($OpenBrowser) { Open-ApplicationBrowser $environmentAppUrl }
   }
 }

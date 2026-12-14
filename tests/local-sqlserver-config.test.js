@@ -11,6 +11,9 @@ assert.doesNotMatch(serverScript, /DB_CONNECTION\s*=\s*['"][^'"]+['"]/, "O inici
 assert.match(serverScript, /servidor-local\.port/);
 assert.match(serverScript, /Get-PortInUse/);
 assert.match(serverScript, /Usando a porta/);
+assert.match(serverScript, /\[string\]\$Ano/);
+assert.match(serverScript, /Estrategia_2027/);
+assert.match(serverScript, /APP_ANO_2027_URL/);
 assert.match(exampleConfig, /'db_driver'\s*=>\s*'sqlsrv'/);
 assert.match(exampleConfig, /'app_env'\s*=>\s*'development'/);
 assert.match(gitignore, /\/app\/config\/servidor\.local\.php/);
