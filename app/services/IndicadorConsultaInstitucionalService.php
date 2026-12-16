@@ -6,6 +6,7 @@ require_once __DIR__ . '/../repositories/IndicadoresRepository.php';
 require_once __DIR__ . '/../repositories/LancamentosRepository.php';
 require_once __DIR__ . '/../auth/Auth.php';
 require_once __DIR__ . '/../auth/AccessPolicy.php';
+require_once __DIR__ . '/ResumoExecutivoDadosService.php';
 
 final class IndicadorConsultaInstitucionalService
 {
@@ -61,6 +62,8 @@ final class IndicadorConsultaInstitucionalService
         return array(
             'indicador' => $indicador,
             'lancamentos' => $launches,
+            'governancaHomologacaoAtual' => (new ResumoExecutivoDadosService($this->db))
+                ->governancaHomologacaoAtualParaLancamentos($launches),
             'regrasIndicadores' => $rules,
             'consulta' => array(
                 'escopo' => 'geral',

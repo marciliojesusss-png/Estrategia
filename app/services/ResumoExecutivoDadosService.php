@@ -189,6 +189,11 @@ final class ResumoExecutivoDadosService
         return $result;
     }
 
+    public function governancaHomologacaoAtualParaLancamentos(array $lancamentos): array
+    {
+        return $this->governancaHomologacaoAtual($lancamentos);
+    }
+
     private function governancaHomologacaoAtual(array $lancamentos): array
     {
         $visible = array();

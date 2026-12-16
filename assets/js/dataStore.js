@@ -11,6 +11,7 @@
     regrasIndicadores: "regrasIndicadores",
     fechamentosConselhoAdministracao: "fechamentosConselhoAdministracao",
     lancamentos: "lancamentos",
+    governancaHomologacaoAtual: "governancaHomologacaoAtual",
     homologacoes: "homologacoes",
     solicitacoesReabertura: "solicitacoesReabertura",
     historico: "historico"

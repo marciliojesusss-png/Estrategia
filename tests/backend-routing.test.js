@@ -7,6 +7,11 @@ const root = path.resolve(__dirname, '..');
 const dataStore = fs.readFileSync(path.join(root, 'assets', 'js', 'dataStore.js'), 'utf8');
 assert.doesNotMatch(dataStore, /pathname\?\.endsWith\("\.php"\)/);
 assert.match(dataStore, /Boolean\(window\.CAIXA_LOTERIAS_AUTH_USER\)/);
+assert.match(dataStore, /governancaHomologacaoAtual/);
+const indicatorsScript = fs.readFileSync(path.join(root, 'assets', 'js', 'indicators.js'), 'utf8');
+assert.match(indicatorsScript, /governancaHomologacaoAtual/);
+const institutionalDetailService = fs.readFileSync(path.join(root, 'app', 'services', 'IndicadorConsultaInstitucionalService.php'), 'utf8');
+assert.match(institutionalDetailService, /governancaHomologacaoAtual/);
 
 const appShell = fs.readFileSync(path.join(root, 'assets', 'js', 'app.js'), 'utf8');
 assert.match(appShell, /yearPreferenceSelect/);

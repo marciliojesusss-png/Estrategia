@@ -135,6 +135,7 @@
     if (detailPayload) {
       detail.indicador = detail.indicadores?.[0] || detailPayload.indicador;
       detail.lancamentos = detail.lancamentos || detailPayload.lancamentos;
+      detail.governancaHomologacaoAtual = detailPayload.governancaHomologacaoAtual || [];
       detail.consulta = detailPayload.consulta;
       detail.fonte = detailPayload.fonte;
     }
@@ -153,12 +154,17 @@
     const withoutIndicator = (state.indicadores || []).filter((item) => Number(item.id) !== indicatorId);
     const launches = (state.data.lancamentos || []).filter((item) => Number(item.indicadorId) !== indicatorId);
     const rules = (state.data.regrasIndicadores || []).filter((item) => Number(item.indicadorId) !== indicatorId);
+    const detailLaunchIds = new Set((detail.lancamentos || []).map((item) => String(item.id)));
+    const governance = (state.data.governancaHomologacaoAtual || []).filter((item) => (
+      !detailLaunchIds.has(String(item.lancamentoId ?? item.lancamento_id ?? ""))
+    ));
     state.indicadores = [...withoutIndicator, detail.indicador];
     state.data = {
       ...state.data,
       indicadores: state.indicadores,
       lancamentos: [...launches, ...(detail.lancamentos || [])],
-      regrasIndicadores: [...rules, ...(detail.regrasIndicadores || [])]
+      regrasIndicadores: [...rules, ...(detail.regrasIndicadores || [])],
+      governancaHomologacaoAtual: [...governance, ...(detail.governancaHomologacaoAtual || [])]
     };
     state.institutionalDetail = detail;
   }

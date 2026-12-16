@@ -48,6 +48,11 @@ final class BaseDadosService
         if (in_array($key, array('planos', 'pilares', 'unidades', 'diretorias', 'metas', 'regrasIndicadores', GovernancaHomologacao::CLOSURES_KEY), true)) return $this->configuracoes->get($key, array());
         if ($key === 'indicadores') return $this->indicadores->all($filters);
         if ($key === 'lancamentos') return $this->observacoesDocumentais->decorate($this->lancamentos->all($filters));
+        if ($key === 'governancaHomologacaoAtual') {
+            require_once __DIR__ . '/ResumoExecutivoDadosService.php';
+            return (new ResumoExecutivoDadosService($this->db))
+                ->governancaHomologacaoAtualParaLancamentos($this->lancamentos->all($filters));
+        }
         if ($key === 'homologacoes') return $this->homologacoes->all($filters);
         if ($key === 'solicitacoesReabertura') return $this->solicitacoesReabertura->all($filters);
         if ($key === 'historico') return $this->auditoria->all();
