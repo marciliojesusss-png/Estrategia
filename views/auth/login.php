@@ -9,7 +9,7 @@ $csrfToken = Csrf::token();
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>CAIXA Loterias | Indicadores Estratégicos</title>
-  <link rel="stylesheet" href="<?= e(asset_url('assets/css/styles.css?v=LOGIN-PHP-003')) ?>">
+  <link rel="stylesheet" href="<?= e(asset_url('assets/css/styles.css?v=LOGIN-PHP-004')) ?>">
 </head>
 <body data-page="login">
   <main class="login-shell">
