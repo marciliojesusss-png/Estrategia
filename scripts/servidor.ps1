@@ -33,7 +33,7 @@ param(
   [string]$Acao = 'executar',
   [string]$BindHost = '127.0.0.1',
   [int]$Port = 8000,
-  [ValidateSet('2026', '2027')]
+  [ValidateSet('2026', '2027', 'ambos')]
   [string]$Ano,
   [string]$BasePath = '/estrategia',
   [switch]$Background = $false,
@@ -62,6 +62,46 @@ $actionMap = @{
 }
 if ($actionMap.ContainsKey($Acao)) {
   $Acao = $actionMap[$Acao]
+}
+
+if ($Ano -eq 'ambos') {
+  $cycleYears = @('2026', '2027')
+  $cycleUrls = @{
+    '2026' = 'http://127.0.0.1:8012/estrategia/index.php?route=login'
+    '2027' = 'http://localhost:8011/estrategia/index.php?route=login'
+  }
+
+  if ($DryRun) {
+    switch ($Acao) {
+      'executar' { Write-Host 'Executaria as instancias 2026 (porta 8012) e 2027 (porta 8011) em segundo plano.' -ForegroundColor Gray }
+      'finalizar' { Write-Host 'Finalizaria as instancias 2026 (porta 8012) e 2027 (porta 8011).' -ForegroundColor Gray }
+      'reiniciar' { Write-Host 'Reiniciaria as instancias 2026 (porta 8012) e 2027 (porta 8011) em segundo plano.' -ForegroundColor Gray }
+    }
+    return
+  }
+
+  $serverScriptPath = $PSCommandPath
+  if ($Acao -eq 'finalizar') {
+    foreach ($cycleYear in $cycleYears) {
+      & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $serverScriptPath finalizar -Ano $cycleYear
+    }
+    return
+  }
+
+  # executar/reiniciar com -Ano ambos garante as duas instancias nos ciclos corretos.
+  foreach ($cycleYear in $cycleYears) {
+    & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $serverScriptPath finalizar -Ano $cycleYear | Out-Null
+  }
+  foreach ($cycleYear in $cycleYears) {
+    $startArgs = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $serverScriptPath, 'executar', '-Ano', $cycleYear, '-Background')
+    $started = Start-Process -FilePath 'powershell.exe' -ArgumentList $startArgs -WindowStyle Hidden -PassThru
+    if ($null -ne $started) { $started.WaitForExit() }
+  }
+  foreach ($cycleYear in $cycleYears) {
+    Write-Host "Ciclo ${cycleYear}: $($cycleUrls[$cycleYear])" -ForegroundColor Green
+  }
+  if ($OpenBrowser) { Start-Process $cycleUrls['2026'] }
+  return
 }
 
 $anoSelecionado = if ($PSBoundParameters.ContainsKey('Ano')) { $Ano } else { '' }
@@ -282,6 +322,7 @@ function Read-ActiveServerPort {
 }
 
 function Save-ActiveServerPort {
+  if ($anoSelecionado -ne '') { return }
   New-Item -ItemType Directory -Force -Path $runtimePath | Out-Null
   Set-Content -Path $activePortFile -Value $Port -Encoding ASCII
 }
@@ -452,6 +493,10 @@ function Show-DryRun {
 
 $explicitPort = $PSBoundParameters.ContainsKey('Port') -or ($anoSelecionado -ne '')
 $storedActivePort = if ($explicitPort) { 0 } else { Read-ActiveServerPort }
+if (-not $explicitPort -and ($storedActivePort -eq 8011 -or $storedActivePort -eq 8012)) {
+  # Portas 8011/8012 sao reservadas para as instancias -Ano 2027/2026.
+  $storedActivePort = 0
+}
 
 if (-not $explicitPort -and $storedActivePort -gt 0) {
   $Port = $storedActivePort
@@ -477,7 +522,7 @@ if (($Acao -eq 'executar' -or $Acao -eq 'reiniciar') -and (Get-PortInUse -Target
 
     $originalPort = $Port
     $candidatePort = $Port + 1
-    while ($candidatePort -le 65535 -and (Get-PortInUse -TargetPort $candidatePort)) {
+    while ($candidatePort -le 65535 -and (($candidatePort -eq 8011 -or $candidatePort -eq 8012) -or (Get-PortInUse -TargetPort $candidatePort))) {
       $candidatePort++
     }
     if ($candidatePort -gt 65535) {

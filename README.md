@@ -121,7 +121,24 @@ Para fixar uma porta especifica:
 
 ### Ciclos 2026 e 2027
 
-Para usar o seletor de ano, execute as duas instancias em terminais separados:
+Para subir ou reiniciar os dois ciclos de uma vez em segundo plano:
+
+```powershell
+.\scripts\servidor.ps1 executar -Ano ambos
+```
+
+- **2026:** `http://127.0.0.1:8012/estrategia/index.php?route=login`
+- **2027:** `http://localhost:8011/estrategia/index.php?route=login`
+
+Para finalizar os dois:
+
+```powershell
+.\scripts\servidor.ps1 finalizar -Ano ambos
+```
+
+O parametro `-Ano` configura automaticamente o banco (`Estrategia` ou
+`Estrategia_2027`), o `APP_ANO_REFERENCIA`, as URLs do seletor e as portas
+8012/8011. Se preferir, execute cada ciclo em um terminal separado:
 
 ```powershell
 # terminal 1 - 2026
@@ -131,13 +148,7 @@ Para usar o seletor de ano, execute as duas instancias em terminais separados:
 .\scripts\servidor.ps1 executar -Ano 2027
 ```
 
-- **2026:** `http://127.0.0.1:8012/estrategia/index.php?route=login`
-- **2027:** `http://localhost:8011/estrategia/index.php?route=login`
-
-O parametro `-Ano` configura automaticamente o banco (`Estrategia` ou
-`Estrategia_2027`), o `APP_ANO_REFERENCIA`, as URLs do seletor e as portas
-8012/8011. Para finalizar cada instancia use `finalizar -Ano 2026` ou
-`finalizar -Ano 2027`.
+Para finalizar separadamente use `finalizar -Ano 2026` ou `finalizar -Ano 2027`.
 
 Se houver mais de um PHP instalado:
 

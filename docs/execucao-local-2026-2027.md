@@ -20,7 +20,24 @@ As URLs são definidas pelas variáveis `APP_ANO_2026_URL` e `APP_ANO_2027_URL` 
 
 Como as instâncias usam hosts diferentes para isolar as sessões, a troca de ano pode solicitar um novo login.
 
-## Iniciar a instância de 2026
+## Iniciar os dois ciclos juntos
+
+Para subir ou reiniciar as duas instâncias de uma vez em segundo plano, a partir da raiz do projeto:
+
+```powershell
+.\scripts\servidor.ps1 executar -Ano ambos
+```
+
+- **2026:** `http://127.0.0.1:8012/estrategia/index.php?route=login`
+- **2027:** `http://localhost:8011/estrategia/index.php?route=login`
+
+Para finalizar as duas:
+
+```powershell
+.\scripts\servidor.ps1 finalizar -Ano ambos
+```
+
+## Iniciar a instância de 2026 separadamente
 
 Em um terminal PowerShell, a partir da raiz do projeto:
 
@@ -32,7 +49,7 @@ Acesse `http://127.0.0.1:8012/estrategia/index.php?route=login`.
 
 O script configura automaticamente o banco `Estrategia`, `APP_ANO_REFERENCIA=2026`, as URLs do seletor e a porta 8012.
 
-## Iniciar a instância de 2027
+## Iniciar a instância de 2027 separadamente
 
 Em outro terminal PowerShell, a partir da raiz do projeto:
 
@@ -44,7 +61,7 @@ Acesse `http://localhost:8011/estrategia/index.php?route=login`.
 
 O script configura automaticamente o banco `Estrategia_2027`, `APP_ANO_REFERENCIA=2027`, as URLs do seletor e a porta 8011. Use `localhost` (e não `127.0.0.1`) para manter os cookies de sessão separados dos de 2026.
 
-Para finalizar cada instância, use `.\scripts\servidor.ps1 finalizar -Ano 2026` ou `.\scripts\servidor.ps1 finalizar -Ano 2027`.
+Para finalizar separadamente, use `.\scripts\servidor.ps1 finalizar -Ano 2026` ou `.\scripts\servidor.ps1 finalizar -Ano 2027`.
 
 O `public/router.php` lê o `app_base_path` do `app/config/servidor.local.php`. Por isso não é necessário definir `APP_BASE_PATH` em cada terminal.
 
