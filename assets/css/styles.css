@@ -7579,3 +7579,302 @@ html[data-theme="light"] .login-shell {
     border-radius: 16px;
   }
 }
+
+/* ==========================================================================
+   Neon accents — cards e gráficos (referência visual Painel de Governança)
+   Preserva a paleta semântica existente e reforça contornos, brilho e gradientes.
+   ========================================================================== */
+:root {
+  --neon-cyan: #31c4ff;
+  --neon-cyan-rgb: 49, 196, 255;
+  --neon-blue-rgb: 32, 148, 255;
+  --neon-green-rgb: 53, 214, 91;
+  --neon-amber-rgb: 255, 176, 32;
+  --neon-orange-rgb: 255, 152, 0;
+  --neon-yellow-rgb: 249, 200, 70;
+  --neon-red-rgb: 255, 77, 95;
+  --neon-gray-rgb: 148, 169, 191;
+}
+
+/* Superfícies, painéis e cards com contorno neon */
+.panel,
+.summary-card,
+.executive-summary-card,
+.executive-insight-card,
+.pilar-gauge-card,
+.admin-tile,
+.strategic-plan,
+.strategic-pillar,
+.detail-item,
+.launch-detail-card,
+.indicator22-section,
+.indicator22-memory,
+.indicator22-summary-card,
+.indicator22-official-item,
+.initiative-report-card,
+.initiative-report-summary > div,
+.initiative-report-definition,
+.initiative-report-progress,
+.initiative-report-history-item,
+.governance-timeline-content,
+.detailed-document-card,
+.official-report,
+.audit-panel,
+.database-local-panel {
+  border-color: rgba(var(--neon-cyan-rgb), 0.22);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.055),
+    inset 0 0 0 1px rgba(var(--neon-cyan-rgb), 0.025),
+    0 0 0 1px rgba(var(--neon-cyan-rgb), 0.035),
+    0 0 22px rgba(var(--neon-cyan-rgb), 0.075),
+    0 16px 38px rgba(0, 0, 0, 0.28);
+}
+
+.executive-performance-map-panel,
+.executive-evolution-panel,
+.indicator-evolution-panel,
+.executive-chart-panel,
+.executive-table-panel,
+.painel-pilares__gauges,
+.painel-pilares__grafico {
+  border-color: rgba(var(--neon-cyan-rgb), 0.34);
+  background:
+    radial-gradient(820px 300px at 100% 0%, rgba(var(--neon-cyan-rgb), 0.12), transparent 68%),
+    radial-gradient(620px 260px at 0% 100%, rgba(var(--neon-blue-rgb), 0.10), transparent 72%),
+    var(--m-panel);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.07),
+    inset 0 0 0 1px rgba(var(--neon-cyan-rgb), 0.035),
+    0 0 0 1px rgba(var(--neon-cyan-rgb), 0.06),
+    0 0 28px rgba(var(--neon-cyan-rgb), 0.13),
+    0 18px 42px rgba(0, 0, 0, 0.34);
+}
+
+/* Cards de resumo, insights e medidores */
+.summary-card,
+.executive-summary-card,
+.executive-insight-card,
+.pilar-gauge-card {
+  border-color: rgba(var(--neon-cyan-rgb), 0.34);
+  background:
+    radial-gradient(120% 130% at 12% 0%, rgba(var(--neon-cyan-rgb), 0.20), transparent 50%),
+    linear-gradient(150deg, rgba(7, 27, 49, 0.96), rgba(4, 15, 30, 0.98));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    inset 0 0 24px rgba(var(--neon-cyan-rgb), 0.06),
+    0 0 0 1px rgba(var(--neon-cyan-rgb), 0.08),
+    0 0 22px rgba(var(--neon-cyan-rgb), 0.15),
+    0 12px 28px rgba(0, 0, 0, 0.30);
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
+}
+
+.summary-card:hover,
+.executive-summary-card:hover,
+.executive-insight-card:hover,
+.pilar-gauge-card:hover {
+  border-color: rgba(var(--neon-cyan-rgb), 0.62);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    inset 0 0 28px rgba(var(--neon-cyan-rgb), 0.10),
+    0 0 0 1px rgba(var(--neon-cyan-rgb), 0.18),
+    0 0 30px rgba(var(--neon-cyan-rgb), 0.26),
+    0 14px 30px rgba(0, 0, 0, 0.34);
+}
+
+.summary-card::after,
+.executive-summary-card::after {
+  border-color: rgba(var(--neon-cyan-rgb), 0.45);
+  color: var(--neon-cyan);
+  background: rgba(var(--neon-cyan-rgb), 0.10);
+  box-shadow:
+    inset 0 0 12px rgba(var(--neon-cyan-rgb), 0.10),
+    0 0 18px rgba(var(--neon-cyan-rgb), 0.28);
+}
+
+/* Área dos gráficos */
+.indicator-evolution-chart-wrap {
+  padding: 10px 8px 4px;
+  border: 1px solid rgba(var(--neon-cyan-rgb), 0.14);
+  border-radius: 12px;
+  background:
+    linear-gradient(180deg, rgba(3, 16, 31, 0.42), rgba(5, 22, 42, 0.16));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.045),
+    inset 0 0 30px rgba(var(--neon-cyan-rgb), 0.04);
+}
+
+.indicator-evolution-chart-wrap canvas,
+.indicator-evolution-panel canvas,
+.executive-chart-panel canvas,
+.painel-pilares__grafico canvas {
+  border-radius: 10px;
+  filter: drop-shadow(0 0 8px rgba(var(--neon-cyan-rgb), 0.16));
+}
+
+/* Mapa de desempenho: cards coloridos com acabamento neon, preservando a semântica */
+.executive-performance-card {
+  --neon-rgb: var(--neon-cyan-rgb);
+  --neon-bright: 130, 225, 255;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border: 1px solid rgba(var(--neon-rgb), 0.66);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.12), transparent 38%),
+    radial-gradient(125% 150% at 100% 0%, rgba(var(--neon-rgb), 0.42) 0%, rgba(var(--neon-rgb), 0.12) 46%, transparent 72%),
+    linear-gradient(150deg, rgba(5, 19, 35, 0.98) 0%, rgba(var(--neon-rgb), 0.22) 58%, rgba(var(--neon-rgb), 0.13) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    inset 0 0 20px rgba(var(--neon-rgb), 0.08),
+    0 0 0 1px rgba(var(--neon-rgb), 0.20),
+    0 0 18px rgba(var(--neon-rgb), 0.30),
+    0 10px 24px rgba(0, 0, 0, 0.40);
+  transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
+}
+
+.executive-performance-card.executive-performance-verde {
+  --neon-rgb: 53, 214, 91;
+  --neon-bright: 126, 255, 164;
+}
+
+.executive-performance-card.executive-performance-amarelo {
+  --neon-rgb: 255, 176, 32;
+  --neon-bright: 255, 221, 126;
+}
+
+.executive-performance-card.executive-performance-vermelho {
+  --neon-rgb: 255, 77, 95;
+  --neon-bright: 255, 152, 164;
+}
+
+.executive-performance-card.executive-performance-azul {
+  --neon-rgb: 49, 196, 255;
+  --neon-bright: 137, 227, 255;
+}
+
+.executive-performance-card.executive-performance-cinza {
+  --neon-rgb: 148, 169, 191;
+  --neon-bright: 206, 223, 239;
+}
+
+.executive-performance-card::before {
+  position: absolute;
+  inset: 0 0 auto 0;
+  z-index: 2;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, rgba(var(--neon-bright), 0.96) 28%, rgba(var(--neon-bright), 0.96) 72%, transparent);
+  box-shadow: 0 0 10px rgba(var(--neon-bright), 0.55);
+  content: "";
+  pointer-events: none;
+}
+
+.executive-performance-card::after {
+  position: absolute;
+  top: -68%;
+  right: -24%;
+  z-index: 0;
+  width: 160px;
+  height: 160px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(var(--neon-rgb), 0.32), transparent 68%);
+  content: "";
+  opacity: 0.85;
+  pointer-events: none;
+}
+
+.executive-performance-card > * {
+  position: relative;
+  z-index: 1;
+}
+
+.executive-performance-card:hover,
+.executive-performance-card:focus-visible {
+  border-color: rgba(var(--neon-bright), 0.88);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    inset 0 0 24px rgba(var(--neon-rgb), 0.12),
+    0 0 0 1px rgba(var(--neon-rgb), 0.36),
+    0 0 26px rgba(var(--neon-rgb), 0.46),
+    0 14px 28px rgba(0, 0, 0, 0.46);
+  filter: brightness(1.03);
+}
+
+.executive-performance-card.is-active {
+  border-color: #ffe27a;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.25),
+    0 0 0 2px rgba(249, 200, 70, 0.76),
+    0 0 24px rgba(249, 200, 70, 0.44),
+    0 12px 26px rgba(0, 0, 0, 0.38);
+}
+
+.executive-performance-card strong,
+.executive-performance-percent b {
+  text-shadow:
+    0 0 14px rgba(var(--neon-bright), 0.30),
+    0 1px 6px rgba(0, 0, 0, 0.40);
+}
+
+/* Tema claro: mantém o brilho mais suave sobre superfícies claras */
+html[data-theme="light"] .panel,
+html[data-theme="light"] .summary-card,
+html[data-theme="light"] .executive-summary-card,
+html[data-theme="light"] .executive-insight-card,
+html[data-theme="light"] .detail-item,
+html[data-theme="light"] .launch-detail-card,
+html[data-theme="light"] .initiative-report-card,
+html[data-theme="light"] .governance-timeline-content,
+html[data-theme="light"] .detailed-document-card,
+html[data-theme="light"] .official-report {
+  border-color: rgba(15, 102, 179, 0.22);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.8),
+    0 0 0 1px rgba(15, 102, 179, 0.05),
+    0 0 18px rgba(32, 148, 255, 0.08),
+    0 12px 28px rgba(15, 40, 70, 0.08);
+}
+
+html[data-theme="light"] .summary-card,
+html[data-theme="light"] .executive-summary-card,
+html[data-theme="light"] .executive-insight-card,
+html[data-theme="light"] .pilar-gauge-card {
+  border-color: rgba(15, 102, 179, 0.28);
+  background:
+    radial-gradient(120% 130% at 12% 0%, rgba(32, 148, 255, 0.10), transparent 50%),
+    linear-gradient(150deg, #ffffff, #f1f8ff);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 0 0 1px rgba(15, 102, 179, 0.05),
+    0 0 18px rgba(32, 148, 255, 0.12),
+    0 10px 24px rgba(15, 40, 70, 0.10);
+}
+
+html[data-theme="light"] .executive-performance-map-panel,
+html[data-theme="light"] .executive-evolution-panel,
+html[data-theme="light"] .indicator-evolution-panel,
+html[data-theme="light"] .executive-chart-panel,
+html[data-theme="light"] .executive-table-panel,
+html[data-theme="light"] .painel-pilares__gauges,
+html[data-theme="light"] .painel-pilares__grafico {
+  border-color: rgba(15, 102, 179, 0.26);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    0 0 0 1px rgba(15, 102, 179, 0.05),
+    0 0 18px rgba(32, 148, 255, 0.10),
+    0 12px 28px rgba(15, 40, 70, 0.10);
+}
+
+html[data-theme="light"] .indicator-evolution-chart-wrap {
+  border-color: rgba(15, 102, 179, 0.16);
+  background: linear-gradient(180deg, #ffffff, #f1f7fd);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    inset 0 0 26px rgba(32, 148, 255, 0.04);
+}
+
+html[data-theme="light"] .indicator-evolution-chart-wrap canvas,
+html[data-theme="light"] .indicator-evolution-panel canvas,
+html[data-theme="light"] .executive-chart-panel canvas,
+html[data-theme="light"] .painel-pilares__grafico canvas {
+  filter: drop-shadow(0 0 6px rgba(32, 148, 255, 0.12));
+}

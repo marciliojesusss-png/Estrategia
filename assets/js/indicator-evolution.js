@@ -149,6 +149,62 @@
     return "#8ca3b8";
   }
 
+  function parseColorRgb(value) {
+    const text = String(value || "").trim();
+    const hex = text.replace(/^#/, "");
+    if (/^[0-9a-f]{3}$/i.test(hex)) {
+      return [0, 1, 2].map((index) => parseInt(hex[index] + hex[index], 16));
+    }
+    if (/^[0-9a-f]{6}$/i.test(hex)) {
+      return [0, 2, 4].map((index) => parseInt(hex.slice(index, index + 2), 16));
+    }
+    const match = text.match(/^rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)/i);
+    return match ? [Number(match[1]), Number(match[2]), Number(match[3])] : null;
+  }
+
+  function hexToRgba(value, alpha) {
+    const rgb = parseColorRgb(value);
+    if (!rgb) return value;
+    return `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${alpha})`;
+  }
+
+  function lightenColor(value, amount = 0.35) {
+    const rgb = parseColorRgb(value);
+    if (!rgb) return value;
+    const mixed = rgb.map((channel) => Math.round(channel + (255 - channel) * amount));
+    return `rgb(${mixed[0]}, ${mixed[1]}, ${mixed[2]})`;
+  }
+
+  function neonGradient(context, value) {
+    const chart = context?.chart;
+    const area = chart?.chartArea;
+    const ctx = chart?.ctx;
+    const base = value || "#31c4ff";
+    if (!ctx || !area || !Number.isFinite(area.top) || !Number.isFinite(area.bottom) || area.top === area.bottom) {
+      return base;
+    }
+    const gradient = ctx.createLinearGradient(0, area.bottom, 0, area.top);
+    gradient.addColorStop(0, hexToRgba(base, 0.16));
+    gradient.addColorStop(0.48, hexToRgba(base, 0.58));
+    gradient.addColorStop(1, hexToRgba(base, 0.98));
+    return gradient;
+  }
+
+  const neonGlowPlugin = {
+    id: "neonGlowEvolution",
+    beforeDatasetDraw(chart, args) {
+      const dataset = chart.data?.datasets?.[args.index] || {};
+      chart.ctx.save();
+      chart.ctx.shadowColor = dataset.neonGlow || "rgba(49, 196, 255, 0.35)";
+      chart.ctx.shadowBlur = dataset.type === "line" ? 10 : 14;
+      chart.ctx.shadowOffsetX = 0;
+      chart.ctx.shadowOffsetY = 0;
+    },
+    afterDatasetDraw(chart) {
+      chart.ctx.restore();
+    }
+  };
+
   function formatValue(value, unit) {
     if (value === null || value === undefined) return "Sem dados";
     if (root.Calculations?.formatarValor) return root.Calculations.formatarValor(value, unit);
@@ -257,8 +313,14 @@
     const theme = chartThemeColors();
     const targetData = points.map((point) => point.meta);
     const realizedData = points.map((point) => point.realized);
+    const realizedColors = points.map((point) => colorForSituation(point.situation));
+    const mixedBarColors = new Set(realizedColors).size > 1;
+    const barGlow = mixedBarColors
+      ? "rgba(49, 196, 255, 0.34)"
+      : hexToRgba(realizedColors[0], 0.48);
     const chart = new root.Chart(canvasElement, {
       type: "bar",
+      plugins: [neonGlowPlugin],
       data: {
         labels: points.map((point) => point.label),
         datasets: [
@@ -268,10 +330,14 @@
             data: targetData,
             borderColor: "#f6c542",
             backgroundColor: "#f6c542",
-            borderWidth: 3,
+            borderWidth: 2.8,
             borderDash: [7, 5],
             pointRadius: 4,
             pointHoverRadius: 6,
+            pointBackgroundColor: "#fff1b8",
+            pointBorderColor: "#f6c542",
+            pointBorderWidth: 1.5,
+            neonGlow: "rgba(246, 197, 66, 0.55)",
             tension: 0.22,
             spanGaps: true
           },
@@ -279,16 +345,30 @@
             type: accumulated ? "line" : "bar",
             label: "Realizado",
             data: realizedData,
-            borderColor: accumulated ? "#31b9ff" : points.map((point) => colorForSituation(point.situation)),
+            borderColor: accumulated
+              ? "#31c4ff"
+              : realizedColors.map((color) => lightenColor(color, 0.35)),
             backgroundColor: accumulated
-              ? "rgba(49, 185, 255, 0.2)"
-              : points.map((point) => colorForSituation(point.situation)),
-            borderWidth: accumulated ? 3 : 1,
+              ? (context) => neonGradient(context, "#31c4ff")
+              : (context) => neonGradient(context, realizedColors[context.dataIndex] || "#31c4ff"),
+            hoverBackgroundColor: accumulated
+              ? (context) => neonGradient(context, "#31c4ff")
+              : (context) => neonGradient(context, realizedColors[context.dataIndex] || "#31c4ff"),
+            borderWidth: accumulated ? 3 : 1.5,
             pointRadius: accumulated ? 4 : 0,
             pointHoverRadius: accumulated ? 6 : 0,
+            pointBackgroundColor: "#061a33",
+            pointBorderColor: "#31c4ff",
+            pointBorderWidth: accumulated ? 2 : 0,
+            neonGlow: accumulated ? "rgba(49, 196, 255, 0.55)" : barGlow,
             tension: accumulated ? 0.22 : 0,
             spanGaps: true,
-            borderRadius: accumulated ? 0 : 6
+            fill: accumulated ? "origin" : false,
+            borderRadius: accumulated ? 0 : 8,
+            borderSkipped: accumulated ? undefined : false,
+            maxBarThickness: accumulated ? undefined : 64,
+            categoryPercentage: accumulated ? undefined : 0.55,
+            barPercentage: accumulated ? undefined : 0.78
           }
         ]
       },
@@ -299,9 +379,23 @@
         plugins: {
           legend: {
             position: "top",
-            labels: { color: theme.legend, usePointStyle: true }
+            labels: {
+              color: theme.legend,
+              usePointStyle: true,
+              pointStyle: "rectRounded",
+              boxWidth: 10,
+              boxHeight: 6,
+              padding: 16
+            }
           },
           tooltip: {
+            backgroundColor: "rgba(4, 16, 31, 0.96)",
+            titleColor: "#e8f4ff",
+            bodyColor: "#cfe4ff",
+            borderColor: "rgba(49, 196, 255, 0.38)",
+            borderWidth: 1,
+            padding: 10,
+            boxPadding: 4,
             callbacks: {
               label(context) {
                 const point = points[context.dataIndex];
@@ -321,11 +415,13 @@
         scales: {
           x: {
             grid: { display: false },
+            border: { display: false },
             ticks: { color: theme.text }
           },
           y: {
             beginAtZero: true,
-            grid: { color: theme.grid },
+            grid: { color: theme.grid, drawTicks: false },
+            border: { display: false },
             ticks: {
               color: theme.text,
               callback(value) { return formatAxis(value, series.unit); }

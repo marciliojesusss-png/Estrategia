@@ -36,6 +36,47 @@
   };
   const CHART_DEVICE_PIXEL_RATIO = Math.min(Math.max(window.devicePixelRatio || 1, 2), 3);
   let chartInstance = null;
+
+  function neonParseColor(value) {
+    const text = String(value || "").trim();
+    const hex = text.replace(/^#/, "");
+    if (/^[0-9a-f]{3}$/i.test(hex)) {
+      return [0, 1, 2].map((index) => parseInt(hex[index] + hex[index], 16));
+    }
+    if (/^[0-9a-f]{6}$/i.test(hex)) {
+      return [0, 2, 4].map((index) => parseInt(hex.slice(index, index + 2), 16));
+    }
+    const match = text.match(/^rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)/i);
+    return match ? [Number(match[1]), Number(match[2]), Number(match[3])] : null;
+  }
+
+  function neonRgba(value, alpha) {
+    const rgb = neonParseColor(value);
+    if (!rgb) return value;
+    return `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${alpha})`;
+  }
+
+  function neonLighten(value, amount = 0.35) {
+    const rgb = neonParseColor(value);
+    if (!rgb) return value;
+    const mixed = rgb.map((channel) => Math.round(channel + (255 - channel) * amount));
+    return `rgb(${mixed[0]}, ${mixed[1]}, ${mixed[2]})`;
+  }
+
+  const neonSummaryGlowPlugin = {
+    id: "neonGlowExecutiveSummary",
+    beforeDatasetDraw(chart, args) {
+      const dataset = chart.data?.datasets?.[args.index] || {};
+      chart.ctx.save();
+      chart.ctx.shadowColor = dataset.neonGlow || "rgba(49, 196, 255, 0.35)";
+      chart.ctx.shadowBlur = 12;
+      chart.ctx.shadowOffsetX = 0;
+      chart.ctx.shadowOffsetY = 0;
+    },
+    afterDatasetDraw(chart) {
+      chart.ctx.restore();
+    }
+  };
   let state = {
     data: null,
     user: null,
@@ -1339,17 +1380,29 @@
       normalizeText(row.pillar) === normalizeText(state.chartFilter.pilar) &&
       (!state.chartFilter.situacao || situation === state.chartFilter.situacao)
     );
+    const summaryStyle = typeof window.getComputedStyle === "function" && window.document?.documentElement
+      ? window.getComputedStyle(window.document.documentElement)
+      : null;
+    const cssColor = (name, fallback) => (summaryStyle?.getPropertyValue(name) || "").trim() || fallback;
+    const axisColor = cssColor("--m-muted", "#9fb8d4");
+    const legendColor = cssColor("--m-text", "#e8f4ff");
+    const gridColor = cssColor("--chart-grid", "rgba(125, 211, 252, 0.14)");
     chartInstance = new Chart(canvas, {
       type: "bar",
+      plugins: [neonSummaryGlowPlugin],
       data: {
         labels: rows.map((row) => row.pillar),
         datasets: chartSegments.map((segment) => ({
           label: segment.label,
           data: rows.map((row) => row[segment.key]),
           backgroundColor: rows.map((row) => !activeFilter || isSelectedSegment(row, segment.situation) ? segment.color : segment.muted),
-          borderColor: rows.map((row) => isSelectedSegment(row, segment.situation) ? "#14345d" : "transparent"),
-          borderWidth: rows.map((row) => isSelectedSegment(row, segment.situation) ? 3 : 0),
-          borderSkipped: false
+          hoverBackgroundColor: rows.map((row) => !activeFilter || isSelectedSegment(row, segment.situation) ? neonLighten(segment.color, 0.22) : segment.muted),
+          borderColor: rows.map((row) => isSelectedSegment(row, segment.situation) ? "#ffe27a" : neonRgba(segment.color, 0.85)),
+          borderWidth: rows.map((row) => isSelectedSegment(row, segment.situation) ? 2.5 : 1),
+          borderRadius: 6,
+          borderSkipped: false,
+          maxBarThickness: 26,
+          neonGlow: neonRgba(segment.color, 0.48)
         }))
       },
       options: {
@@ -1385,13 +1438,22 @@
           legend: {
             position: "bottom",
             labels: {
-              boxWidth: 12,
-              boxHeight: 8,
+              color: legendColor,
+              usePointStyle: true,
+              pointStyle: "rectRounded",
+              boxWidth: 10,
+              boxHeight: 6,
               padding: 14,
               font: { size: 12, weight: "700", family: "Arial, Helvetica, sans-serif" }
             }
           },
           tooltip: {
+            backgroundColor: "rgba(4, 16, 31, 0.96)",
+            titleColor: "#e8f4ff",
+            bodyColor: "#cfe4ff",
+            borderColor: "rgba(49, 196, 255, 0.38)",
+            borderWidth: 1,
+            padding: 10,
             callbacks: {
               title: () => "",
               label: (context) => {
@@ -1410,12 +1472,16 @@
           x: {
             stacked: true,
             beginAtZero: true,
-            ticks: { precision: 0, font: { size: 11, weight: "600", family: "Arial, Helvetica, sans-serif" } }
+            grid: { color: gridColor, drawTicks: false },
+            border: { display: false },
+            ticks: { precision: 0, color: axisColor, font: { size: 11, weight: "600", family: "Arial, Helvetica, sans-serif" } }
           },
           y: {
             stacked: true,
             grid: { display: false },
+            border: { display: false },
             ticks: {
+              color: axisColor,
               callback(value) { return executivePillarAxisLabel(this.getLabelForValue(value)); },
               autoSkip: ANO_REFERENCIA !== 2027,
               font: { size: 11, weight: "700", family: "Arial, Helvetica, sans-serif" }
