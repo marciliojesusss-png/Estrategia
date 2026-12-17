@@ -7608,9 +7608,9 @@ html[data-theme="light"] .painel-pilares__grafico canvas {
   border: 1px solid rgba(255, 255, 255, 0.18);
   border-radius: 12px;
   background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.11) 0%, rgba(255, 255, 255, 0.02) 34%, rgba(0, 0, 0, 0.07) 100%),
-    radial-gradient(120% 150% at 92% 0%, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0) 58%),
-    linear-gradient(155deg, var(--perf-top) 0%, var(--perf-mid) 48%, var(--perf-bottom) 100%);
+    linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.015) 30%, rgba(0, 0, 0, 0.14) 100%),
+    radial-gradient(120% 150% at 92% 0%, rgba(255, 255, 255, 0.09) 0%, rgba(255, 255, 255, 0) 56%),
+    linear-gradient(155deg, var(--perf-top) 0%, var(--perf-mid) 50%, var(--perf-bottom) 100%);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.22),
     inset 0 -1px 0 rgba(0, 0, 0, 0.16),
@@ -7620,33 +7620,33 @@ html[data-theme="light"] .painel-pilares__grafico canvas {
 }
 
 .executive-performance-card.executive-performance-verde {
-  --perf-top: #2f9e50;
-  --perf-mid: #1e8a41;
-  --perf-bottom: #075f27;
+  --perf-top: #15733a;
+  --perf-mid: #0c542b;
+  --perf-bottom: #06371b;
 }
 
 .executive-performance-card.executive-performance-amarelo {
-  --perf-top: #e2a612;
-  --perf-mid: #cc9208;
-  --perf-bottom: #a87500;
+  --perf-top: #946408;
+  --perf-mid: #7a5105;
+  --perf-bottom: #5a3a03;
 }
 
 .executive-performance-card.executive-performance-vermelho {
-  --perf-top: #cf3541;
-  --perf-mid: #b52633;
-  --perf-bottom: #8f1425;
+  --perf-top: #8f2029;
+  --perf-mid: #751923;
+  --perf-bottom: #4f0e16;
 }
 
 .executive-performance-card.executive-performance-azul {
-  --perf-top: #3e87b5;
-  --perf-mid: #2f7198;
-  --perf-bottom: #245979;
+  --perf-top: #225b7d;
+  --perf-mid: #194965;
+  --perf-bottom: #103248;
 }
 
 .executive-performance-card.executive-performance-cinza {
-  --perf-top: #708395;
-  --perf-mid: #596b7d;
-  --perf-bottom: #3f5061;
+  --perf-top: #4a5b6b;
+  --perf-mid: #3a4856;
+  --perf-bottom: #26313c;
 }
 
 .executive-performance-card::before {
