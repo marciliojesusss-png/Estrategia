@@ -83,10 +83,21 @@ $directorateHomologator = array(
 );
 
 $factors = array(0.94, 1.02, 0.97, 1.05, 0.99, 1.03, 0.96, 1.01, 1.04, 0.98, 1.02, 1.00);
-$improvements = array(0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12);
+$improvements = array(0, 0, 1, 1, 2, 3, 3, 3, 4, 4, 5, 6);
 $initiatives = array(0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 4, 4);
 $wlaCompleted = array(5, 6, 6, 6, 6, 6, 7, 6, 7, 6, 7, 8);
 $gptwScores = array(60, 61, 62, 63, 64, 63, 62, 61, 63, 64, 63, 62);
+
+function formatoDecimal($valor)
+{
+    if ($valor === null || $valor === '') return null;
+    if (!is_numeric($valor)) return (string) $valor;
+    $numero = (float) $valor;
+    $escala = abs($numero) >= 10000 ? 2 : 12;
+    $formatado = number_format($numero, $escala, '.', '');
+    $formatado = rtrim(rtrim($formatado, '0'), '.');
+    return $formatado === '-0' ? '0' : $formatado;
+}
 
 function buildInputs(int $id, int $month, float $meta, array $factors, array $improvements, array $initiatives, array $wlaCompleted): array
 {
@@ -106,7 +117,11 @@ function buildInputs(int $id, int $month, float $meta, array $factors, array $im
     }
 
     if ($id === 3) {
-        return array('clientesAtivosDigitaisMes' => (int) round($meta * $factor));
+        return array(
+            'mediaMovel12MesesClientesAtivos' => (int) round($meta * $factor),
+            'mediaMovel12MesesAnoAnterior' => (int) round($meta * 0.92),
+            'dataBaseApuracao' => '2027-12-31',
+        );
     }
 
     if ($id === 4) {
@@ -174,8 +189,11 @@ function buildInputs(int $id, int $month, float $meta, array $factors, array $im
         return $values;
     }
 
-    if (in_array($id, array(24, 27, 28, 30), true)) {
-        return array('percentualExecucao' => min(1.0, round($meta * $factor, 6)));
+    if ($id === 24) {
+        return array(
+            'marco1SemestrePlataformaProdutoNovo' => $month >= 6 ? 'Sim' : 'Não',
+            'marco2SemestreMigracaoProduto' => $month >= 11 ? 'Sim' : 'Não',
+        );
     }
 
     if ($id === 25) {
@@ -196,6 +214,34 @@ function buildInputs(int $id, int $month, float $meta, array $factors, array $im
         return array(
             'arrecadacaoBrutaPrognosticos' => $bruta,
             'exclusoesAcumuladosEspeciais' => round($bruta - $desired, 2),
+            'arrecadacaoBaseAnoAnterior' => round($meta * 0.95, 2),
+        );
+    }
+
+    if ($id === 27) {
+        return array('marcoContratacaoParceriaOportunidade' => $month >= 9 ? 'Sim' : 'Não');
+    }
+
+    if ($id === 28) {
+        return array(
+            'marcoM1PesquisaReferenciasConcluida' => $month >= 2 ? 'Sim' : 'Não',
+            'marcoM2DiagnosticoConcluido' => $month >= 4 ? 'Sim' : 'Não',
+            'marcoM3OportunidadesPriorizadas' => $month >= 6 ? 'Sim' : 'Não',
+            'marcoM4MelhoriasImplantadas' => $month >= 9 ? 'Sim' : 'Não',
+            'marcoM5NovoApp' => 'Não',
+        );
+    }
+
+    if ($id === 30) {
+        $mapped = array(1, 2, 3, 4, 5, 6, 7, 8, 10, 10, 10, 10);
+        $diagnosed = array(0, 1, 2, 3, 4, 5, 6, 7, 10, 10, 10, 10);
+        $proposals = array(0, 0, 0, 0, 1, 2, 2, 3, 5, 5, 5, 5);
+        $implemented = array(0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1);
+        return array(
+            'processosMapeados' => $mapped[$month - 1],
+            'processosDiagnosticados' => $diagnosed[$month - 1],
+            'propostasMelhoriaValidadas' => $proposals[$month - 1],
+            'melhoriasImplantadas' => $implemented[$month - 1],
         );
     }
 
@@ -306,9 +352,9 @@ try {
 
             $update->execute(array(
                 ':dados' => $inputs === array() ? '[]' : json_encode($inputs, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
-                ':calculado' => $calculado,
-                ':oficial' => $oficial,
-                ':percentual' => $percentual,
+                ':calculado' => formatoDecimal($calculado),
+                ':oficial' => formatoDecimal($oficial),
+                ':percentual' => formatoDecimal($percentual),
                 ':situacao' => $situacao,
                 ':status' => $status,
                 ':observacao' => 'Carga ficticia para testes da aplicacao',
@@ -352,10 +398,10 @@ try {
                     ':lancamento' => $launchId,
                     ':indicador' => (string) $id,
                     ':competencia' => sprintf('2027-%02d', $month),
-                    ':meta' => $meta,
-                    ':calculado' => $calculado,
-                    ':oficial' => $oficial,
-                    ':percentual' => $percentual,
+                    ':meta' => formatoDecimal($meta),
+                    ':calculado' => formatoDecimal($calculado),
+                    ':oficial' => formatoDecimal($oficial),
+                    ':percentual' => formatoDecimal($percentual),
                     ':situacao' => $situacao,
                     ':origem' => $origem,
                     ':versao' => $origem === 'calculado_backend' ? CalculoIndicadoresService::FORMULA_VERSION : 'seed-2027.1',

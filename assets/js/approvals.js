@@ -437,6 +437,15 @@
           field.rotulo || field.nome,
           Calculations.formatarInteiroBR(lancamento.camposEntrada[field.nome])
         ]);
+    const componentesMarcos = Array.isArray(regra?.parametrosCalculo?.marcosPonderados)
+      ? regra.parametrosCalculo.marcosPonderados.map((marco) => {
+        const valor = lancamento.camposEntrada?.[marco.campo];
+        const situacao = valor === "Sim"
+          ? "Concluído"
+          : (valor === "Não" ? "Não concluído" : (valor || "-"));
+        return [marco.descricao || marco.campo, situacao];
+      })
+      : [];
     const tipoCapacitacao = regra?.tipoCalculo === "cobertura_capacitacao"
       ? window.IndicatorFormulas?.resolverTipoPosicaoCapacitacao?.(lancamento)
       : null;
@@ -581,6 +590,7 @@
       ...componentesNps,
       ...resumoNps,
       ...detalhesRgf,
+      ...componentesMarcos,
       ...componentesInteiros,
       ...detalhesAprimoramento,
       ...detalhesPlataformaJogos,

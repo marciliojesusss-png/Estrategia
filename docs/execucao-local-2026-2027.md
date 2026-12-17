@@ -101,13 +101,28 @@ Em 04/12/2026 foram validados:
 - dashboard e lista de lançamentos;
 - API de indicadores retornando **20 indicadores** para administrador;
 - escopo da unidade retornando **3 indicadores**;
-- formulário do indicador 3 com o campo de 2027 (`clientesAtivosDigitaisMes`);
+- formulário do indicador 3 com os campos de 2027 (`mediaMovel12MesesClientesAtivos` / `mediaMovel12MesesAnoAnterior` após a adequação de 17/12/2026);
 - carga fictícia com **180 competências homologadas**, **20 enviadas para homologação**, **20 em preenchimento** e **20 não iniciadas**;
 - dashboard com a última competência oficial em **9/2027**;
 - formulário do indicador 3 com o valor de setembro/2027: `3.827.200 / 3.680.000 = 104,00%`;
 - fila de homologação com **20 lançamentos** de outubro/2027;
 - relatório consolidado com **20 indicadores**, situação e homologador preenchidos;
 - somente **2 indicadores manuais**: GPTW e RGF-WLA.
+
+## Adequação de conformidade 2027 (17/12/2026)
+
+O ciclo 2027 foi adequado à apresentação oficial e ao consolidado revisado de fórmulas:
+
+- script idempotente `database/sqlserver/2027/12-conformidade-apresentacao-2027.sql` aplicado ao banco `Estrategia_2027`;
+- metas corrigidas (id 22 R$ 200 mi; id 25 R$ 28,44 bi; id 13 42,5%; id 14 35%; plurianual do id 12 64/66/68/70);
+- curva trimestral oficial do id 4 (1/2/1/2 entregas) e curva semestral 75%/25% do id 24;
+- fórmulas automáticas de marcos para os ids 24, 27 e 28 e cálculo ponderado com limites para o id 30;
+- id 3 com média móvel de 12 meses (quantidade) e variação anual complementar;
+- id 26 com variação anual complementar sobre o ano anterior;
+- carga fictícia regenerada (`seed-dados-ficticios-2027.php --force`) com os novos campos;
+- validações: `tests/catalogo-2027.test.php`, `tests/calculo-indicadores-backend.test.php` e `tests/formulas.test.js` aprovados.
+
+Detalhamento completo em [`especificacao-indicadores-2027.md`](especificacao-indicadores-2027.md).
 
 ## Encerrar as instâncias
 

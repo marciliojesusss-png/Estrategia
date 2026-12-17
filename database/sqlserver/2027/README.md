@@ -8,7 +8,7 @@ Este diretório contém os scripts para criar a base local `Estrategia_2027` e c
 - Preenchimento manual pela unidade apuradora.
 - Evidência obrigatória como documento anexado.
 - Periodicidade mensal para todos os indicadores.
-- As metas provisórias já estão carregadas; os cálculos automáticos estão habilitados para 18 indicadores.
+- As metas de 2027 estão carregadas conforme a apresentação oficial (`00. Apresentação.pdf`) e o consolidado revisado de fórmulas; os cálculos automáticos estão habilitados para 18 indicadores.
 
 ## Ordem de execução
 
@@ -50,7 +50,13 @@ sqlcmd -S ".\SQLEXPRESS01" -E -b -I -f 65001 -d Estrategia_2027 -i ".\database\s
 
 # 12. Habilitar Aprimoramento da Experiência do Cliente e Apoio Socioambiental
 sqlcmd -S ".\SQLEXPRESS01" -E -b -I -f 65001 -d Estrategia_2027 -i ".\database\sqlserver\2027\11-regras-calculos-2027-5.sql"
+
+# 13. Adequar o ciclo 2027 à apresentação oficial (metas, curvas, fórmulas, marcos e textos)
+sqlcmd -S ".\SQLEXPRESS01" -E -b -I -f 65001 -d Estrategia_2027 -i ".\database\sqlserver\2027\12-conformidade-apresentacao-2027.sql"
 ```
+
+Os scripts `07` a `11` registram a evolução incremental dos cálculos do MVP; o script `12` é a
+consolidação final de conformidade com a apresentação e deve ser sempre o último executado.
 
 O parâmetro `-I` é necessário porque o schema possui índices que exigem `QUOTED_IDENTIFIER ON`. O parâmetro `-f 65001` garante a leitura correta dos textos em UTF-8.
 
@@ -68,9 +74,10 @@ O parâmetro `-I` é necessário porque o schema possui índices que exigem `QUO
 
 ## O que o script de metas cria
 
-- 240 metas mensais provisórias de 2027 (20 indicadores x 12 meses), marcadas com `fonte = MVP - distribuicao provisoria`.
+- 240 metas mensais de 2027 (20 indicadores x 12 meses), com `fonte` e `detalhesMetaMensal` indicando a página da apresentação e a regra de distribuição (curva oficial, meta anual repetida ou distribuição linear de referência).
 - 100 metas plurianuais de referência (20 indicadores x 5 anos), armazenadas na configuração `metasPlurianuais`.
-- As metas mensais seguem a distribuição descrita em [`docs/especificacao-indicadores-2027.md`](../../../docs/especificacao-indicadores-2027.md).
+- As metas seguem a apresentação oficial e o consolidado revisado, detalhados em [`docs/especificacao-indicadores-2027.md`](../../../docs/especificacao-indicadores-2027.md).
+- O script `12-conformidade-apresentacao-2027.sql` reaplica os mesmos valores e regras em bases já carregadas, de forma idempotente.
 
 ## O que o script de prazos cria
 
@@ -97,32 +104,33 @@ O parâmetro `-I` é necessário porque o schema possui índices que exigem `QUO
 
 ## Cálculos automáticos já habilitados
 
-Os scripts `07-regras-calculos-2027.sql`, `08-regras-calculos-2027-2.sql`, `09-regras-calculos-2027-3.sql`, `10-regras-calculos-2027-4.sql` e `11-regras-calculos-2027-5.sql`
-ativam dezoito cálculos:
+Os scripts `07-regras-calculos-2027.sql` a `12-conformidade-apresentacao-2027.sql`
+ativam dezoito cálculos com a configuração final de conformidade:
 
 | Indicador | Tipo | Fórmula/resultado |
 |---|---|---|
 | 2 - Índice de Satisfação de Clientes (NPS) | `nps_percentuais` | (% promotores - % detratores) em pontos |
-| 3 — Clientes Ativos em Canais Digitais | `clientes_ativos_digitais` | quantidade informada no mês comparada à meta mensal |
-| 4 - Aprimoramento da Experiência do Cliente | `percentual_direto` | melhorias entregues ÷ 15 melhorias definidas |
+| 3 — Clientes Ativos em Canais Digitais | `clientes_ativos_digitais` | média móvel de 12 meses (quantidade) comparada à meta trimestral; variação anual complementar |
+| 4 - Aprimoramento da Experiência do Cliente | `percentual_direto` | melhorias entregues acumuladas ÷ 15, com curva trimestral oficial 1/2/1/2 |
 | 6 - Índice de Eficiência Operacional (IEO) | `indice_eficiencia_operacional` | despesas operacionais ÷ receitas líquidas de tributos |
 | 7 - Lucro Líquido Recorrente | `valor_mensal` | lucro líquido recorrente do mês comparado à meta |
-| 13 - Mulheres Gestoras | `percentual_direto` | mulheres gestoras ÷ total de gestores |
-| 14 - Diversidade na Gestão | `percentual_direto` | gestores enquadrados ÷ total de gestores |
+| 13 - Mulheres Gestoras | `percentual_direto` | mulheres gestoras ÷ total de gestores (meta 42,5%) |
+| 14 - Diversidade na Gestão | `percentual_direto` | gestores enquadrados ÷ total de gestores (meta 35%) |
 | 15 - Capacitação dos Empregados | `percentual_direto` | concluintes da trilha ÷ empregados com função |
 | 16 - Apoio ao Desenvolvimento Socioambiental | `valor_mensal` | iniciativas apoiadas acumuladas comparadas à meta anual de 4 |
-| 22 — Arrecadação via Ecossistema | `arrecadacao_ecossistema` | soma dos componentes LOTEX, novos jogos, canais, loterias estaduais e outras |
-| 24 — Inovação em Desenvolvimento de TI | `percentual_execucao_marcos` | percentual de execução dos marcos |
-| 25 — Arrecadação Total | `soma_arrecadacao_total` | Soma dos componentes de arrecadação informados |
-| 26 — Arrecadação de Base | `arrecadacao_base` | arrecadação bruta − exclusões de acumulados/especiais |
-| 27 — Ampliação da Capacidade de Novos Negócios | `percentual_execucao_marcos` | percentual de execução dos marcos |
-| 28 — Inovação do Canal Digital | `percentual_execucao_marcos` | percentual ponderado dos marcos |
+| 22 — Arrecadação Gerada com o Ecossistema | `arrecadacao_ecossistema` | soma dos componentes; meta de R$ 200 mi em 2027 |
+| 24 — Inovação em Desenvolvimento de TI | `percentual_execucao_marcos` | marcos semestrais ponderados: 1S 75% e 2S 25% |
+| 25 — Arrecadação Total | `soma_arrecadacao_total` | soma dos componentes; meta de R$ 28,44 bi em 2027 |
+| 26 — Arrecadação de Base | `arrecadacao_base` | arrecadação bruta − exclusões; variação anual complementar |
+| 27 — Ampliação da Capacidade de Novos Negócios | `percentual_execucao_marcos` | marco único de contratação, parceria ou oportunidade (100%) |
+| 28 — Inovação do Canal Digital | `percentual_execucao_marcos` | marcos ponderados 15/20/15/50; M4 ou M5 alternativos (limite de 100%) |
 | 29 — Taxa de Conversão de Ofertas de Push | `taxa_conversao_push` | (conversão tratamento − controle) ÷ controle |
-| 30 — Eficiência de Processos | `percentual_execucao_marcos` | percentual ponderado dos marcos |
-| 31 — Iniciativas rumo ao Nível 4 da WLA | `percentual_conclusao_iniciativas` | iniciativas concluídas ÷ mapeadas |
+| 30 — Eficiência de Processos | `eficiencia_processos_ceopl` | M1 20% + M2 25% + M3 25% + M4 30%, com limites de 100% por componente |
+| 31 — Iniciativas rumo ao Nível 4 da WLA | `percentual_conclusao_iniciativas` | iniciativas concluídas ÷ mapeadas (8) |
 
-Os demais 2 indicadores (12 e 18) continuam em preenchimento manual no MVP. Todos os cálculos automáticos previstos
-para esta etapa foram implementados.
+Os demais 2 indicadores (12 e 18) continuam em preenchimento manual homologado.
+A memória de cálculo completa, as decisões de modelagem e as fontes estão em
+[`docs/especificacao-indicadores-2027.md`](../../../docs/especificacao-indicadores-2027.md).
 
 ## Comportamento do frontend em 2027
 
@@ -147,10 +155,21 @@ Em 04/12/2026, a carga foi executada com sucesso em `LUKIN\SQLEXPRESS01`:
 
 A auditoria foi limpa após os testes de validação da carga inicial.
 
+O script `03-metas-2027.sql`, os scripts incrementais `07` a `11`, o consolidado
+`12-conformidade-apresentacao-2027.sql` e a carga fictícia `seed-dados-ficticios-2027.php`
+compõem a configuração de conformidade. Para bases locais já carregadas, execute o script `12` e,
+se for uma base de testes com dados fictícios, regenere a massa com `--force`:
+
+```powershell
+sqlcmd -S ".\SQLEXPRESS01" -E -b -I -f 65001 -d Estrategia_2027 -i ".\database\sqlserver\2027\12-conformidade-apresentacao-2027.sql"
+php database\sqlserver\2027\seed-dados-ficticios-2027.php --force
+```
+
+A carga fictícia agora usa os novos campos de marcos (ids 24, 27, 28 e 30), as médias móveis do id 3
+e os demais campos revisados; o script `12` atualiza as metas de referência das competências 2027.
+
 ## O que ainda não foi carregado
 
-- Metas oficiais (as metas provisórias do MVP já estão carregadas).
-- Cálculos automáticos previstos para esta etapa concluídos.
 - Calendário oficial de prazos e reuniões do CA (o provisório já está carregado).
 - Iniciativas estratégicas de 2027.
 - Preenchimento real das competências e evidências (as 240 linhas estão criadas e vazias).

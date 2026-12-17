@@ -2622,13 +2622,15 @@ const arrecadacaoBase = formulas.calcularIndicador(
     metaReferencia: 1558333333.33,
     camposEntrada: {
       arrecadacaoBrutaPrognosticos: 1600000000,
-      exclusoesAcumuladosEspeciais: 41666666.67
+      exclusoesAcumuladosEspeciais: 41666666.67,
+      arrecadacaoBaseAnoAnterior: 1480416666.66
     }
   },
   []
 );
 closeTo(arrecadacaoBase.resultadoMensal, 1558333333.33, 1);
 closeTo(arrecadacaoBase.percentualAtingidoMensal, 1);
+assert.ok(arrecadacaoBase.variacaoPercentualAnoAnterior > 0.05);
 
 const regraMarcos = {
   indicadorId: 24,
@@ -2650,6 +2652,174 @@ const marcos = formulas.calcularIndicador(
 closeTo(marcos.resultadoMensal, 0.125);
 closeTo(marcos.percentualAtingidoMensal, 1);
 
+const regraMarcos24 = {
+  indicadorId: 24,
+  tipoCalculo: "percentual_execucao_marcos",
+  unidadeMedida: "percentual",
+  parametrosCalculo: {
+    marcosPonderados: [
+      { campo: "marco1SemestrePlataformaProdutoNovo", peso: 0.75 },
+      { campo: "marco2SemestreMigracaoProduto", peso: 0.25 }
+    ]
+  },
+  camposEntrada: [
+    { nome: "marco1SemestrePlataformaProdutoNovo", rotulo: "Marco 1S", tipo: "selecao", obrigatorio: true },
+    { nome: "marco2SemestreMigracaoProduto", rotulo: "Marco 2S", tipo: "selecao", obrigatorio: true }
+  ]
+};
+const marcos24 = formulas.calcularIndicador(
+  indicador(24, "Inovação em Desenvolvimento de TI"),
+  regraMarcos24,
+  {
+    mes: 6,
+    metaReferencia: 0.75,
+    camposEntrada: {
+      marco1SemestrePlataformaProdutoNovo: "Sim",
+      marco2SemestreMigracaoProduto: "Não"
+    }
+  },
+  []
+);
+closeTo(marcos24.resultadoMensal, 0.75);
+closeTo(marcos24.percentualAtingidoMensal, 1);
+const marcos24Incompleto = formulas.calcularIndicador(
+  indicador(24, "Inovação em Desenvolvimento de TI"),
+  regraMarcos24,
+  { mes: 6, metaReferencia: 0.75, camposEntrada: { marco1SemestrePlataformaProdutoNovo: "Sim" } },
+  []
+);
+assert.equal(marcos24Incompleto.statusCalculo, "erro");
+
+const regraMarcos28 = {
+  indicadorId: 28,
+  tipoCalculo: "percentual_execucao_marcos",
+  unidadeMedida: "percentual",
+  parametrosCalculo: {
+    marcosPonderados: [
+      { campo: "marcoM1PesquisaReferenciasConcluida", peso: 0.15 },
+      { campo: "marcoM2DiagnosticoConcluido", peso: 0.20 },
+      { campo: "marcoM3OportunidadesPriorizadas", peso: 0.15 },
+      { campo: "marcoM4MelhoriasImplantadas", peso: 0.50, grupo: "implantacao" },
+      { campo: "marcoM5NovoApp", peso: 0.50, grupo: "implantacao" }
+    ]
+  },
+  camposEntrada: [
+    "marcoM1PesquisaReferenciasConcluida",
+    "marcoM2DiagnosticoConcluido",
+    "marcoM3OportunidadesPriorizadas",
+    "marcoM4MelhoriasImplantadas",
+    "marcoM5NovoApp"
+  ].map((nome) => ({ nome, rotulo: nome, tipo: "selecao", obrigatorio: true }))
+};
+const marcos28Completos = formulas.calcularIndicador(
+  indicador(28, "Inovação do Canal Digital de Loterias"),
+  regraMarcos28,
+  {
+    mes: 12,
+    metaReferencia: 1,
+    camposEntrada: {
+      marcoM1PesquisaReferenciasConcluida: "Sim",
+      marcoM2DiagnosticoConcluido: "Sim",
+      marcoM3OportunidadesPriorizadas: "Sim",
+      marcoM4MelhoriasImplantadas: "Sim",
+      marcoM5NovoApp: "Sim"
+    }
+  },
+  []
+);
+closeTo(marcos28Completos.resultadoMensal, 1);
+closeTo(marcos28Completos.percentualAtingidoMensal, 1);
+const marcos28Alternativo = formulas.calcularIndicador(
+  indicador(28, "Inovação do Canal Digital de Loterias"),
+  regraMarcos28,
+  {
+    mes: 6,
+    metaReferencia: 0.5,
+    camposEntrada: {
+      marcoM1PesquisaReferenciasConcluida: "Não",
+      marcoM2DiagnosticoConcluido: "Não",
+      marcoM3OportunidadesPriorizadas: "Não",
+      marcoM4MelhoriasImplantadas: "Sim",
+      marcoM5NovoApp: "Sim"
+    }
+  },
+  []
+);
+closeTo(marcos28Alternativo.resultadoMensal, 0.5);
+closeTo(marcos28Alternativo.percentualAtingidoMensal, 1);
+
+const regraEficiencia30 = {
+  indicadorId: 30,
+  tipoCalculo: "eficiencia_processos_ceopl",
+  unidadeMedida: "percentual",
+  parametrosCalculo: {
+    universoElegivel: 10,
+    percentualMinimoPropostas: 0.5,
+    percentualMinimoImplantacoes: 0.2,
+    pesoMapeamento: 0.20,
+    pesoDiagnostico: 0.25,
+    pesoPropostas: 0.25,
+    pesoImplantacao: 0.30
+  },
+  camposEntrada: [
+    { nome: "processosMapeados", rotulo: "Mapeados", tipo: "inteiro", obrigatorio: true },
+    { nome: "processosDiagnosticados", rotulo: "Diagnosticados", tipo: "inteiro", obrigatorio: true },
+    { nome: "propostasMelhoriaValidadas", rotulo: "Propostas", tipo: "inteiro", obrigatorio: true },
+    { nome: "melhoriasImplantadas", rotulo: "Implantadas", tipo: "inteiro", obrigatorio: true }
+  ]
+};
+const eficiencia30Completa = formulas.calcularIndicador(
+  indicador(30, "Eficiência de Processos"),
+  regraEficiencia30,
+  {
+    mes: 12,
+    metaReferencia: 1,
+    camposEntrada: {
+      processosMapeados: 10,
+      processosDiagnosticados: 10,
+      propostasMelhoriaValidadas: 5,
+      melhoriasImplantadas: 1
+    }
+  },
+  []
+);
+closeTo(eficiencia30Completa.resultadoMensal, 1);
+closeTo(eficiencia30Completa.percentualAtingidoMensal, 1);
+const eficiencia30Caps = formulas.calcularIndicador(
+  indicador(30, "Eficiência de Processos"),
+  regraEficiencia30,
+  {
+    mes: 12,
+    metaReferencia: 1,
+    camposEntrada: {
+      processosMapeados: 12,
+      processosDiagnosticados: 12,
+      propostasMelhoriaValidadas: 20,
+      melhoriasImplantadas: 5
+    }
+  },
+  []
+);
+closeTo(eficiencia30Caps.resultadoMensal, 1);
+const eficiencia30Parcial = formulas.calcularIndicador(
+  indicador(30, "Eficiência de Processos"),
+  regraEficiencia30,
+  {
+    mes: 6,
+    metaReferencia: 0.5,
+    camposEntrada: {
+      processosMapeados: 5,
+      processosDiagnosticados: 5,
+      propostasMelhoriaValidadas: 3,
+      melhoriasImplantadas: 0
+    }
+  },
+  []
+);
+closeTo(eficiencia30Parcial.resultadoMensal, 0.475);
+closeTo(eficiencia30Parcial.percentualAtingidoMensal, 0.95);
+closeTo(eficiencia30Parcial.componentesPercentuais.M1, 0.5);
+closeTo(eficiencia30Parcial.componentesPercentuais.M3, 1);
 
 const regraClientesAtivos = {
   indicadorId: 3,
@@ -2657,7 +2827,8 @@ const regraClientesAtivos = {
   unidadeMedida: "inteiro",
   parametrosCalculo: {},
   camposEntrada: [
-    { nome: "clientesAtivosDigitaisMes", rotulo: "Clientes ativos", tipo: "inteiro", obrigatorio: true }
+    { nome: "mediaMovel12MesesClientesAtivos", rotulo: "Média móvel 12 meses", tipo: "inteiro", obrigatorio: true },
+    { nome: "mediaMovel12MesesAnoAnterior", rotulo: "Média móvel 12 meses ano anterior", tipo: "inteiro", obrigatorio: true }
   ]
 };
 const clientesAtivos = formulas.calcularIndicador(
@@ -2666,12 +2837,27 @@ const clientesAtivos = formulas.calcularIndicador(
   {
     mes: 10,
     metaReferencia: 3810000,
-    camposEntrada: { clientesAtivosDigitaisMes: "3.810.000" }
+    camposEntrada: {
+      mediaMovel12MesesClientesAtivos: "3.810.000",
+      mediaMovel12MesesAnoAnterior: "3.463.636"
+    }
   },
   []
 );
 closeTo(clientesAtivos.resultadoMensal, 3810000);
 closeTo(clientesAtivos.percentualAtingidoMensal, 1);
+closeTo(clientesAtivos.variacaoPercentualAnoAnterior, 0.1, 0.0001);
+const clientesAtivosSemAnterior = formulas.calcularIndicador(
+  indicador(3, "Clientes Ativos em Canais Digitais"),
+  regraClientesAtivos,
+  {
+    mes: 10,
+    metaReferencia: 3810000,
+    camposEntrada: { mediaMovel12MesesClientesAtivos: "3.810.000" }
+  },
+  []
+);
+assert.equal(clientesAtivosSemAnterior.statusCalculo, "erro");
 
 const regraEcossistema2027 = {
   indicadorId: 22,
@@ -2804,10 +2990,10 @@ const regraMulheres2027 = {
 const mulheres2027 = formulas.calcularIndicador(
   indicador(13, "Mulheres Gestoras"),
   regraMulheres2027,
-  { mes: 1, metaReferencia: 0.4, camposEntrada: { mulheresGestorasMes: 4, totalGestoresMes: 10 } },
+  { mes: 1, metaReferencia: 0.425, camposEntrada: { mulheresGestorasMes: 17, totalGestoresMes: 40 } },
   []
 );
-closeTo(mulheres2027.resultadoMensal, 0.4);
+closeTo(mulheres2027.resultadoMensal, 0.425);
 closeTo(mulheres2027.percentualAtingidoMensal, 1);
 
 const regraCapacitacao2027 = {
@@ -2854,11 +3040,19 @@ const regraMelhorias2027 = {
 const melhorias2027 = formulas.calcularIndicador(
   indicador(4, "Aprimoramento da Experiência do Cliente"),
   regraMelhorias2027,
-  { mes: 1, metaReferencia: 0.4, camposEntrada: { melhoriasEntreguesAcumuladas: 6 } },
+  { mes: 12, metaReferencia: 0.4, camposEntrada: { melhoriasEntreguesAcumuladas: 6 } },
   []
 );
 closeTo(melhorias2027.resultadoMensal, 0.4);
 closeTo(melhorias2027.percentualAtingidoMensal, 1);
+const melhorias2027Curva1T = formulas.calcularIndicador(
+  indicador(4, "Aprimoramento da Experiência do Cliente"),
+  regraMelhorias2027,
+  { mes: 3, metaReferencia: 0.0666666667, camposEntrada: { melhoriasEntreguesAcumuladas: 1 } },
+  []
+);
+closeTo(melhorias2027Curva1T.resultadoMensal, 0.0667);
+closeTo(melhorias2027Curva1T.percentualAtingidoMensal, 1, 0.001);
 
 const regraSocioambiental2027 = {
   indicadorId: 16,

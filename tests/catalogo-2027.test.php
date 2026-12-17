@@ -31,11 +31,14 @@ $indicators = $db->query('SELECT id, nome, unidade_medida, tipo_calculo, tipo_co
 $launches = $db->query('SELECT id, indicador_id, mes, meta_referencia, status, situacao, resultado_calculado FROM dbo.lancamentos ORDER BY CAST(indicador_id AS INT), mes')->fetchAll(PDO::FETCH_ASSOC);
 $rulesJson = $db->query("SELECT valor_json FROM dbo.configuracoes WHERE chave = N'regrasIndicadores'")->fetchColumn();
 $metasJson = $db->query("SELECT valor_json FROM dbo.configuracoes WHERE chave = N'metas'")->fetchColumn();
+$pluriJson = $db->query("SELECT valor_json FROM dbo.configuracoes WHERE chave = N'metasPlurianuais'")->fetchColumn();
 $rules = json_decode((string) $rulesJson, true);
 $metas = json_decode((string) $metasJson, true);
+$pluri = json_decode((string) $pluriJson, true);
 
 catalogo_ok(is_array($rules) && count($rules) === 20, 'regrasIndicadores deve conter 20 regras.');
 catalogo_ok(is_array($metas) && count($metas) === 240, 'metas deve conter 240 metas mensais.');
+catalogo_ok(is_array($pluri) && count($pluri) === 100, 'metasPlurianuais deve conter 100 registros.');
 catalogo_ok(count($indicators) === 20, 'O catalogo 2027 deve conter 20 indicadores.');
 catalogo_ok(count($launches) === 240, 'O catalogo 2027 deve conter 240 lancamentos.');
 
@@ -56,7 +59,7 @@ $automatic = array(
     27 => 'percentual_execucao_marcos',
     28 => 'percentual_execucao_marcos',
     29 => 'taxa_conversao_push',
-    30 => 'percentual_execucao_marcos',
+    30 => 'eficiencia_processos_ceopl',
     31 => 'percentual_conclusao_iniciativas',
 );
 $units = array('moeda', 'percentual', 'inteiro', 'pontos');
@@ -75,6 +78,29 @@ foreach ($metas as $meta) {
     catalogo_ok($id > 0 && $month >= 1 && $month <= 12, 'Meta mensal invalida.');
     $metasByKey[$id . '-' . $month] = catalogo_numero($meta['metaMensal'] ?? null);
 }
+$catalogoPerto = function ($actual, $expected, $tolerance, $message): void {
+    catalogo_ok($actual !== null && abs((float) $actual - (float) $expected) <= $tolerance, $message);
+};
+$catalogoPerto($metasByKey['22-1'], 16666666.67, 0.01, 'Meta mensal do ecossistema divergente.');
+$catalogoPerto($metasByKey['25-1'], 2370000000, 0.01, 'Meta mensal da arrecadacao total divergente.');
+$catalogoPerto($metasByKey['13-1'], 0.425, 0.0000001, 'Meta de mulheres gestoras divergente.');
+$catalogoPerto($metasByKey['14-1'], 0.35, 0.0000001, 'Meta de diversidade divergente.');
+foreach (array(1 => 0.0666666667, 4 => 0.2, 7 => 0.2666666667, 10 => 0.4) as $month => $expected) {
+    $catalogoPerto($metasByKey['4-' . $month], $expected, 0.0000001, 'Curva trimestral do Aprimoramento divergente no mes ' . $month . '.');
+}
+$catalogoPerto($metasByKey['24-6'], 0.75, 0.0000001, 'Curva semestral de Inovacao em TI divergente no 1S.');
+$catalogoPerto($metasByKey['24-12'], 1.0, 0.0000001, 'Curva semestral de Inovacao em TI divergente no 2S.');
+$pluriByKey = array();
+foreach ($pluri as $item) {
+    $pluriByKey[(int) $item['indicadorId'] . '-' . (int) $item['ano']] = $item;
+}
+foreach (array(2028 => 64, 2029 => 66, 2030 => 68, 2031 => 70) as $year => $expected) {
+    $catalogoPerto($pluriByKey['12-' . $year]['metaAnualValor'] ?? null, $expected, 0.0000001, 'Plurianual de Clima divergente em ' . $year . '.');
+}
+$catalogoPerto($pluriByKey['22-2027']['metaAnualValor'] ?? null, 200000000, 0.01, 'Plurianual do Ecossistema divergente em 2027.');
+$catalogoPerto($pluriByKey['22-2028']['metaAnualValor'] ?? null, 220000000, 0.01, 'Plurianual do Ecossistema divergente em 2028.');
+$catalogoPerto($pluriByKey['25-2027']['metaAnualValor'] ?? null, 28440000000, 0.01, 'Plurianual da Arrecadacao Total divergente em 2027.');
+catalogo_ok(($rulesById[22]['nome'] ?? '') === 'Arrecadação Gerada com o Ecossistema', 'Nome oficial do indicador 22 divergente.');
 
 $launchKeys = array();
 foreach ($launches as $launch) {
@@ -113,7 +139,10 @@ $fixtures = array(
         'percentualPromotores' => 0.81,
         'percentualDetratores' => 0.20,
     )),
-    3 => array('mes' => 10, 'metaReferencia' => 3810000, 'dados_entrada' => array('clientesAtivosDigitaisMes' => 3810000)),
+    3 => array('mes' => 10, 'metaReferencia' => 3810000, 'dados_entrada' => array(
+        'mediaMovel12MesesClientesAtivos' => 3810000,
+        'mediaMovel12MesesAnoAnterior' => 3463636,
+    )),
     4 => array('mes' => 12, 'metaReferencia' => 0.40, 'dados_entrada' => array(
         'melhoriasEntreguesAcumuladas' => 6,
     )),
@@ -127,13 +156,13 @@ $fixtures = array(
     7 => array('mes' => 1, 'metaReferencia' => 128333333.33, 'dados_entrada' => array(
         'lucroLiquidoRecorrenteMes' => 128333333.33,
     )),
-    13 => array('mes' => 1, 'metaReferencia' => 0.40, 'dados_entrada' => array(
-        'mulheresGestorasMes' => 4,
-        'totalGestoresMes' => 10,
+    13 => array('mes' => 1, 'metaReferencia' => 0.425, 'dados_entrada' => array(
+        'mulheresGestorasMes' => 17,
+        'totalGestoresMes' => 40,
     )),
-    14 => array('mes' => 1, 'metaReferencia' => 0.30, 'dados_entrada' => array(
-        'gestoresEnquadradosMes' => 3,
-        'totalGestoresMes' => 10,
+    14 => array('mes' => 1, 'metaReferencia' => 0.35, 'dados_entrada' => array(
+        'gestoresEnquadradosMes' => 7,
+        'totalGestoresMes' => 20,
     )),
     15 => array('mes' => 1, 'metaReferencia' => 0.90, 'dados_entrada' => array(
         'empregadosConcluintesTrilha' => 90,
@@ -142,32 +171,49 @@ $fixtures = array(
     16 => array('mes' => 12, 'metaReferencia' => 4, 'dados_entrada' => array(
         'iniciativasApoiadasAcumuladas' => 4,
     )),
-    22 => array('mes' => 1, 'metaReferencia' => 13125000, 'dados_entrada' => array(
-        'arrecadacaoEcossistemaLotex' => 5000000,
-        'arrecadacaoEcossistemaNovosJogos' => 3125000,
-        'arrecadacaoEcossistemaCanais' => 2500000,
-        'arrecadacaoEcossistemaLoteriasEstaduais' => 1500000,
-        'arrecadacaoEcossistemaOutras' => 1000000,
+    22 => array('mes' => 1, 'metaReferencia' => 16666666.67, 'dados_entrada' => array(
+        'arrecadacaoEcossistemaLotex' => 6666666.67,
+        'arrecadacaoEcossistemaNovosJogos' => 4166666.67,
+        'arrecadacaoEcossistemaCanais' => 2500000.00,
+        'arrecadacaoEcossistemaLoteriasEstaduais' => 1666666.66,
+        'arrecadacaoEcossistemaOutras' => 1666666.67,
     )),
-    24 => array('mes' => 1, 'metaReferencia' => 0.125, 'dados_entrada' => array('percentualExecucao' => 0.125)),
-    25 => array('mes' => 12, 'metaReferencia' => 2337500000, 'dados_entrada' => array(
+    24 => array('mes' => 6, 'metaReferencia' => 0.75, 'dados_entrada' => array(
+        'marco1SemestrePlataformaProdutoNovo' => 'Sim',
+        'marco2SemestreMigracaoProduto' => 'Não',
+    )),
+    25 => array('mes' => 12, 'metaReferencia' => 2370000000, 'dados_entrada' => array(
         'arrecadacaoLoteriasTradicionais' => 1000000000,
         'arrecadacaoJogosInstantaneos' => 500000000,
         'arrecadacaoApostasEsportivas' => 437500000,
         'arrecadacaoLoteriasEstaduais' => 250000000,
-        'outrasArrecadacoes' => 150000000,
+        'outrasArrecadacoes' => 182500000,
     )),
     26 => array('mes' => 1, 'metaReferencia' => 1558333333.33, 'dados_entrada' => array(
         'arrecadacaoBrutaPrognosticos' => 1600000000,
         'exclusoesAcumuladosEspeciais' => 41666666.67,
+        'arrecadacaoBaseAnoAnterior' => 1480416666.66,
     )),
-    27 => array('mes' => 1, 'metaReferencia' => 0.125, 'dados_entrada' => array('percentualExecucao' => 0.125)),
-    28 => array('mes' => 1, 'metaReferencia' => 0.125, 'dados_entrada' => array('percentualExecucao' => 0.125)),
+    27 => array('mes' => 12, 'metaReferencia' => 1.0, 'dados_entrada' => array(
+        'marcoContratacaoParceriaOportunidade' => 'Sim',
+    )),
+    28 => array('mes' => 12, 'metaReferencia' => 1.0, 'dados_entrada' => array(
+        'marcoM1PesquisaReferenciasConcluida' => 'Sim',
+        'marcoM2DiagnosticoConcluido' => 'Sim',
+        'marcoM3OportunidadesPriorizadas' => 'Sim',
+        'marcoM4MelhoriasImplantadas' => 'Sim',
+        'marcoM5NovoApp' => 'Não',
+    )),
     29 => array('mes' => 1, 'metaReferencia' => 0.015, 'dados_entrada' => array(
         'conversaoGrupoTratamento' => 0.0203,
         'conversaoGrupoControle' => 0.02,
     )),
-    30 => array('mes' => 1, 'metaReferencia' => 0.125, 'dados_entrada' => array('percentualExecucao' => 0.125)),
+    30 => array('mes' => 12, 'metaReferencia' => 1.0, 'dados_entrada' => array(
+        'processosMapeados' => 10,
+        'processosDiagnosticados' => 10,
+        'propostasMelhoriaValidadas' => 5,
+        'melhoriasImplantadas' => 1,
+    )),
     31 => array('mes' => 1, 'metaReferencia' => 0.75, 'dados_entrada' => array(
         'iniciativasConcluidas' => 6,
         'iniciativasMapeadas' => 8,

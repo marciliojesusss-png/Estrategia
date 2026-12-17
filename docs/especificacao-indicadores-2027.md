@@ -1,253 +1,180 @@
-# Especificação dos indicadores 2027 — MVP
+# Especificação dos indicadores 2027 — ciclo adequado à apresentação oficial
 
-**Status:** especificação de trabalho para o MVP 2027, sem implementação automática nesta etapa  
-**Data:** 04/12/2026  
+**Status:** implementada no banco `Estrategia_2027`, nos scripts SQL e no motor de cálculo (backend e frontend)
+**Data da adequação:** 17/12/2026
 **Branch:** `startse`
+**Fontes:** `00. Apresentação.pdf` (páginas 25–34 e 36–45) e `Consolidado_2027_Formulas_Revisadas.xlsx`
 
 ## Objetivo
 
-Registrar, para cada um dos 20 indicadores de 2027, a fórmula, a unidade, a meta de 2027,
-os campos de entrada previstos e a situação do cálculo. Nesta etapa, todos os indicadores
-usam preenchimento manual (`manual_homologado`) e evidência anexada.
+Registrar, para cada um dos 20 indicadores de 2027, a fórmula, a unidade, a meta de 2027, os
+campos de entrada e a situação do cálculo, já refletindo a auditoria de conformidade com a
+apresentação oficial e o consolidado revisado de fórmulas.
 
 ## Premissas
 
 - Unidades e diretorias são fictícias (`-MVP`).
-- O preenchimento é manual pela unidade apuradora.
-- A evidência é um documento anexado.
-- A periodicidade é mensal.
-- As metas mensais são provisórias e foram distribuídas a partir das metas anuais da apresentação.
-- Os cálculos automáticos estão habilitados para 10 indicadores; os demais seguem em preenchimento manual no MVP.
+- O preenchimento é feito pela unidade apuradora, com evidência anexada conforme a regra de governança.
+- A periodicidade é mensal para todos os indicadores; a consolidação e os fechamentos seguem a regra de cada um.
+- **18 indicadores possuem cálculo automático** no backend (`CalculoIndicadoresService`) e no frontend (`formulas.js`).
+- **2 indicadores seguem manuais** (`manual_homologado`): id 12 (GPTW) e id 18 (RGF-WLA).
+- As metas de 2027 foram corrigidas conforme a apresentação oficial; a distribuição mensal operacional de cada indicador está registrada na configuração `metas`, com fonte e memória de cálculo.
+- As metas plurianuais de 2028–2031 estão na configuração `metasPlurianuais` como referência.
 
-## Cálculos automáticos implementados no MVP
+## Divergências corrigidas na auditoria
 
-Os indicadores **2, 3, 4, 6, 7, 13, 14, 15, 16, 22, 24, 25, 26, 27, 28, 29, 30 e 31** já possuem cálculo automático no backend e no frontend.
-Os indicadores **12 (GPTW)** e **18 (RGF-WLA)** continuam com preenchimento manual nesta etapa.
-
-## Estratégia de metas provisórias
-
-- Indicadores de percentual, nota ou nível: a meta anual é repetida em todos os meses.
-- Indicadores financeiros anuais: a meta anual foi dividida por 12.
-- Clientes Ativos: usada a distribuição trimestral da apresentação (3,15 / 3,58 / 3,68 / 3,81 mi).
-- Inovação em Desenvolvimento de TI: 75% no 1º semestre e 25% no 2º, distribuídos mensalmente.
-- Indicadores de marcos: distribuídos linearmente (1/12 por mês) apenas como referência provisória.
-- Todas as metas estão marcadas com `fonte = MVP - distribuicao provisoria`.
+| Item | Situação anterior | Situação atual |
+|---|---|---|
+| Id 22 — nome | Arrecadação via Ecossistema | Arrecadação Gerada com o Ecossistema |
+| Id 22 — meta 2027 | R$ 157,5 mi | **R$ 200 mi** (R$ 16.666.666,67/mês linear) |
+| Id 25 — meta 2027 | R$ 28,05 bi | **R$ 28,44 bi** (R$ 2,37 bi/mês linear) |
+| Id 13 — meta 2027 | 40% | **42,5%** |
+| Id 14 — meta 2027 | 30% | **35%** |
+| Id 12 — plurianual 2028–2031 | 67 / 72 / 77 / 82 | **64 / 66 / 68 / 70** |
+| Id 22 — plurianual 2028–2031 | Valores calculados sobre R$ 157,5 mi | **R$ 220 / 242 / 266,2 / 292,82 mi** (+10% ao ano sobre R$ 200 mi) |
+| Id 24 — plurianual | Textos divergentes | Textos da apresentação (p. 29) |
+| Id 4 — curva trimestral | 40% em todos os meses | **1T 1 / 2T 2 / 3T 1 / 4T 2 entregas** (acumulado 6,67% / 20% / 26,67% / 40%) |
+| Id 28 — pesos dos marcos | M4/M5 com 25% cada | **M1 15% + M2 20% + M3 15% + M4 ou M5 50%** |
+| Id 30 — fórmula | Percentual único informado | **M1 20% + M2 25% + M3 25% + M4 30%, com limites de 100%** |
+| Id 3 — cálculo | Quantidade do mês ÷ meta | **Média móvel de 12 meses (meta em quantidade) + variação anual complementar** |
+| Id 24/27/28 — entrada | Percentual único de execução | **Marcos componentes com pesos** (cálculo automático) |
+| Id 26 — comparação anual | Campo existente sem uso | **Variação anual calculada como leitura complementar** |
 
 ## Quadro dos indicadores
 
-| ID | Plano | Indicador | Fórmula | Unidade | Meta 2027 | Campos de entrada | Cálculo |
-|---:|---|---|---|---|---|---|---|
-| 3 | PEI | Clientes Ativos em Canais Digitais | (Média móvel de 12 meses de clientes ativos no digital ÷ mesma média um ano antes − 1) × 100; a meta de 2027 é expressa em quantidade de clientes ativos (3,81 mi). | Clientes ativos (média móvel de 12 meses) e % sobre o ano anterior | 3,81 mi | Clientes ativos no digital no mês; mesma média de 12 meses do ano anterior; memória de cálculo. | Automático no MVP |
-| 2 | PEI | Índice de Satisfação de Clientes (NPS) | % promotores − % detratores | Pontos (−100 a 100) | 61 | % de promotores; % de detratores; NPS calculado; data-base e fonte da pesquisa. | Automático no MVP |
-| 22 | PEI | Arrecadação via Ecossistema | 2027: arrecadação via ecossistema no ano (R$); 2028–2031: (arrecadação no ano ÷ arrecadação no ano anterior − 1) × 100 | R$ (2027) e % (2028–2031) | R$ 157,5 mi | Arrecadação via ecossistema no mês; composição por LOTEX, novos jogos, canais e loterias estaduais. | Automático no MVP |
-| 12 | PEI | Clima Organizacional (GPTW) | Média geral da pesquisa GPTW (metodologia Index) | Média geral | 62 | Nota média da pesquisa GPTW; data-base e fonte. | Manual no MVP |
-| 24 | PEI | Inovação em Desenvolvimento de TI | (Etapa realizada ÷ etapa prevista) × 100, com pesos por etapa no ano | % | Lançar a plataforma com um novo produto de prognóstico numérico e migrar um produto do portfólio atual (75% no 1S e 25% no 2S) | Etapa/fase concluída; peso da etapa; evidência do marco; percentual do semestre. | Automático no MVP |
-| 25 | PEI | Arrecadação Total | Soma da arrecadação de todos os produtos de loterias no ano (R$) | R$ bilhões | R$ 28,05 bi | Arrecadação total do mês por produto; soma dos produtos. | Automático no MVP |
-| 26 | PEI | Arrecadação de Base | Arrecadação por concurso dos prognósticos numéricos, esportivos e especiais, excluindo concursos acumulados acima da normalidade de cada modalidade e concursos especiais, comparada ao ano anterior. | R$ bilhões | R$ 18,7 bi | Arrecadação por concurso; quantidade de acumulados por modalidade; exclusões de concursos especiais. | Automático no MVP |
-| 6 | PEI | Índice de Eficiência Operacional (IEO) | (Desp. G&A + serviços de pagamento + outras desp. operacionais) ÷ (receitas operacionais − tributos) × 100 | % | ≤ 23,55% | Despesas G&A; serviços de pagamento; outras despesas operacionais; receitas operacionais; tributos. | Automático no MVP |
-| 7 | PEI | Lucro Líquido Recorrente | Lucro líquido do exercício, excluídos os itens não recorrentes | R$ bilhões | R$ 1,54 bi | Lucro líquido do mês; itens não recorrentes excluídos. | Automático no MVP |
-| 18 | PEI | Princípios de Jogo Responsável (RGF-WLA) | Nível de certificação RGF (Responsible Gaming Framework) obtido junto à World Lottery Association | Nível de certificação | Nível 3 | Nível RGF-WLA obtido; evidência da certificação. | Manual no MVP |
-| 4 | PN | Aprimoramento da Experiência do Cliente | (Melhorias entregues ÷ total de melhorias definidas para o ano) × 100 | % das melhorias definidas | 40% (6 de 15 ações) | Melhorias entregues; total de melhorias definidas; lista das 15 ações; aceite. | Automático no MVP |
-| 27 | PN | Ampliação da Capacidade de Novos Negócios | (Etapa realizada ÷ etapa prevista) × 100 | % | Uma contratação, parceria ou oportunidade de negócio em 2027 | Etapa realizada; etapa prevista; evidência da contratação, parceria ou oportunidade. | Automático no MVP |
-| 13 | PN | Mulheres Gestoras | (Mulheres gestoras ÷ total de gestores) × 100, apurado mensalmente | % | 40% | Mulheres gestoras; total de gestores; data-base. | Automático no MVP |
-| 14 | PN | Diversidade na Gestão | (Gestores pretos, pardos, amarelos ou indígenas e/ou PcD ÷ total de gestores) × 100, apurado mensalmente | % | 30% | Gestores pretos, pardos, amarelos, indígenas e/ou PcD; total de gestores; data-base. | Automático no MVP |
-| 15 | PN | Capacitação dos Empregados | (Empregados com função que concluíram a Trilha de Desenvolvimento ÷ total de empregados com função) × 100 | % | 90% | Empregados com função; concluintes da trilha de desenvolvimento. | Automático no MVP |
-| 28 | PN | Inovação do Canal Digital de Loterias | M1 benchmark 15% + M2 diagnóstico 20% + M3 oportunidades 15% + M4 pelo menos 2 melhorias 25% OU M5 novo app 25% | % ponderado dos marcos | Benchmark, diagnóstico e oportunidades concluídos; pelo menos 2 melhorias implantadas ou novo app | Marcos M1 a M5; pesos; evidências de benchmark, diagnóstico, oportunidades, melhorias ou novo app. | Automático no MVP |
-| 29 | PN | Taxa de Conversão de Ofertas de Push | (Conversão de quem recebeu a oferta − conversão do grupo de controle) ÷ conversão do grupo de controle × 100 | % de conversão incremental sobre o grupo de controle | 1,5% de conversão incremental | Conversão do grupo de tratamento; conversão do grupo de controle; tamanho dos grupos. | Automático no MVP |
-| 30 | PN | Eficiência de Processos | M1 mapeamento 20% + M2 diagnóstico 25% + M3 propostas de melhoria ≥ 50% 25% + M4 melhorias implantadas ≥ 20% 30% | % ponderado dos marcos | Mapear e diagnosticar os processos críticos da CEOPL; propostas para ≥ 50%; implantar ≥ 20% | Marcos M1 a M4; processos mapeados; propostas; melhorias implantadas. | Automático no MVP |
-| 31 | PN | Iniciativas rumo ao Nível 4 da WLA | (Iniciativas concluídas ÷ iniciativas mapeadas) × 100, com pesos iguais | % | 75% (6 de 8 iniciativas) | Iniciativas concluídas; iniciativas mapeadas (8); evidências de conclusão. | Automático no MVP |
-| 16 | PN | Apoio ao Desenvolvimento Socioambiental | Nº de iniciativas socioambientais apoiadas no ano | Nº de iniciativas | 4 iniciativas | Iniciativas socioambientais apoiadas; setor e região; evidência. | Automático no MVP |
+| ID | Plano | Indicador | Fórmula | Unidade | Meta 2027 | Entrada / cálculo |
+|---:|---|---|---|---|---|---|
+| 3 | PEI | Clientes Ativos em Canais Digitais | Resultado oficial: média móvel de 12 meses (quantidade); complemento: (média móvel 12 meses ÷ mesma média um ano antes − 1) × 100 | inteiro (quantidade de clientes) | 3,81 mi; curva trimestral 3,15 / 3,58 / 3,68 / 3,81 mi | Média móvel de 12 meses atual e do ano anterior; automático |
+| 2 | PEI | Índice de Satisfação de Clientes (NPS) | % promotores − % detratores | pontos (−100 a 100) | 61 | % promotores e % detratores; automático |
+| 22 | PEI | Arrecadação Gerada com o Ecossistema | 2027: soma da arrecadação via ecossistema no ano (R$); 2028–2031: variação percentual anual | moeda (R$) | R$ 200 mi | Componentes LOTEX, novos jogos, canais, loterias estaduais e outras; automático |
+| 12 | PEI | Clima Organizacional (GPTW) | Média geral da pesquisa GPTW (metodologia Index) | pontos | 62 | Manual; plurianual 62 / 64 / 66 / 68 / 70 |
+| 24 | PEI | Inovação em Desenvolvimento de TI | (Etapa realizada ÷ etapa prevista) × 100, com pesos por etapa no ano: 1S 75% e 2S 25% | percentual | 1S lançamento da plataforma com novo produto; 2S migração de 1 produto de prognóstico numérico (75% + 25%) | Marcos semestrais (Sim/Não); automático |
+| 25 | PEI | Arrecadação Total | Soma da arrecadação de todos os produtos de loterias no ano (R$) | moeda (R$) | R$ 28,44 bi (piso condicional: maior entre R$ 28,44 bi e realizado 2026 + 3,5%) | Componentes de arrecadação; automático |
+| 26 | PEI | Arrecadação de Base | Arrecadação bruta elegível − exclusões (acumulados acima da normalidade e concursos especiais); comparação anual complementar | moeda (R$) | R$ 18,7 bi | Bruta, exclusões e base do ano anterior (opcional); automático |
+| 6 | PEI | Índice de Eficiência Operacional (IEO) | (Despesas G&A + serviços de pagamento + outras despesas operacionais) ÷ (receitas operacionais − tributos) × 100 | percentual (menor é melhor) | ≤ 23,55% | Componentes de despesa e receita; automático |
+| 7 | PEI | Lucro Líquido Recorrente | Lucro líquido do exercício, excluídos itens não recorrentes | moeda (R$) | R$ 1,54 bi | Lucro líquido recorrente do mês; automático |
+| 18 | PEI | Princípios de Jogo Responsável (RGF-WLA) | Nível de certificação RGF obtido junto à WLA | inteiro (nível) | Nível 3 | Manual; Nível 4 a partir de 2028 |
+| 4 | PN | Aprimoramento da Experiência do Cliente | (Melhorias entregues acumuladas ÷ 15 melhorias definidas no ano) × 100 | percentual | 40% (6 de 15 ações); 1T 1, 2T 2, 3T 1, 4T 2 | Melhorias acumuladas; automático |
+| 27 | PN | Ampliação da Capacidade de Novos Negócios | (Etapa realizada ÷ etapa prevista) × 100 | percentual | 1 contratação, parceria ou oportunidade em 2027 | Marco único (Sim/Não); automático |
+| 13 | PN | Mulheres Gestoras | (Mulheres gestoras ÷ total de gestores) × 100, apurado mensalmente | percentual | 42,5% | Mulheres gestoras e total de gestores; automático |
+| 14 | PN | Diversidade na Gestão | (Gestores pretos, pardos, amarelos ou indígenas e/ou PcD ÷ total de gestores) × 100, apurado mensalmente | percentual | 35% | Gestores enquadrados e total de gestores; automático |
+| 15 | PN | Capacitação dos Empregados | (Concluintes da Trilha de Desenvolvimento ÷ total de empregados com função) × 100 | percentual | 90% | Concluintes e total com função; automático |
+| 28 | PN | Inovação do Canal Digital de Loterias | M1 + M2 + M3 + M4 ou M5, limitado a 100%: M1 15%, M2 20%, M3 15%, M4 ou M5 50% | percentual | Benchmark, diagnóstico e oportunidades concluídos; ≥ 2 melhorias implantadas ou novo app | Marcos M1–M5 (Sim/Não; M4 e M5 alternativos); automático |
+| 29 | PN | Taxa de Conversão de Ofertas de Push | (Conversão do grupo de tratamento − conversão do grupo de controle) ÷ conversão do grupo de controle × 100 | percentual | 1,5% de conversão incremental | Conversões dos grupos; automático |
+| 30 | PN | Eficiência de Processos | M1 20% + M2 25% + M3 25% + M4 30%, com limites de 100% em cada componente | percentual | Mapear e diagnosticar processos críticos; propostas ≥ 50%; implantações ≥ 20% | Contagens de processos/propostas/melhorias; automático |
+| 31 | PN | Iniciativas rumo ao Nível 4 da WLA | (Iniciativas concluídas ÷ iniciativas mapeadas) × 100, com pesos iguais | percentual | 75% (6 de 8 iniciativas) | Iniciativas concluídas e mapeadas (8); automático |
+| 16 | PN | Apoio ao Desenvolvimento Socioambiental | Nº de iniciativas socioambientais apoiadas no ano | inteiro | 4 iniciativas | Iniciativas acumuladas; automático |
 
-## Observações por indicador
+## Metas mensais e curvas
 
-### 3 — Clientes Ativos em Canais Digitais
+- **Id 3:** metas trimestrais explícitas da apresentação repetidas nos meses do trimestre: 3,15 mi (1T), 3,58 mi (2T), 3,68 mi (3T) e 3,81 mi (4T).
+- **Id 4:** curva trimestral oficial convertida em meta acumulada mensal por trimestre: 6,6667% (1T, 1 entrega), 20% (2T, 3 acumuladas), 26,6667% (3T, 4 acumuladas) e 40% (4T, 6 acumuladas).
+- **Id 24:** curva semestral oficial convertida em metas mensais acumuladas: 12,5% ao mês no 1S (até 75% em junho) e 25% no 2S (até 100% em dezembro).
+- **Id 27, 28 e 30:** a apresentação e o consolidado não definem curva trimestral oficial; foi mantida progressão mensal acumulada de referência (1/12 ao mês), sinalizada na fonte da meta.
+- **Demais indicadores:** metas anuais repetidas por competência (percentuais, pontos, níveis e contagem anual) ou distribuídas linearmente (metas financeiras anuais).
+- Nenhuma meta mensal está mais marcada como `MVP - distribuicao provisoria`; todas têm fonte e detalhamento da apresentação/consolidado revisado.
 
-- **Objetivo:** 1 — Expansão Phygital e Capilaridade de Canais
-- **Unidade:** UAP-CLIENTES-MVP / DIR-MERCADO-MVP
-- **Fórmula:** (Média móvel de 12 meses de clientes ativos no digital ÷ mesma média um ano antes − 1) × 100; a meta de 2027 é expressa em quantidade de clientes ativos (3,81 mi).
-- **Meta 2027:** 3,81 mi
-- **Campos:** Clientes ativos no digital no mês; mesma média de 12 meses do ano anterior; memória de cálculo.
-- **Observação:** A fórmula da apresentação é de variação percentual, mas a meta é de quantidade. Decidir qual valor será o resultado oficial e qual será a referência.
+## Fórmulas implementadas e decisões de modelagem
 
-### 2 — Índice de Satisfação de Clientes (NPS)
+### Id 3 — Clientes Ativos em Canais Digitais
 
-- **Objetivo:** 1 — Expansão Phygital e Capilaridade de Canais
-- **Unidade:** UAP-CLIENTES-MVP / DIR-MERCADO-MVP
-- **Fórmula:** % promotores − % detratores
-- **Meta 2027:** 61
-- **Campos:** % de promotores; % de detratores; NPS calculado; data-base e fonte da pesquisa.
-- **Observação:** O site é a principal alavanca para chegar a 61 em 2027.
+A apresentação expressa a meta em quantidade (média móvel de 12 meses) e a fórmula em variação
+percentual contra a média do ano anterior. Para compatibilizar as duas leituras, o resultado
+oficial é a **média móvel de 12 meses informada** (comparada às metas trimestrais em quantidade)
+e o sistema calcula adicionalmente a variação percentual anual como leitura complementar.
+Campos: `mediaMovel12MesesClientesAtivos` (obrigatório) e `mediaMovel12MesesAnoAnterior` (obrigatório).
 
-### 22 — Arrecadação via Ecossistema
+### Id 4 — Aprimoramento da Experiência do Cliente
 
-- **Objetivo:** 2 — Ecossistema & Parcerias Estratégicas
-- **Unidade:** UAP-ECOSSISTEMA-MVP / DIR-MERCADO-MVP
-- **Fórmula:** 2027: arrecadação via ecossistema no ano (R$); 2028–2031: (arrecadação no ano ÷ arrecadação no ano anterior − 1) × 100
-- **Meta 2027:** R$ 157,5 mi
-- **Campos:** Arrecadação via ecossistema no mês; composição por LOTEX, novos jogos, canais e loterias estaduais.
-- **Observação:** Em 2027 a métrica é valor absoluto; a partir de 2028 passa a ser crescimento percentual.
+Fórmula: melhorias entregues e formalmente aceitas acumuladas ÷ 15 melhorias definidas no ano.
+A curva trimestral oficial (1/2/1/2 entregas) foi carregada nas metas mensais acumuladas por trimestre.
 
-### 12 — Clima Organizacional (GPTW)
+### Id 24 — Inovação em Desenvolvimento de TI
 
-- **Objetivo:** 3 — Cultura Ágil e Alinhamento Institucional
-- **Unidade:** UAP-PESSOAS-MVP / DIR-PESSOAS-MVP
-- **Fórmula:** Média geral da pesquisa GPTW (metodologia Index)
-- **Meta 2027:** 62
-- **Campos:** Nota média da pesquisa GPTW; data-base e fonte.
-- **Observação:** Sem observação adicional.
+Dois marcos semestrais ponderados, com cálculo automático pelo tipo `percentual_execucao_marcos`:
+- 1S (75%): `marco1SemestrePlataformaProdutoNovo` — plataforma lançada com novo produto de prognóstico numérico;
+- 2S (25%): `marco2SemestreMigracaoProduto` — 1 produto de prognóstico numérico migrado para a nova plataforma.
 
-### 24 — Inovação em Desenvolvimento de TI
+### Id 25 — Arrecadação Total
 
-- **Objetivo:** 4 — Modernização Tecnológica e Inteligência de Dados
-- **Unidade:** UAP-TECNOLOGIA-MVP / DIR-RESULTADO-MVP
-- **Fórmula:** (Etapa realizada ÷ etapa prevista) × 100, com pesos por etapa no ano
-- **Meta 2027:** Lançar a plataforma com um novo produto de prognóstico numérico e migrar um produto do portfólio atual (75% no 1S e 25% no 2S)
-- **Campos:** Etapa/fase concluída; peso da etapa; evidência do marco; percentual do semestre.
-- **Observação:** Requer estrutura de marcos, pesos e evidências por etapa.
+Meta de R$ 28,44 bi em 2027, distribuída em 12 × R$ 2,37 bi. O consolidado revisado registra piso
+condicional “maior entre R$ 28,44 bi e o realizado 2026 + 3,5%”, armazenado nos parâmetros da regra
+e na memória da meta; a revisão do piso deve ocorrer após o fechamento do resultado de 2026.
 
-### 25 — Arrecadação Total
+### Id 26 — Arrecadação de Base
 
-- **Objetivo:** 5 — Performance Comercial e Intencionalidade de Vendas
-- **Unidade:** UAP-COMERCIAL-MVP / DIR-RESULTADO-MVP
-- **Fórmula:** Soma da arrecadação de todos os produtos de loterias no ano (R$)
-- **Meta 2027:** R$ 28,05 bi
-- **Campos:** Arrecadação total do mês por produto; soma dos produtos.
-- **Observação:** Principal métrica de resultado; sujeita a cláusula de revisão.
+Resultado oficial = arrecadação bruta elegível − exclusões de concursos acumulados acima da
+normalidade e concursos especiais. O campo opcional `arrecadacaoBaseAnoAnterior` é usado para
+calcular a variação percentual sobre o ano anterior como leitura complementar.
 
-### 26 — Arrecadação de Base
+### Id 27 — Ampliação da Capacidade de Novos Negócios
 
-- **Objetivo:** 5 — Performance Comercial e Intencionalidade de Vendas
-- **Unidade:** UAP-COMERCIAL-MVP / DIR-RESULTADO-MVP
-- **Fórmula:** Arrecadação por concurso dos prognósticos numéricos, esportivos e especiais, excluindo concursos acumulados acima da normalidade de cada modalidade e concursos especiais, comparada ao ano anterior.
-- **Meta 2027:** R$ 18,7 bi
-- **Campos:** Arrecadação por concurso; quantidade de acumulados por modalidade; exclusões de concursos especiais.
-- **Observação:** Maior esforço de cálculo e validação de regra de negócio; depende de base por concurso.
+Marco único de contratação, parceria estratégica ou oportunidade de negócio concretizada em 2027
+(campo `marcoContratacaoParceriaOportunidade`, peso 100%).
 
-### 6 — Índice de Eficiência Operacional (IEO)
+### Id 28 — Inovação do Canal Digital de Loterias
 
-- **Objetivo:** 6 — Eficiência Operacional
-- **Unidade:** UAP-OPERACOES-MVP / DIR-RESULTADO-MVP
-- **Fórmula:** (Desp. G&A + serviços de pagamento + outras desp. operacionais) ÷ (receitas operacionais − tributos) × 100
-- **Meta 2027:** ≤ 23,55%
-- **Campos:** Despesas G&A; serviços de pagamento; outras despesas operacionais; receitas operacionais; tributos.
-- **Observação:** Fórmula alinhada à da CAIXA.
+Marcos ponderados com cálculo automático:
+- M1 (15%): `marcoM1PesquisaReferenciasConcluida` — benchmark/pesquisa de referências concluído e validado;
+- M2 (20%): `marcoM2DiagnosticoConcluido` — diagnóstico concluído e validado;
+- M3 (15%): `marcoM3OportunidadesPriorizadas` — oportunidades mapeadas e priorizadas;
+- M4 (50%, alternativo): `marcoM4MelhoriasImplantadas` — pelo menos 2 melhorias implantadas;
+- M5 (50%, alternativo): `marcoM5NovoApp` — novo aplicativo de Loterias contratado e implantado.
 
-### 7 — Lucro Líquido Recorrente
+M4 e M5 pertencem ao mesmo grupo de alternativa: se ambos forem marcados, conta 50% uma única vez,
+e o resultado total é limitado a 100%.
 
-- **Objetivo:** 6 — Eficiência Operacional
-- **Unidade:** UAP-OPERACOES-MVP / DIR-RESULTADO-MVP
-- **Fórmula:** Lucro líquido do exercício, excluídos os itens não recorrentes
-- **Meta 2027:** R$ 1,54 bi
-- **Campos:** Lucro líquido do mês; itens não recorrentes excluídos.
-- **Observação:** Cenário base 2026: R$ 1,31 bi.
+### Id 30 — Eficiência de Processos
 
-### 18 — Princípios de Jogo Responsável (RGF-WLA)
+Tipo de cálculo `eficiencia_processos_ceopl`, com universo elegível de 10 processos críticos da CEOPL:
+- M1 (20%): `processosMapeados` ÷ universo elegível;
+- M2 (25%): `processosDiagnosticados` ÷ universo elegível;
+- M3 (25%): `propostasMelhoriaValidadas` ÷ (50% dos processos mapeados);
+- M4 (30%): `melhoriasImplantadas` ÷ 20% da quantidade mínima de propostas prevista para o ciclo
+  (50% do universo elegível × 20% = 1 para o universo de 10).
 
-- **Objetivo:** 7 — Jogo Responsável & Impacto Social
-- **Unidade:** UAP-INTEGRIDADE-MVP / DIR-INTEGRIDADE-MVP
-- **Fórmula:** Nível de certificação RGF (Responsible Gaming Framework) obtido junto à World Lottery Association
-- **Meta 2027:** Nível 3
-- **Campos:** Nível RGF-WLA obtido; evidência da certificação.
-- **Observação:** Sem observação adicional.
+Cada componente é limitado a 100% (`min(..., 1)`) e o resultado final também é limitado a 100%.
 
-### 4 — Aprimoramento da Experiência do Cliente
+### Id 16 — Apoio ao Desenvolvimento Socioambiental
 
-- **Objetivo:** 1 — Expansão Phygital e Capilaridade de Canais
-- **Unidade:** UAP-CLIENTES-MVP / DIR-MERCADO-MVP
-- **Fórmula:** (Melhorias entregues ÷ total de melhorias definidas para o ano) × 100
-- **Meta 2027:** 40% (6 de 15 ações)
-- **Campos:** Melhorias entregues; total de melhorias definidas; lista das 15 ações; aceite.
-- **Observação:** Atualizar a lista de ações e a distribuição trimestral.
+Contagem de iniciativas socioambientais apoiadas acumuladas no ano, comparada à meta anual de 4
+repetida como referência em todas as competências.
 
-### 27 — Ampliação da Capacidade de Novos Negócios
+### Id 12 e Id 18 — manuais
 
-- **Objetivo:** 2 — Ecossistema & Parcerias Estratégicas
-- **Unidade:** UAP-ECOSSISTEMA-MVP / DIR-MERCADO-MVP
-- **Fórmula:** (Etapa realizada ÷ etapa prevista) × 100
-- **Meta 2027:** Uma contratação, parceria ou oportunidade de negócio em 2027
-- **Campos:** Etapa realizada; etapa prevista; evidência da contratação, parceria ou oportunidade.
-- **Observação:** Definir os marcos e o peso de cada etapa.
+Permanecem em preenchimento manual homologado, com os campos e regras de governança existentes.
 
-### 13 — Mulheres Gestoras
+## Metas plurianuais (2028–2031)
 
-- **Objetivo:** 3 — Cultura Ágil e Alinhamento Institucional
-- **Unidade:** UAP-PESSOAS-MVP / DIR-PESSOAS-MVP
-- **Fórmula:** (Mulheres gestoras ÷ total de gestores) × 100, apurado mensalmente
-- **Meta 2027:** 40%
-- **Campos:** Mulheres gestoras; total de gestores; data-base.
-- **Observação:** Resultado de out/26: 44,44% (20 de 45 gestores).
+- **Id 3:** 4,57 / 5,25 / 5,88 / 6,46 mi.
+- **Id 2:** 64 / 67 / 70 / 70 pontos.
+- **Id 22:** +10% ao ano (R$ 220 / 242 / 266,2 / 292,82 mi de referência).
+- **Id 12:** 64 / 66 / 68 / 70 pontos.
+- **Id 24:** 70% dos prognósticos numéricos migrados + 30% de capacidade para nova modalidade (2028);
+  70% de migração de uma nova modalidade + 30% de capacidade para nova modalidade (2029);
+  migração completa do legado 100% (2030); oferta de contrato/parceria fora das loterias federais (2031).
+- **Id 25:** R$ 28,44 / 29,99 / 31,79 / 33,33 / 34,17 bi.
+- **Id 6:** ≤ 23,55% / 22,98% / 22,31% / 21,90% / 21,37%.
+- **Id 7:** R$ 1,54 / 1,69 / 1,87 / 2,03 / 2,22 bi.
+- **Id 26:** R$ 18,7 / 19,4 / 20,2 / 21,1 / 22,0 bi.
+- **Id 18:** Nível 3 em 2027; Nível 4 em 2028–2031.
+- **Id 29:** 1,5% em 2027; +0,3 p.p. ao ano até 2,7% em 2031.
+- **Demais indicadores:** metas de 2027 registradas; 2028–2031 “A definir”.
 
-### 14 — Diversidade na Gestão
+## Validação automatizada
 
-- **Objetivo:** 3 — Cultura Ágil e Alinhamento Institucional
-- **Unidade:** UAP-PESSOAS-MVP / DIR-PESSOAS-MVP
-- **Fórmula:** (Gestores pretos, pardos, amarelos ou indígenas e/ou PcD ÷ total de gestores) × 100, apurado mensalmente
-- **Meta 2027:** 30%
-- **Campos:** Gestores pretos, pardos, amarelos, indígenas e/ou PcD; total de gestores; data-base.
-- **Observação:** Resultado de out/26: 26,67% (12 de 45 gestores).
+```powershell
+# Banco 2027
+$env:APP_ENV='local'
+$env:DB_CONNECTION='sqlsrv'
+$env:SQLSERVER_DATABASE='Estrategia_2027'
+$env:DB_DATABASE='Estrategia_2027'
+php tests\catalogo-2027.test.php
+php tests\calculo-indicadores-backend.test.php
 
-### 15 — Capacitação dos Empregados
+# Fórmulas do frontend (também executado em 2026, sem alteração de comportamento)
+node tests\formulas.test.js
+```
 
-- **Objetivo:** 3 — Cultura Ágil e Alinhamento Institucional
-- **Unidade:** UAP-PESSOAS-MVP / DIR-PESSOAS-MVP
-- **Fórmula:** (Empregados com função que concluíram a Trilha de Desenvolvimento ÷ total de empregados com função) × 100
-- **Meta 2027:** 90%
-- **Campos:** Empregados com função; concluintes da trilha de desenvolvimento.
-- **Observação:** Manutenção da meta do PN 2026.
-
-### 28 — Inovação do Canal Digital de Loterias
-
-- **Objetivo:** 4 — Modernização Tecnológica e Inteligência de Dados
-- **Unidade:** UAP-TECNOLOGIA-MVP / DIR-RESULTADO-MVP
-- **Fórmula:** M1 benchmark 15% + M2 diagnóstico 20% + M3 oportunidades 15% + M4 pelo menos 2 melhorias 25% OU M5 novo app 25%
-- **Meta 2027:** Benchmark, diagnóstico e oportunidades concluídos; pelo menos 2 melhorias implantadas ou novo app
-- **Campos:** Marcos M1 a M5; pesos; evidências de benchmark, diagnóstico, oportunidades, melhorias ou novo app.
-- **Observação:** Indicador estruturado de PDI; escopo inclui app atual, Portal Loterias Online e Internet Banking/Super App.
-
-### 29 — Taxa de Conversão de Ofertas de Push
-
-- **Objetivo:** 5 — Performance Comercial e Intencionalidade de Vendas
-- **Unidade:** UAP-COMERCIAL-MVP / DIR-RESULTADO-MVP
-- **Fórmula:** (Conversão de quem recebeu a oferta − conversão do grupo de controle) ÷ conversão do grupo de controle × 100
-- **Meta 2027:** 1,5% de conversão incremental
-- **Campos:** Conversão do grupo de tratamento; conversão do grupo de controle; tamanho dos grupos.
-- **Observação:** Muda de alcance de envios para eficácia de conversão; o indicador anterior chegou a 837% de atingimento em 2026.
-
-### 30 — Eficiência de Processos
-
-- **Objetivo:** 6 — Eficiência Operacional
-- **Unidade:** UAP-OPERACOES-MVP / DIR-RESULTADO-MVP
-- **Fórmula:** M1 mapeamento 20% + M2 diagnóstico 25% + M3 propostas de melhoria ≥ 50% 25% + M4 melhorias implantadas ≥ 20% 30%
-- **Meta 2027:** Mapear e diagnosticar os processos críticos da CEOPL; propostas para ≥ 50%; implantar ≥ 20%
-- **Campos:** Marcos M1 a M4; processos mapeados; propostas; melhorias implantadas.
-- **Observação:** Escopo inclui SAC/ouvidoria, pagamento de prêmios, concursos, sorteio, apuração, contratos, estornos e Loteria Federal.
-
-### 31 — Iniciativas rumo ao Nível 4 da WLA
-
-- **Objetivo:** 7 — Jogo Responsável & Impacto Social
-- **Unidade:** UAP-INTEGRIDADE-MVP / DIR-INTEGRIDADE-MVP
-- **Fórmula:** (Iniciativas concluídas ÷ iniciativas mapeadas) × 100, com pesos iguais
-- **Meta 2027:** 75% (6 de 8 iniciativas)
-- **Campos:** Iniciativas concluídas; iniciativas mapeadas (8); evidências de conclusão.
-- **Observação:** Substitui o indicador de capacitação de 2026.
-
-### 16 — Apoio ao Desenvolvimento Socioambiental
-
-- **Objetivo:** 7 — Jogo Responsável & Impacto Social
-- **Unidade:** UAP-INTEGRIDADE-MVP / DIR-INTEGRIDADE-MVP
-- **Fórmula:** Nº de iniciativas socioambientais apoiadas no ano
-- **Meta 2027:** 4 iniciativas
-- **Campos:** Iniciativas socioambientais apoiadas; setor e região; evidência.
-- **Observação:** Mesma fórmula; muda de plano (PEI para PN).
-
-## Metas plurianuais
-
-As metas de 2028–2031 foram armazenadas na configuração `metasPlurianuais` apenas como referência.
-Elas não são usadas no cálculo mensal enquanto esses anos não forem operacionais.
-
-## Próximos passos
-
-1. Validar as metas provisórias com DILOT/GERIN.
-2. Substituir as metas provisórias pelas distribuições oficiais.
-3. Implementar os campos específicos e os cálculos automáticos por indicador.
-4. Criar os prazos de apuração e os fechamentos do CA de 2027.
+Script de adequação: `database/sqlserver/2027/12-conformidade-apresentacao-2027.sql` (idempotente,
+executa somente em `Estrategia_2027`).

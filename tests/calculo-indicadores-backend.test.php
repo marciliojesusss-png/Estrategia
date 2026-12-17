@@ -39,10 +39,24 @@ backend_calc_ok($valid20['valido'] === true, 'Indicador 20 correto foi rejeitado
 
 $rule3 = array('indicadorId'=>3,'tipoCalculo'=>'clientes_ativos_digitais','parametrosCalculo'=>array());
 $launch3 = array('id'=>'3','indicadorId'=>3,'ano'=>2027,'mes'=>10,'competencia'=>'2027-10',
-    'metaReferencia'=>3810000.0,'dados_entrada'=>array('clientesAtivosDigitaisMes'=>3810000));
+    'metaReferencia'=>3810000.0,'dados_entrada'=>array(
+        'mediaMovel12MesesClientesAtivos'=>3810000,
+        'mediaMovel12MesesAnoAnterior'=>3463636,
+    ));
 $calc3 = $service->calcular(array('id'=>3,'tipoCalculo'=>'clientes_ativos_digitais'),$rule3,$launch3,array());
 backend_calc_ok($calc3 !== null && abs($calc3['resultado_calculado'] - 3810000.0) < 0.01, 'Clientes ativos nao calculados.');
 backend_calc_ok(abs($calc3['percentual_atingido'] - 1.0) < 0.000001, 'Atingimento de clientes ativos incorreto.');
+backend_calc_ok(isset($calc3['variacao_percentual_ano_anterior']) && abs($calc3['variacao_percentual_ano_anterior'] - 0.1) < 0.001, 'Variacao anual de clientes ativos nao calculada.');
+
+$launch3SemAnterior = $launch3;
+unset($launch3SemAnterior['dados_entrada']['mediaMovel12MesesAnoAnterior']);
+$calc3SemAnterior = null;
+try {
+    $calc3SemAnterior = $service->calcular(array('id'=>3,'tipoCalculo'=>'clientes_ativos_digitais'),$rule3,$launch3SemAnterior,array());
+} catch (Throwable $error) {
+    $calc3SemAnterior = null;
+}
+backend_calc_ok($calc3SemAnterior === null, 'Clientes ativos sem media do ano anterior deveria falhar.');
 
 $rule22 = array(
     'indicadorId'=>22,
@@ -106,8 +120,8 @@ backend_calc_ok($calc7 !== null && abs($calc7['resultado_calculado'] - 128333333
 backend_calc_ok(abs($calc7['percentual_atingido'] - 1.0) < 0.000001, 'Atingimento do lucro recorrente incorreto.');
 
 $ratioCases = array(
-    array('id'=>13,'numerador'=>'mulheresGestorasMes','denominador'=>'totalGestoresMes','meta'=>0.40,'valor'=>array('mulheresGestorasMes'=>4,'totalGestoresMes'=>10)),
-    array('id'=>14,'numerador'=>'gestoresEnquadradosMes','denominador'=>'totalGestoresMes','meta'=>0.30,'valor'=>array('gestoresEnquadradosMes'=>3,'totalGestoresMes'=>10)),
+    array('id'=>13,'numerador'=>'mulheresGestorasMes','denominador'=>'totalGestoresMes','meta'=>0.425,'valor'=>array('mulheresGestorasMes'=>17,'totalGestoresMes'=>40)),
+    array('id'=>14,'numerador'=>'gestoresEnquadradosMes','denominador'=>'totalGestoresMes','meta'=>0.35,'valor'=>array('gestoresEnquadradosMes'=>7,'totalGestoresMes'=>20)),
     array('id'=>15,'numerador'=>'empregadosConcluintesTrilha','denominador'=>'empregadosComFuncao','meta'=>0.90,'valor'=>array('empregadosConcluintesTrilha'=>90,'empregadosComFuncao'=>100)),
 );
 foreach ($ratioCases as $case) {
@@ -146,5 +160,85 @@ $launch16 = array('id'=>'16','indicadorId'=>16,'ano'=>2027,'mes'=>1,'competencia
 $calc16 = $service->calcular(array('id'=>16,'tipoCalculo'=>'valor_mensal'),$rule16,$launch16,array());
 backend_calc_ok($calc16 !== null && abs($calc16['resultado_calculado'] - 4.0) < 0.000001, 'Iniciativas socioambientais nao calculadas.');
 backend_calc_ok(abs($calc16['percentual_atingido'] - 1.0) < 0.000001, 'Atingimento socioambiental incorreto.');
+
+$rule26 = array('indicadorId'=>26,'tipoCalculo'=>'arrecadacao_base','parametrosCalculo'=>array());
+$launch26 = array('id'=>'26','indicadorId'=>26,'ano'=>2027,'mes'=>1,'competencia'=>'2027-01',
+    'metaReferencia'=>1558333333.33,'dados_entrada'=>array(
+        'arrecadacaoBrutaPrognosticos'=>1600000000.0,
+        'exclusoesAcumuladosEspeciais'=>41666666.67,
+        'arrecadacaoBaseAnoAnterior'=>1480416666.66,
+    ));
+$calc26 = $service->calcular(array('id'=>26,'tipoCalculo'=>'arrecadacao_base'),$rule26,$launch26,array());
+backend_calc_ok($calc26 !== null && abs($calc26['resultado_calculado'] - 1558333333.33) < 0.01, 'Arrecadacao de base nao calculada.');
+backend_calc_ok(isset($calc26['variacao_percentual_ano_anterior']) && $calc26['variacao_percentual_ano_anterior'] > 0.05, 'Variacao anual da arrecadacao de base nao calculada.');
+
+$rule24 = array('indicadorId'=>24,'tipoCalculo'=>'percentual_execucao_marcos','parametrosCalculo'=>array(
+    'marcosPonderados'=>array(
+        array('campo'=>'marco1','peso'=>0.75),
+        array('campo'=>'marco2','peso'=>0.25),
+    ),
+));
+$launch24 = array('id'=>'24','indicadorId'=>24,'ano'=>2027,'mes'=>6,'competencia'=>'2027-06',
+    'metaReferencia'=>0.75,'dados_entrada'=>array('marco1'=>'Sim','marco2'=>'Não'));
+$calc24 = $service->calcular(array('id'=>24,'tipoCalculo'=>'percentual_execucao_marcos'),$rule24,$launch24,array());
+backend_calc_ok($calc24 !== null && abs($calc24['resultado_calculado'] - 0.75) < 0.000001, 'Marcos ponderados do indicador 24 incorretos.');
+backend_calc_ok(abs($calc24['percentual_atingido'] - 1.0) < 0.000001, 'Atingimento dos marcos do indicador 24 incorreto.');
+
+$rule28 = array('indicadorId'=>28,'tipoCalculo'=>'percentual_execucao_marcos','parametrosCalculo'=>array(
+    'marcosPonderados'=>array(
+        array('campo'=>'m1','peso'=>0.15),
+        array('campo'=>'m2','peso'=>0.20),
+        array('campo'=>'m3','peso'=>0.15),
+        array('campo'=>'m4','peso'=>0.50,'grupo'=>'implantacao'),
+        array('campo'=>'m5','peso'=>0.50,'grupo'=>'implantacao'),
+    ),
+));
+$launch28 = array('id'=>'28','indicadorId'=>28,'ano'=>2027,'mes'=>12,'competencia'=>'2027-12',
+    'metaReferencia'=>1.0,'dados_entrada'=>array(
+        'm1'=>'Sim','m2'=>'Sim','m3'=>'Sim','m4'=>'Sim','m5'=>'Sim',
+    ));
+$calc28 = $service->calcular(array('id'=>28,'tipoCalculo'=>'percentual_execucao_marcos'),$rule28,$launch28,array());
+backend_calc_ok($calc28 !== null && abs($calc28['resultado_calculado'] - 1.0) < 0.000001, 'M4 e M5 nao podem somar mais que 50%.');
+$launch28SemBase = $launch28;
+$launch28SemBase['dados_entrada'] = array('m1'=>'Não','m2'=>'Não','m3'=>'Não','m4'=>'Sim','m5'=>'Sim');
+$calc28SemBase = $service->calcular(array('id'=>28,'tipoCalculo'=>'percentual_execucao_marcos'),$rule28,$launch28SemBase,array());
+backend_calc_ok($calc28SemBase !== null && abs($calc28SemBase['resultado_calculado'] - 0.5) < 0.000001, 'M4 ou M5 deveria valer 50% isoladamente.');
+
+$rule30 = array('indicadorId'=>30,'tipoCalculo'=>'eficiencia_processos_ceopl','parametrosCalculo'=>array(
+    'universoElegivel'=>10,
+    'percentualMinimoPropostas'=>0.5,
+    'percentualMinimoImplantacoes'=>0.2,
+    'pesoMapeamento'=>0.20,
+    'pesoDiagnostico'=>0.25,
+    'pesoPropostas'=>0.25,
+    'pesoImplantacao'=>0.30,
+));
+$launch30 = array('id'=>'30','indicadorId'=>30,'ano'=>2027,'mes'=>12,'competencia'=>'2027-12',
+    'metaReferencia'=>1.0,'dados_entrada'=>array(
+        'processosMapeados'=>10,
+        'processosDiagnosticados'=>10,
+        'propostasMelhoriaValidadas'=>5,
+        'melhoriasImplantadas'=>1,
+    ));
+$calc30 = $service->calcular(array('id'=>30,'tipoCalculo'=>'eficiencia_processos_ceopl'),$rule30,$launch30,array());
+backend_calc_ok($calc30 !== null && abs($calc30['resultado_calculado'] - 1.0) < 0.000001, 'Eficiencia de processos completa deveria ser 100%.');
+$launch30Cap = $launch30;
+$launch30Cap['dados_entrada'] = array(
+    'processosMapeados'=>10,
+    'processosDiagnosticados'=>10,
+    'propostasMelhoriaValidadas'=>20,
+    'melhoriasImplantadas'=>5,
+);
+$calc30Cap = $service->calcular(array('id'=>30,'tipoCalculo'=>'eficiencia_processos_ceopl'),$rule30,$launch30Cap,array());
+backend_calc_ok($calc30Cap !== null && abs($calc30Cap['resultado_calculado'] - 1.0) < 0.000001, 'Limites de 100% por componente nao foram aplicados.');
+$launch30Metade = $launch30;
+$launch30Metade['dados_entrada'] = array(
+    'processosMapeados'=>5,
+    'processosDiagnosticados'=>5,
+    'propostasMelhoriaValidadas'=>3,
+    'melhoriasImplantadas'=>0,
+);
+$calc30Metade = $service->calcular(array('id'=>30,'tipoCalculo'=>'eficiencia_processos_ceopl'),$rule30,$launch30Metade,array());
+backend_calc_ok($calc30Metade !== null && abs($calc30Metade['resultado_calculado'] - (0.20 * 0.5 + 0.25 * 0.5 + 0.25 * 1.0)) < 0.000001, 'Calculo parcial de eficiencia de processos incorreto.');
 
 echo "calculo-indicadores-backend.test.php: ok\n";

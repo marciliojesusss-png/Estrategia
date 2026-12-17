@@ -9,7 +9,7 @@ require_once __DIR__ . '/RazaoPixCalculator.php';
 /** Motor deterministico usado como barreira antes da homologacao. */
 final class CalculoIndicadoresService
 {
-    public const FORMULA_VERSION = '2026.11.08.1';
+    public const FORMULA_VERSION = '2026.12.17.1';
 
     public function normalizarSituacao($situacao)
     {
@@ -134,6 +134,8 @@ final class CalculoIndicadoresService
             $derivado = $this->arrecadacaoBase($regra, $atual);
         } elseif ($tipo === 'percentual_execucao_marcos') {
             $derivado = $this->percentualExecucaoMarcos($regra, $atual);
+        } elseif ($tipo === 'eficiencia_processos_ceopl') {
+            $derivado = $this->eficienciaProcessosCeopl($regra, $atual);
         } elseif ($tipo === 'clientes_ativos_digitais') {
             $derivado = $this->clientesAtivosDigitais($regra, $atual);
         } elseif ($tipo === 'arrecadacao_ecossistema') {
@@ -451,23 +453,64 @@ final class CalculoIndicadoresService
             throw new DomainException('Meta da arrecadacao de base ausente.');
         }
         $percentual = $resultado / $meta;
-        return $this->resultado(
+        $saida = $this->resultado(
             $resultado,
             $resultado,
             $meta,
             $percentual,
             $percentual >= 1 ? 'Atingido' : 'Abaixo da meta'
         );
+        $anterior = $this->numero($inputs['arrecadacaoBaseAnoAnterior'] ?? null);
+        if ($anterior !== null && $anterior > 0) {
+            $saida['variacao_percentual_ano_anterior'] = round(($resultado / $anterior - 1), 6);
+        }
+        return $saida;
     }
 
     private function percentualExecucaoMarcos(array $regra, array $atual): array
     {
+        $params = $regra['parametrosCalculo'] ?? array();
         $inputs = $this->inputs($atual);
-        $resultado = $this->percentualEntrada($inputs['percentualExecucao'] ?? null);
-        if ($resultado === null) {
-            throw new DomainException('Informe o percentual de execucao dos marcos.');
+        $marcos = isset($params['marcosPonderados']) && is_array($params['marcosPonderados'])
+            ? $params['marcosPonderados']
+            : array();
+        if ($marcos !== array()) {
+            $total = 0.0;
+            $grupos = array();
+            foreach ($marcos as $marco) {
+                if (!is_array($marco)) continue;
+                $campo = isset($marco['campo']) ? (string) $marco['campo'] : '';
+                if ($campo === '') continue;
+                $marcador = $this->classificarMarcador($inputs[$campo] ?? null);
+                if ($marcador === null) {
+                    $descricao = isset($marco['descricao']) && $marco['descricao'] !== ''
+                        ? (string) $marco['descricao']
+                        : $campo;
+                    throw new DomainException('Informe o marco: ' . $descricao . '.');
+                }
+                if ($marcador === false) continue;
+                $peso = $this->numero($marco['peso'] ?? null);
+                if ($peso === null || $peso < 0) {
+                    throw new DomainException('Peso invalido no marco ' . $campo . '.');
+                }
+                $grupo = isset($marco['grupo']) && $marco['grupo'] !== '' ? (string) $marco['grupo'] : null;
+                if ($grupo !== null) {
+                    $grupos[$grupo] = max($grupos[$grupo] ?? 0.0, $peso);
+                } else {
+                    $total += $peso;
+                }
+            }
+            foreach ($grupos as $pesoGrupo) {
+                $total += $pesoGrupo;
+            }
+            $resultado = round(max(0.0, min(1.0, $total)), 6);
+        } else {
+            $resultado = $this->percentualEntrada($inputs['percentualExecucao'] ?? null);
+            if ($resultado === null) {
+                throw new DomainException('Informe o percentual de execucao dos marcos.');
+            }
+            $resultado = max(0.0, min(1.0, $resultado));
         }
-        $resultado = max(0.0, min(1.0, $resultado));
         $meta = $this->metaCompetencia($regra, $atual);
         if (!$meta) {
             throw new DomainException('Meta de execucao dos marcos ausente.');
@@ -482,25 +525,134 @@ final class CalculoIndicadoresService
         );
     }
 
-    private function clientesAtivosDigitais(array $regra, array $atual): array
+    private function eficienciaProcessosCeopl(array $regra, array $atual): array
     {
+        $params = $regra['parametrosCalculo'] ?? array();
         $inputs = $this->inputs($atual);
-        $resultado = $this->numero($inputs['clientesAtivosDigitaisMes'] ?? null);
-        if ($resultado === null || $resultado < 0) {
-            throw new DomainException('Informe a quantidade de clientes ativos em canais digitais no mes.');
+        $universo = $this->numero($params['universoElegivel'] ?? 10);
+        if ($universo === null || $universo <= 0) {
+            throw new DomainException('Universo elegivel de processos nao configurado.');
         }
+        $campos = array(
+            'mapeados' => $params['campoMapeados'] ?? 'processosMapeados',
+            'diagnosticados' => $params['campoDiagnosticados'] ?? 'processosDiagnosticados',
+            'propostas' => $params['campoPropostas'] ?? 'propostasMelhoriaValidadas',
+            'implantadas' => $params['campoImplantadas'] ?? 'melhoriasImplantadas',
+        );
+        $valores = array();
+        foreach ($campos as $chave => $campo) {
+            $valor = $this->numero($inputs[$campo] ?? null);
+            if ($valor === null || $valor < 0 || floor($valor) != $valor) {
+                throw new DomainException('Informe ' . $campo . ' com um numero inteiro nao negativo.');
+            }
+            $valores[$chave] = (float) $valor;
+        }
+        $pesos = array(
+            'mapeados' => $this->numero($params['pesoMapeamento'] ?? 0.20) ?? 0.20,
+            'diagnosticados' => $this->numero($params['pesoDiagnostico'] ?? 0.25) ?? 0.25,
+            'propostas' => $this->numero($params['pesoPropostas'] ?? 0.25) ?? 0.25,
+            'implantadas' => $this->numero($params['pesoImplantacao'] ?? 0.30) ?? 0.30,
+        );
+        $fatorPropostas = $this->numero($params['percentualMinimoPropostas'] ?? 0.5) ?? 0.5;
+        $fatorImplantacoes = $this->numero($params['percentualMinimoImplantacoes'] ?? 0.2) ?? 0.2;
+
+        $razaoMapeados = min(1.0, $valores['mapeados'] / $universo);
+        $razaoDiagnosticados = min(1.0, $valores['diagnosticados'] / $universo);
+        $metaMinimaPropostas = $valores['mapeados'] * $fatorPropostas;
+        $razaoPropostas = $metaMinimaPropostas > 0
+            ? min(1.0, $valores['propostas'] / $metaMinimaPropostas)
+            : 0.0;
+        $metaMinimaImplantacoes = $universo * $fatorPropostas * $fatorImplantacoes;
+        $razaoImplantacoes = $metaMinimaImplantacoes > 0
+            ? min(1.0, $valores['implantadas'] / $metaMinimaImplantacoes)
+            : 0.0;
+
+        $resultado = round(
+            $pesos['mapeados'] * $razaoMapeados
+            + $pesos['diagnosticados'] * $razaoDiagnosticados
+            + $pesos['propostas'] * $razaoPropostas
+            + $pesos['implantadas'] * $razaoImplantacoes,
+            6
+        );
+        $resultado = max(0.0, min(1.0, $resultado));
         $meta = $this->metaCompetencia($regra, $atual);
         if (!$meta) {
-            throw new DomainException('Meta de clientes ativos em canais digitais ausente.');
+            throw new DomainException('Meta de eficiencia de processos ausente.');
         }
         $percentual = $resultado / $meta;
-        return $this->resultado(
+        $saida = $this->resultado(
             $resultado,
             $resultado,
             $meta,
             $percentual,
             $percentual >= 1 ? 'Atingido' : 'Abaixo da meta'
         );
+        $saida['componentes_percentuais'] = array(
+            'M1' => round($razaoMapeados, 6),
+            'M2' => round($razaoDiagnosticados, 6),
+            'M3' => round($razaoPropostas, 6),
+            'M4' => round($razaoImplantacoes, 6),
+        );
+        return $saida;
+    }
+
+    private function clientesAtivosDigitais(array $regra, array $atual): array
+    {
+        $params = $regra['parametrosCalculo'] ?? array();
+        $inputs = $this->inputs($atual);
+        $campoAtual = $params['campoMediaMovel12Meses'] ?? 'mediaMovel12MesesClientesAtivos';
+        $campoAnterior = $params['campoMediaMovel12MesesAnoAnterior'] ?? 'mediaMovel12MesesAnoAnterior';
+        $resultado = $this->numero($inputs[$campoAtual] ?? null);
+        if ($resultado === null || $resultado < 0) {
+            throw new DomainException('Informe a media movel de 12 meses de clientes ativos em canais digitais.');
+        }
+        $anoAnterior = $this->numero($inputs[$campoAnterior] ?? null);
+        if ($anoAnterior === null || $anoAnterior <= 0) {
+            throw new DomainException('Informe a media movel de 12 meses do ano anterior para o calculo da variacao.');
+        }
+        $meta = $this->metaCompetencia($regra, $atual);
+        if (!$meta) {
+            throw new DomainException('Meta de clientes ativos em canais digitais ausente.');
+        }
+        $percentual = $resultado / $meta;
+        $saida = $this->resultado(
+            $resultado,
+            $resultado,
+            $meta,
+            $percentual,
+            $percentual >= 1 ? 'Atingido' : 'Abaixo da meta'
+        );
+        $saida['variacao_percentual_ano_anterior'] = round(($resultado / $anoAnterior - 1), 6);
+        return $saida;
+    }
+
+    private function classificarMarcador($valor)
+    {
+        if (is_bool($valor)) return $valor;
+        if (is_int($valor) || is_float($valor)) {
+            $numero = (float) $valor;
+            if ($numero === 1.0) return true;
+            if ($numero === 0.0) return false;
+            return null;
+        }
+        if (!is_string($valor)) return null;
+        $texto = strtr($valor, array(
+            'á'=>'a','à'=>'a','â'=>'a','ã'=>'a','ä'=>'a','é'=>'e','è'=>'e','ê'=>'e','ë'=>'e',
+            'í'=>'i','ì'=>'i','î'=>'i','ï'=>'i','ó'=>'o','ò'=>'o','ô'=>'o','õ'=>'o','ö'=>'o',
+            'ú'=>'u','ù'=>'u','û'=>'u','ü'=>'u','ç'=>'c',
+            'Á'=>'a','À'=>'a','Â'=>'a','Ã'=>'a','Ä'=>'a','É'=>'e','È'=>'e','Ê'=>'e','Ë'=>'e',
+            'Í'=>'i','Ì'=>'i','Î'=>'i','Ï'=>'i','Ó'=>'o','Ò'=>'o','Ô'=>'o','Õ'=>'o','Ö'=>'o',
+            'Ú'=>'u','Ù'=>'u','Û'=>'u','Ü'=>'u','Ç'=>'c',
+        ));
+        $chave = strtolower($texto);
+        $chave = trim((string) preg_replace('/[^a-z0-9]+/', ' ', $chave));
+        if (in_array($chave, array('sim', 'concluido', 'concluida', 'concluido e validado', 'true', '1'), true)) {
+            return true;
+        }
+        if (in_array($chave, array('nao', 'nao concluido', 'nao concluida', 'false', '0'), true)) {
+            return false;
+        }
+        return null;
     }
 
     private function arrecadacaoEcossistema(array $regra, array $atual): array

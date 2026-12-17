@@ -1,5 +1,7 @@
 # Proposta técnica — novo ciclo 2027
 
+> **Documento histórico da proposta (04/12/2026).** Os valores e regras finais de 2027, após a auditoria de conformidade com a apresentação oficial, estão em [`especificacao-indicadores-2027.md`](especificacao-indicadores-2027.md) e no script `database/sqlserver/2027/12-conformidade-apresentacao-2027.sql`.
+
 **Status:** proposta para avaliação, sem alteração em produção  
 **Data:** 04/12/2026  
 **Branch:** `startse`  

@@ -115,6 +115,27 @@
     return currency.parseMoedaBR(raw(lancamento, nome));
   }
 
+  function classificarMarcador(value) {
+    if (typeof value === "boolean") return value;
+    if (typeof value === "number") {
+      if (!Number.isFinite(value)) return null;
+      if (value === 1) return true;
+      if (value === 0) return false;
+      return null;
+    }
+    if (value === null || value === undefined) return null;
+    const text = String(value)
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .trim()
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, " ")
+      .trim();
+    if (["sim", "concluido", "concluida", "concluido e validado", "true", "1"].includes(text)) return true;
+    if (["nao", "nao concluido", "nao concluida", "false", "0"].includes(text)) return false;
+    return null;
+  }
+
   function competenciaKey(lancamento) {
     if (lancamento?.competencia) return String(lancamento.competencia);
     const ano = Number(lancamento?.ano);
@@ -3030,29 +3051,56 @@
     );
     if (meta.erro) return meta;
     const percentual = resultado / meta;
-    return ok(resultado, resultado, percentual, percentual, regra.unidadeMedida);
+    const anoAnterior = campo(lancamentoAtual, "arrecadacaoBaseAnoAnterior");
+    const extras = {};
+    if (anoAnterior !== null && anoAnterior > 0) {
+      extras.variacaoPercentualAnoAnterior = Math.round(((resultado / anoAnterior - 1) + Number.EPSILON) * 1e6) / 1e6;
+    }
+    return ok(
+      resultado,
+      resultado,
+      percentual,
+      percentual,
+      regra.unidadeMedida,
+      anoAnterior !== null && anoAnterior > 0
+        ? "Arrecadação de base calculada; variação sobre o ano anterior apurada como leitura complementar."
+        : "Arrecadação de base calculada pela subtração das exclusões.",
+      extras
+    );
   }
 
   function calcularPercentualExecucaoMarcos(indicador, regra, lancamentoAtual) {
     const required = validarObrigatorios(regra, lancamentoAtual);
     if (required) return erro(required, regra.unidadeMedida);
-    const resultado = normalizarPercentual(campo(lancamentoAtual, "percentualExecucao"));
-    if (resultado === null) return erro("Informe o percentual de execução dos marcos.", regra.unidadeMedida);
-    const meta = requireMeta(
-      lancamentoAtual.metaReferencia ?? lancamentoAtual.metaMensal ?? regra.metaAnualValor,
-      regra.unidadeMedida
-    );
-    if (meta.erro) return meta;
-    const percentual = resultado / meta;
-    return ok(resultado, resultado, percentual, percentual, regra.unidadeMedida);
-  }
-
-  function calcularClientesAtivosDigitais(indicador, regra, lancamentoAtual) {
-    const required = validarObrigatorios(regra, lancamentoAtual);
-    if (required) return erro(required, regra.unidadeMedida);
-    const resultado = campo(lancamentoAtual, "clientesAtivosDigitaisMes");
-    if (resultado === null || resultado < 0) {
-      return erro("Informe a quantidade de clientes ativos em canais digitais no mês.", regra.unidadeMedida);
+    const params = regra.parametrosCalculo || {};
+    const marcos = Array.isArray(params.marcosPonderados) ? params.marcosPonderados : [];
+    let resultado;
+    let detalhesMarcos = null;
+    if (marcos.length) {
+      let total = 0;
+      const grupos = {};
+      detalhesMarcos = {};
+      for (const marco of marcos) {
+        const nomeCampo = marco?.campo;
+        if (!nomeCampo) continue;
+        const marcador = classificarMarcador(raw(lancamentoAtual, nomeCampo));
+        if (marcador === null) {
+          return erro(`Informe o marco: ${marco.descricao || nomeCampo}.`, regra.unidadeMedida);
+        }
+        detalhesMarcos[nomeCampo] = marcador;
+        if (!marcador) continue;
+        const peso = toNumber(marco.peso);
+        if (peso === null || peso < 0) return erro("Peso inválido no marco " + nomeCampo + ".", regra.unidadeMedida);
+        const grupo = marco.grupo ? String(marco.grupo) : null;
+        if (grupo) grupos[grupo] = Math.max(grupos[grupo] ?? 0, peso);
+        else total += peso;
+      }
+      total += Object.values(grupos).reduce((soma, peso) => soma + peso, 0);
+      resultado = Math.round(Math.max(0, Math.min(1, total)) * 1e6) / 1e6;
+    } else {
+      resultado = normalizarPercentual(campo(lancamentoAtual, "percentualExecucao"));
+      if (resultado === null) return erro("Informe o percentual de execução dos marcos.", regra.unidadeMedida);
+      resultado = Math.max(0, Math.min(1, resultado));
     }
     const meta = requireMeta(
       lancamentoAtual.metaReferencia ?? lancamentoAtual.metaMensal ?? regra.metaAnualValor,
@@ -3060,10 +3108,117 @@
     );
     if (meta.erro) return meta;
     const percentual = resultado / meta;
-    return ok(resultado, resultado, percentual, percentual, regra.unidadeMedida,
-      "Clientes ativos em canais digitais comparados à meta da competência.", {
-        clientesAtivosDigitaisMes: resultado
-      });
+    return ok(
+      resultado,
+      resultado,
+      percentual,
+      percentual,
+      regra.unidadeMedida,
+      marcos.length ? "Percentual ponderado dos marcos calculado com sucesso." : undefined,
+      detalhesMarcos ? { marcosPonderados: detalhesMarcos } : {}
+    );
+  }
+
+  function calcularEficienciaProcessosCeopl(indicador, regra, lancamentoAtual) {
+    const required = validarObrigatorios(regra, lancamentoAtual);
+    if (required) return erro(required, regra.unidadeMedida);
+    const params = regra.parametrosCalculo || {};
+    const universo = toNumber(params.universoElegivel ?? 10);
+    if (universo === null || universo <= 0) {
+      return erro("Universo elegível de processos não configurado.", regra.unidadeMedida);
+    }
+    const campos = {
+      mapeados: params.campoMapeados || "processosMapeados",
+      diagnosticados: params.campoDiagnosticados || "processosDiagnosticados",
+      propostas: params.campoPropostas || "propostasMelhoriaValidadas",
+      implantadas: params.campoImplantadas || "melhoriasImplantadas"
+    };
+    const valores = {};
+    for (const [chave, nomeCampo] of Object.entries(campos)) {
+      const valor = campo(lancamentoAtual, nomeCampo);
+      if (valor === null || valor < 0 || !Number.isInteger(valor)) {
+        return erro(`Informe ${nomeCampo} com um número inteiro não negativo.`, regra.unidadeMedida);
+      }
+      valores[chave] = valor;
+    }
+    const pesos = {
+      mapeados: toNumber(params.pesoMapeamento ?? 0.20) ?? 0.20,
+      diagnosticados: toNumber(params.pesoDiagnostico ?? 0.25) ?? 0.25,
+      propostas: toNumber(params.pesoPropostas ?? 0.25) ?? 0.25,
+      implantadas: toNumber(params.pesoImplantacao ?? 0.30) ?? 0.30
+    };
+    const fatorPropostas = toNumber(params.percentualMinimoPropostas ?? 0.5) ?? 0.5;
+    const fatorImplantacoes = toNumber(params.percentualMinimoImplantacoes ?? 0.2) ?? 0.2;
+    const razaoMapeados = Math.min(1, valores.mapeados / universo);
+    const razaoDiagnosticados = Math.min(1, valores.diagnosticados / universo);
+    const metaMinimaPropostas = valores.mapeados * fatorPropostas;
+    const razaoPropostas = metaMinimaPropostas > 0 ? Math.min(1, valores.propostas / metaMinimaPropostas) : 0;
+    const metaMinimaImplantacoes = universo * fatorPropostas * fatorImplantacoes;
+    const razaoImplantacoes = metaMinimaImplantacoes > 0 ? Math.min(1, valores.implantadas / metaMinimaImplantacoes) : 0;
+    const resultado = Math.round((
+      pesos.mapeados * razaoMapeados +
+      pesos.diagnosticados * razaoDiagnosticados +
+      pesos.propostas * razaoPropostas +
+      pesos.implantadas * razaoImplantacoes +
+      Number.EPSILON
+    ) * 1e6) / 1e6;
+    const meta = requireMeta(
+      lancamentoAtual.metaReferencia ?? lancamentoAtual.metaMensal ?? regra.metaAnualValor,
+      regra.unidadeMedida
+    );
+    if (meta.erro) return meta;
+    const percentual = resultado / meta;
+    return ok(
+      resultado,
+      resultado,
+      percentual,
+      percentual,
+      regra.unidadeMedida,
+      "Eficiência de processos calculada pela soma ponderada dos marcos (20/25/25/30), com limites de 100% por componente.",
+      {
+        componentesPercentuais: {
+          M1: Math.round(razaoMapeados * 1e6) / 1e6,
+          M2: Math.round(razaoDiagnosticados * 1e6) / 1e6,
+          M3: Math.round(razaoPropostas * 1e6) / 1e6,
+          M4: Math.round(razaoImplantacoes * 1e6) / 1e6
+        }
+      }
+    );
+  }
+
+  function calcularClientesAtivosDigitais(indicador, regra, lancamentoAtual) {
+    const required = validarObrigatorios(regra, lancamentoAtual);
+    if (required) return erro(required, regra.unidadeMedida);
+    const params = regra.parametrosCalculo || {};
+    const campoAtual = params.campoMediaMovel12Meses || "mediaMovel12MesesClientesAtivos";
+    const campoAnterior = params.campoMediaMovel12MesesAnoAnterior || "mediaMovel12MesesAnoAnterior";
+    const resultado = campo(lancamentoAtual, campoAtual);
+    if (resultado === null || resultado < 0) {
+      return erro("Informe a média móvel de 12 meses de clientes ativos em canais digitais.", regra.unidadeMedida);
+    }
+    const anoAnterior = campo(lancamentoAtual, campoAnterior);
+    if (anoAnterior === null || anoAnterior <= 0) {
+      return erro("Informe a média móvel de 12 meses do ano anterior para o cálculo da variação.", regra.unidadeMedida);
+    }
+    const meta = requireMeta(
+      lancamentoAtual.metaReferencia ?? lancamentoAtual.metaMensal ?? regra.metaAnualValor,
+      regra.unidadeMedida
+    );
+    if (meta.erro) return meta;
+    const percentual = resultado / meta;
+    const variacao = Math.round(((resultado / anoAnterior - 1) + Number.EPSILON) * 1e6) / 1e6;
+    return ok(
+      resultado,
+      resultado,
+      percentual,
+      percentual,
+      regra.unidadeMedida,
+      "Clientes ativos: média móvel de 12 meses comparada à meta; variação sobre o ano anterior calculada como leitura complementar.",
+      {
+        mediaMovel12MesesClientesAtivos: resultado,
+        variacaoPercentualAnoAnterior: variacao
+      }
+    );
   }
 
   function calcularArrecadacaoEcossistema(indicador, regra, lancamentoAtual) {
@@ -3238,6 +3393,8 @@
         return calcularArrecadacaoBase(indicador, regra, lancamentoAtual);
       case "percentual_execucao_marcos":
         return calcularPercentualExecucaoMarcos(indicador, regra, lancamentoAtual);
+      case "eficiencia_processos_ceopl":
+        return calcularEficienciaProcessosCeopl(indicador, regra, lancamentoAtual);
       case "clientes_ativos_digitais":
         return calcularClientesAtivosDigitais(indicador, regra, lancamentoAtual);
       case "arrecadacao_ecossistema":
@@ -3296,6 +3453,7 @@
     calcularPercentualConclusaoIniciativas,
     calcularArrecadacaoBase,
     calcularPercentualExecucaoMarcos,
+    calcularEficienciaProcessosCeopl,
     calcularClientesAtivosDigitais,
     calcularArrecadacaoEcossistema,
     calcularNpsPercentuais,
