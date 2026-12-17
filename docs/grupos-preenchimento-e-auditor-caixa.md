@@ -1,5 +1,7 @@
 # Grupos de preenchimento e Auditor CAIXA
 
+> **Nota 2027:** no banco `Estrategia_2027`, o script `database/sqlserver/2027/14-grupos-preenchimento-unidades-2027.sql` substitui os grupos legados por seis grupos com escopo `UNIDADE` (`SUCOL`, `SUNEG`, `DILOT`, `GELOF`, `SURCI` e `SULOT`). O texto abaixo descreve a implantação original de 2026 no banco `Estrategia`.
+
 ## O que mudou
 
 O acesso de preenchimento deixou de depender apenas da unidade de lotação do empregado. A unidade responsável pelo indicador ou iniciativa continua registrada normalmente, mas o usuário pode receber acesso por um grupo compartilhado.

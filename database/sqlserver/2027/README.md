@@ -57,11 +57,15 @@ sqlcmd -S ".\SQLEXPRESS01" -E -b -I -f 65001 -d Estrategia_2027 -i ".\database\s
 
 # 14. Vincular os indicadores às unidades preenchedoras da coluna B do consolidado revisado
 sqlcmd -S ".\SQLEXPRESS01" -E -b -I -f 65001 -d Estrategia_2027 -i ".\database\sqlserver\2027\13-vincula-unidades-preenchedoras-2027.sql"
+
+# 15. Configurar os grupos de preenchimento por unidade (seletor Visualizar como e filtros)
+sqlcmd -S ".\SQLEXPRESS01" -E -b -I -f 65001 -d Estrategia_2027 -i ".\database\sqlserver\2027\14-grupos-preenchimento-unidades-2027.sql"
 ```
 
 Os scripts `07` a `11` registram a evolução incremental dos cálculos do MVP; o script `12` é a
-consolidação final de conformidade com a apresentação e o script `13` aplica a vinculação das
-unidades preenchedoras. Execute-os nessa ordem em bases novas ou existentes.
+consolidação final de conformidade com a apresentação, o script `13` aplica a vinculação das
+unidades preenchedoras e o script `14` configura os grupos de preenchimento por unidade usados
+pelo seletor **Visualizar como** e pelos filtros. Execute-os nessa ordem em bases novas ou existentes.
 
 O parâmetro `-I` é necessário porque o schema possui índices que exigem `QUOTED_IDENTIFIER ON`. O parâmetro `-f 65001` garante a leitura correta dos textos em UTF-8.
 
@@ -73,7 +77,7 @@ O parâmetro `-I` é necessário porque o schema possui índices que exigem `QUO
 - 20 frequências de cobrança operacional mensais.
 - 14 unidades no seed inicial (7 reais legadas + 7 fictícias `-MVP`); o script `13` inclui SUNEG e GELOF, totalizando 16 unidades no catálogo.
 - 8 diretorias (4 reais legadas + 4 fictícias `-MVP`).
-- 7 grupos de preenchimento `GRP-*-MVP`.
+- 7 grupos de preenchimento `GRP-*-MVP` no seed inicial; o script `14` cria/ativa os grupos por unidade (`SUCOL`, `SUNEG`, `DILOT`, `GELOF`, `SURCI`, `SULOT`) e desativa os grupos legados (`DICOT`, `SUCTF` e `GRP-*-MVP`).
 - 19 usuários: os 8 existentes copiados do banco 2026 e 11 usuários de teste do MVP.
 - 1 concessão de auditoria copiada do banco 2026.
 
@@ -88,8 +92,16 @@ O parâmetro `-I` é necessário porque o schema possui índices que exigem `QUO
 
 - Atualiza `dbo.indicadores.unidade_apuradora` conforme a coluna B (Unidade) do consolidado revisado: SUCOL (6 indicadores), SUNEG (3), DILOT (2), GELOF (4), SURCI (2) e SULOT (3).
 - Atualiza `dbo.lancamentos.unidade_apuradora` de todas as competências de 2027 para refletir a unidade do indicador.
-- Inclui SUNEG e GELOF na configuração `unidades`, que já participam dos grupos de preenchimento `DICOT` e `SUCTF`.
+- Inclui SUNEG e GELOF na configuração `unidades`.
 - Mantém inalterada a diretoria homologadora (`diretoria_responsavel`) nesta etapa.
+
+## O que o script de grupos por unidade faz
+
+- Cria/atualiza os 6 grupos de preenchimento com escopo `UNIDADE`, um para cada unidade preenchedora de 2027: `SUCOL`, `SUNEG`, `DILOT`, `GELOF`, `SURCI` e `SULOT`.
+- Associa cada grupo somente à sua unidade em `grupos_preenchimento_unidades`.
+- Desativa os grupos legados `DICOT`, `SUCTF` e `GRP-*-MVP`, que não correspondem às unidades de 2027.
+- Com isso, o seletor **Visualizar como** exibe `Preenchimento - SUCOL`, `Preenchimento - SUNEG`, `Preenchimento - DILOT`, `Preenchimento - GELOF`, `Preenchimento - SURCI` e `Preenchimento - SULOT`, filtrando os indicadores e lançamentos pela unidade apuradora.
+- As opções de homologação continuam com as diretorias atuais (`DIR-*-MVP`) até a etapa de vinculação das unidades homologadoras.
 
 ## O que o script de prazos cria
 
@@ -255,7 +267,7 @@ Resultado esperado:
 | Configurações | 13 |
 | Indicadores | 20 |
 | Usuários | 19 |
-| Grupos | 11 |
+| Grupos | 15 (6 ativos por unidade e 9 legados inativos) |
 | Pilares | 4 |
 | Objetivos | 7 |
 | Unidades | 16 (14 do seed inicial + SUNEG e GELOF após o script 13) |

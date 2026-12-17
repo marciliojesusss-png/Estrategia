@@ -50,6 +50,13 @@ foreach ($unidades as $unidade) {
 foreach (array('SUCOL', 'SUNEG', 'DILOT', 'GELOF', 'SURCI', 'SULOT') as $sigla) {
     catalogo_ok(isset($unidadesPorSigla[$sigla]) && !empty($unidadesPorSigla[$sigla]['ativo']), 'Unidade preenchedora ausente ou inativa: ' . $sigla . '.');
 }
+$activeGroups = $db->query("SELECT codigo, tipo_escopo, escopo_referencia FROM dbo.grupos_preenchimento WHERE ativo = 1 ORDER BY codigo")->fetchAll(PDO::FETCH_ASSOC);
+$activeGroupCodes = array_map(function ($group) { return (string) $group['codigo']; }, $activeGroups);
+$expectedGroupCodes = array('DILOT', 'GELOF', 'SUCOL', 'SULOT', 'SUNEG', 'SURCI');
+catalogo_ok($activeGroupCodes === $expectedGroupCodes, 'Grupos ativos de preenchimento devem refletir as unidades preenchedoras de 2027.');
+foreach ($activeGroups as $group) {
+    catalogo_ok($group['tipo_escopo'] === 'UNIDADE' && $group['escopo_referencia'] === $group['codigo'], 'Grupo de preenchimento deve ter escopo UNIDADE igual ao codigo: ' . $group['codigo'] . '.');
+}
 $unidadesPreenchedoras = array(
     3 => 'SUCOL', 2 => 'SUCOL', 26 => 'SUCOL', 25 => 'SUCOL', 16 => 'SUCOL', 29 => 'SUCOL',
     24 => 'SUNEG', 22 => 'SUNEG', 27 => 'SUNEG',

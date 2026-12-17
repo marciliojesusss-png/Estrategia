@@ -79,7 +79,8 @@ apresentação oficial e o consolidado revisado de fórmulas.
 | SULOT | 4 (Aprimoramento), 28 (Inovação do Canal Digital), 30 (Eficiência de Processos) | 3 |
 
 - O script `database/sqlserver/2027/13-vincula-unidades-preenchedoras-2027.sql` atualiza `dbo.indicadores.unidade_apuradora`, alinha o snapshot de `dbo.lancamentos.unidade_apuradora` das competências de 2027 e inclui SUNEG e GELOF em `configuracoes.unidades`.
-- As diretorias homologadoras (`diretoria_responsavel`) não foram alteradas nesta etapa.
+- O script `database/sqlserver/2027/14-grupos-preenchimento-unidades-2027.sql` cria/ativa os grupos de preenchimento por unidade (`SUCOL`, `SUNEG`, `DILOT`, `GELOF`, `SURCI`, `SULOT`, todos com escopo `UNIDADE`) e desativa os grupos legados (`DICOT`, `SUCTF` e `GRP-*-MVP`). Assim, o seletor **Visualizar como** e os filtros refletem as unidades preenchedoras de 2027.
+- As diretorias homologadoras (`diretoria_responsavel`) e as opções de homologação não foram alteradas nesta etapa.
 
 ## Metas mensais e curvas
 
@@ -192,5 +193,6 @@ php tests\calculo-indicadores-backend.test.php
 node tests\formulas.test.js
 ```
 
-Scripts de adequação: `database/sqlserver/2027/12-conformidade-apresentacao-2027.sql` e
-`database/sqlserver/2027/13-vincula-unidades-preenchedoras-2027.sql` (idempotentes, executam somente em `Estrategia_2027`).
+Scripts de adequação: `database/sqlserver/2027/12-conformidade-apresentacao-2027.sql`,
+`database/sqlserver/2027/13-vincula-unidades-preenchedoras-2027.sql` e
+`database/sqlserver/2027/14-grupos-preenchimento-unidades-2027.sql` (idempotentes, executam somente em `Estrategia_2027`).
