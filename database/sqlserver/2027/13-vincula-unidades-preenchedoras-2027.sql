@@ -1,5 +1,7 @@
 -- Vincula os indicadores 2027 às unidades preenchedoras da coluna B (Unidade)
 -- da planilha Consolidado_2027_Formulas_Revisadas.xlsx.
+-- A coluna B indica GELOF para os indicadores de pessoas/resultado, mas a responsável
+-- pelo preenchimento é a SUCTF (superintendência da GELOF), conforme definição de negócio.
 -- As diretorias homologadoras permanecem como estão até a etapa específica de vinculação.
 -- Executar depois de 12-conformidade-apresentacao-2027.sql. Idempotente; grava somente no banco Estrategia_2027.
 SET NOCOUNT ON;
@@ -28,9 +30,10 @@ UPDATE dbo.indicadores
 SET unidade_apuradora = N'DILOT', updated_at = SYSDATETIME()
 WHERE id IN (N'12', N'15');
 
--- GELOF: Lucro Líquido Recorrente, IEO, Mulheres Gestoras e Diversidade na Gestão.
+-- SUCTF: Lucro Líquido Recorrente, IEO, Mulheres Gestoras e Diversidade na Gestão
+-- (na planilha a coluna B indica GELOF, mas o preenchimento é responsabilidade da SUCTF).
 UPDATE dbo.indicadores
-SET unidade_apuradora = N'GELOF', updated_at = SYSDATETIME()
+SET unidade_apuradora = N'SUCTF', updated_at = SYSDATETIME()
 WHERE id IN (N'7', N'6', N'13', N'14');
 
 -- SURCI: Princípios de Jogo Responsável (RGF-WLA) e Iniciativas rumo ao Nível 4 da WLA.
@@ -51,7 +54,7 @@ JOIN dbo.indicadores AS i ON i.id = l.indicador_id
 WHERE l.ano = 2027
   AND ISNULL(l.unidade_apuradora, N'') <> ISNULL(i.unidade_apuradora, N'');
 
--- 3. Catálogo de unidades: inclui SUNEG e GELOF (usadas na coluna B) sem remover as unidades existentes.
+-- 3. Catálogo de unidades: inclui SUNEG (usada na coluna B) sem remover as unidades existentes.
 IF NOT EXISTS (
     SELECT 1 FROM dbo.configuracoes
     WHERE chave = N'unidades'
@@ -59,16 +62,6 @@ IF NOT EXISTS (
 )
     UPDATE dbo.configuracoes
     SET valor_json = JSON_MODIFY(valor_json, 'append $', JSON_QUERY(N'{"id":"suneg","sigla":"SUNEG","nome":"SUNEG","ativo":true}')),
-        updated_at = SYSDATETIME()
-    WHERE chave = N'unidades';
-
-IF NOT EXISTS (
-    SELECT 1 FROM dbo.configuracoes
-    WHERE chave = N'unidades'
-      AND EXISTS (SELECT 1 FROM OPENJSON(valor_json) WHERE JSON_VALUE(value, '$.sigla') = N'GELOF')
-)
-    UPDATE dbo.configuracoes
-    SET valor_json = JSON_MODIFY(valor_json, 'append $', JSON_QUERY(N'{"id":"gelof","sigla":"GELOF","nome":"GELOF","ativo":true}')),
         updated_at = SYSDATETIME()
     WHERE chave = N'unidades';
 

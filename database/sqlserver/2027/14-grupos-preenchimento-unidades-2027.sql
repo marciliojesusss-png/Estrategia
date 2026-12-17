@@ -20,7 +20,7 @@ DECLARE @grupos TABLE (
 );
 INSERT INTO @grupos (codigo, nome, escopo, limite) VALUES
     (N'DILOT', N'Preenchimento DILOT', N'DILOT', 2),
-    (N'GELOF', N'Preenchimento GELOF', N'GELOF', 3),
+    (N'SUCTF', N'Preenchimento SUCTF', N'SUCTF', 3),
     (N'SUCOL', N'Preenchimento SUCOL', N'SUCOL', 3),
     (N'SULOT', N'Preenchimento SULOT', N'SULOT', 3),
     (N'SUNEG', N'Preenchimento SUNEG', N'SUNEG', 3),
@@ -62,7 +62,6 @@ UPDATE dbo.grupos_preenchimento
 SET ativo = 0, updated_at = SYSDATETIME()
 WHERE codigo IN (
     N'DICOT',
-    N'SUCTF',
     N'GRP-CLIENTES-MVP',
     N'GRP-COMERCIAL-MVP',
     N'GRP-ECOSSISTEMA-MVP',

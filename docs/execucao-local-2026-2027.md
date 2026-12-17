@@ -126,12 +126,12 @@ Detalhamento completo em [`especificacao-indicadores-2027.md`](especificacao-ind
 
 ## Vinculação das unidades preenchedoras 2027 (17/12/2026)
 
-- Aplicado o script `database/sqlserver/2027/13-vincula-unidades-preenchedoras-2027.sql` no banco `Estrategia_2027`.
-- Aplicado o script `database/sqlserver/2027/14-grupos-preenchimento-unidades-2027.sql`, criando os grupos `SUCOL`, `SUNEG`, `DILOT`, `GELOF`, `SURCI` e `SULOT` com escopo `UNIDADE` e desativando os grupos legados (`DICOT`, `SUCTF` e `GRP-*-MVP`).
-- Indicadores vinculados às unidades da coluna B do `Consolidado_2027_Formulas_Revisadas.xlsx`: SUCOL (6), SUNEG (3), DILOT (2), GELOF (4), SURCI (2) e SULOT (3).
-- O seletor **Visualizar como** passou a exibir `Preenchimento - SUCOL`, `SUNEG`, `DILOT`, `GELOF`, `SURCI` e `SULOT`; cada visão filtra pela unidade apuradora (72, 36, 24, 48, 24 e 36 competências de 2027, respectivamente).
+- Aplicados os scripts `13-vincula-unidades-preenchedoras-2027.sql`, `14-grupos-preenchimento-unidades-2027.sql` e `15-substitui-gelof-por-suctf-2027.sql` no banco `Estrategia_2027`.
+- Indicadores vinculados às unidades preenchedoras: SUCOL (6), SUNEG (3), DILOT (2), SUCTF (4), SURCI (2) e SULOT (3). A coluna B da planilha indica GELOF para os IDs 6, 7, 13 e 14, mas a responsável pelo preenchimento é a SUCTF (superintendência da GELOF), conforme definição de negócio.
 - `dbo.lancamentos.unidade_apuradora` das competências de 2027 alinhado ao indicador.
-- SUNEG e GELOF incluídas em `configuracoes.unidades`; as diretorias homologadoras permanecem inalteradas até a próxima etapa.
+- O seletor **Visualizar como** exibe `Preenchimento - SUCOL`, `SUNEG`, `DILOT`, `SUCTF`, `SURCI` e `SULOT`; cada visão filtra pela unidade apuradora (72, 36, 24, 48, 24 e 36 competências de 2027, respectivamente).
+- Os grupos legados (`DICOT`, `GELOF` e `GRP-*-MVP`) foram desativados; `SUCTF` permanece ativa com escopo `UNIDADE`.
+- SUNEG foi incluída em `configuracoes.unidades`; GELOF foi removida do catálogo de unidades apuradoras. As diretorias homologadoras e as opções de homologação permanecem inalteradas até a próxima etapa.
 
 ## Encerrar as instâncias
 

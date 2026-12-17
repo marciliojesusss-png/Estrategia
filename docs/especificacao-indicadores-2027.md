@@ -13,7 +13,7 @@ apresentação oficial e o consolidado revisado de fórmulas.
 
 ## Premissas
 
-- As **unidades preenchedoras** seguem a coluna B (Unidade) da planilha `Consolidado_2027_Formulas_Revisadas.xlsx`: SUCOL, SUNEG, DILOT, GELOF, SURCI e SULOT.
+- As **unidades preenchedoras** seguem a coluna B (Unidade) da planilha `Consolidado_2027_Formulas_Revisadas.xlsx`: SUCOL, SUNEG, DILOT, SUCTF, SURCI e SULOT. Para os 4 indicadores em que a planilha indica GELOF, o preenchimento é feito pela **SUCTF**, superintendência da GELOF.
 - As **unidades homologadoras** (diretorias responsáveis) permanecem como estavam no MVP nesta etapa; a vinculação será feita em etapa posterior.
 - O preenchimento é feito pela unidade apuradora, com evidência anexada conforme a regra de governança.
 - A periodicidade é mensal para todos os indicadores; a consolidação e os fechamentos seguem a regra de cada um.
@@ -52,13 +52,13 @@ apresentação oficial e o consolidado revisado de fórmulas.
 | 24 | SUNEG | PEI | Inovação em Desenvolvimento de TI | (Etapa realizada ÷ etapa prevista) × 100, com pesos por etapa no ano: 1S 75% e 2S 25% | percentual | 1S lançamento da plataforma com novo produto; 2S migração de 1 produto de prognóstico numérico (75% + 25%) | Marcos semestrais (Sim/Não); automático |
 | 25 | SUCOL | PEI | Arrecadação Total | Soma da arrecadação de todos os produtos de loterias no ano (R$) | moeda (R$) | R$ 28,44 bi (piso condicional: maior entre R$ 28,44 bi e realizado 2026 + 3,5%) | Componentes de arrecadação; automático |
 | 26 | SUCOL | PEI | Arrecadação de Base | Arrecadação bruta elegível − exclusões (acumulados acima da normalidade e concursos especiais); comparação anual complementar | moeda (R$) | R$ 18,7 bi | Bruta, exclusões e base do ano anterior (opcional); automático |
-| 6 | GELOF | PEI | Índice de Eficiência Operacional (IEO) | (Despesas G&A + serviços de pagamento + outras despesas operacionais) ÷ (receitas operacionais − tributos) × 100 | percentual (menor é melhor) | ≤ 23,55% | Componentes de despesa e receita; automático |
-| 7 | GELOF | PEI | Lucro Líquido Recorrente | Lucro líquido do exercício, excluídos itens não recorrentes | moeda (R$) | R$ 1,54 bi | Lucro líquido recorrente do mês; automático |
+| 6 | SUCTF | PEI | Índice de Eficiência Operacional (IEO) | (Despesas G&A + serviços de pagamento + outras despesas operacionais) ÷ (receitas operacionais − tributos) × 100 | percentual (menor é melhor) | ≤ 23,55% | Componentes de despesa e receita; automático |
+| 7 | SUCTF | PEI | Lucro Líquido Recorrente | Lucro líquido do exercício, excluídos itens não recorrentes | moeda (R$) | R$ 1,54 bi | Lucro líquido recorrente do mês; automático |
 | 18 | SURCI | PEI | Princípios de Jogo Responsável (RGF-WLA) | Nível de certificação RGF obtido junto à WLA | inteiro (nível) | Nível 3 | Manual; Nível 4 a partir de 2028 |
 | 4 | SULOT | PN | Aprimoramento da Experiência do Cliente | (Melhorias entregues acumuladas ÷ 15 melhorias definidas no ano) × 100 | percentual | 40% (6 de 15 ações); 1T 1, 2T 2, 3T 1, 4T 2 | Melhorias acumuladas; automático |
 | 27 | SUNEG | PN | Ampliação da Capacidade de Novos Negócios | (Etapa realizada ÷ etapa prevista) × 100 | percentual | 1 contratação, parceria ou oportunidade em 2027 | Marco único (Sim/Não); automático |
-| 13 | GELOF | PN | Mulheres Gestoras | (Mulheres gestoras ÷ total de gestores) × 100, apurado mensalmente | percentual | 42,5% | Mulheres gestoras e total de gestores; automático |
-| 14 | GELOF | PN | Diversidade na Gestão | (Gestores pretos, pardos, amarelos ou indígenas e/ou PcD ÷ total de gestores) × 100, apurado mensalmente | percentual | 35% | Gestores enquadrados e total de gestores; automático |
+| 13 | SUCTF | PN | Mulheres Gestoras | (Mulheres gestoras ÷ total de gestores) × 100, apurado mensalmente | percentual | 42,5% | Mulheres gestoras e total de gestores; automático |
+| 14 | SUCTF | PN | Diversidade na Gestão | (Gestores pretos, pardos, amarelos ou indígenas e/ou PcD ÷ total de gestores) × 100, apurado mensalmente | percentual | 35% | Gestores enquadrados e total de gestores; automático |
 | 15 | DILOT | PN | Capacitação dos Empregados | (Concluintes da Trilha de Desenvolvimento ÷ total de empregados com função) × 100 | percentual | 90% | Concluintes e total com função; automático |
 | 28 | SULOT | PN | Inovação do Canal Digital de Loterias | M1 + M2 + M3 + M4 ou M5, limitado a 100%: M1 15%, M2 20%, M3 15%, M4 ou M5 50% | percentual | Benchmark, diagnóstico e oportunidades concluídos; ≥ 2 melhorias implantadas ou novo app | Marcos M1–M5 (Sim/Não; M4 e M5 alternativos); automático |
 | 29 | SUCOL | PN | Taxa de Conversão de Ofertas de Push | (Conversão do grupo de tratamento − conversão do grupo de controle) ÷ conversão do grupo de controle × 100 | percentual | 1,5% de conversão incremental | Conversões dos grupos; automático |
@@ -74,13 +74,17 @@ apresentação oficial e o consolidado revisado de fórmulas.
 | SUCOL | 3 (Clientes Ativos), 2 (NPS), 26 (Arrecadação de Base), 25 (Arrecadação Total), 16 (Apoio Socioambiental), 29 (Push) | 6 |
 | SUNEG | 24 (Inovação em TI), 22 (Ecossistema), 27 (Ampliação de Novos Negócios) | 3 |
 | DILOT | 12 (GPTW), 15 (Capacitação) | 2 |
-| GELOF | 7 (Lucro Líquido Recorrente), 6 (IEO), 13 (Mulheres Gestoras), 14 (Diversidade na Gestão) | 4 |
+| SUCTF | 6 (IEO), 7 (Lucro Líquido Recorrente), 13 (Mulheres Gestoras), 14 (Diversidade na Gestão) | 4 |
 | SURCI | 18 (RGF-WLA), 31 (Iniciativas rumo ao Nível 4 da WLA) | 2 |
 | SULOT | 4 (Aprimoramento), 28 (Inovação do Canal Digital), 30 (Eficiência de Processos) | 3 |
 
-- O script `database/sqlserver/2027/13-vincula-unidades-preenchedoras-2027.sql` atualiza `dbo.indicadores.unidade_apuradora`, alinha o snapshot de `dbo.lancamentos.unidade_apuradora` das competências de 2027 e inclui SUNEG e GELOF em `configuracoes.unidades`.
-- O script `database/sqlserver/2027/14-grupos-preenchimento-unidades-2027.sql` cria/ativa os grupos de preenchimento por unidade (`SUCOL`, `SUNEG`, `DILOT`, `GELOF`, `SURCI`, `SULOT`, todos com escopo `UNIDADE`) e desativa os grupos legados (`DICOT`, `SUCTF` e `GRP-*-MVP`). Assim, o seletor **Visualizar como** e os filtros refletem as unidades preenchedoras de 2027.
+- O script `database/sqlserver/2027/13-vincula-unidades-preenchedoras-2027.sql` atualiza `dbo.indicadores.unidade_apuradora`, alinha o snapshot de `dbo.lancamentos.unidade_apuradora` das competências de 2027 e inclui SUNEG em `configuracoes.unidades`.
+- O script `database/sqlserver/2027/14-grupos-preenchimento-unidades-2027.sql` cria/ativa os grupos de preenchimento por unidade (`SUCOL`, `SUNEG`, `DILOT`, `SUCTF`, `SURCI`, `SULOT`, todos com escopo `UNIDADE`) e desativa os grupos legados (`DICOT` e `GRP-*-MVP`).
+- O script `database/sqlserver/2027/15-substitui-gelof-por-suctf-2027.sql` aplica a substituição de GELOF por SUCTF nos indicadores 6, 7, 13 e 14, nos lançamentos de 2027, no grupo de preenchimento (SUCTF ativa, GELOF inativa) e no catálogo de unidades apuradoras (GELOF removida).
+- Com isso, o seletor **Visualizar como** e os filtros refletem as unidades preenchedoras de 2027.
 - As diretorias homologadoras (`diretoria_responsavel`) e as opções de homologação não foram alteradas nesta etapa.
+
+- A coluna B do consolidado revisado indica GELOF para os IDs 6, 7, 13 e 14; conforme definição de negócio, a **SUCTF** (superintendência da GELOF) é a responsável pelo preenchimento e foi vinculada no lugar de GELOF.
 
 ## Metas mensais e curvas
 
@@ -194,5 +198,6 @@ node tests\formulas.test.js
 ```
 
 Scripts de adequação: `database/sqlserver/2027/12-conformidade-apresentacao-2027.sql`,
-`database/sqlserver/2027/13-vincula-unidades-preenchedoras-2027.sql` e
-`database/sqlserver/2027/14-grupos-preenchimento-unidades-2027.sql` (idempotentes, executam somente em `Estrategia_2027`).
+`database/sqlserver/2027/13-vincula-unidades-preenchedoras-2027.sql`,
+`database/sqlserver/2027/14-grupos-preenchimento-unidades-2027.sql` e
+`database/sqlserver/2027/15-substitui-gelof-por-suctf-2027.sql` (idempotentes, executam somente em `Estrategia_2027`).

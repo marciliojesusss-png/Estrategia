@@ -41,18 +41,19 @@ $unidades = json_decode((string) $unidadesJson, true);
 catalogo_ok(is_array($rules) && count($rules) === 20, 'regrasIndicadores deve conter 20 regras.');
 catalogo_ok(is_array($metas) && count($metas) === 240, 'metas deve conter 240 metas mensais.');
 catalogo_ok(is_array($pluri) && count($pluri) === 100, 'metasPlurianuais deve conter 100 registros.');
-catalogo_ok(is_array($unidades) && count($unidades) >= 16, 'unidades deve conter as unidades preenchedoras do consolidado.');
+catalogo_ok(is_array($unidades) && count($unidades) >= 15, 'unidades deve conter as unidades preenchedoras do consolidado.');
 $unidadesPorSigla = array();
 foreach ($unidades as $unidade) {
     $sigla = strtoupper((string) ($unidade['sigla'] ?? ''));
     if ($sigla !== '') $unidadesPorSigla[$sigla] = $unidade;
 }
-foreach (array('SUCOL', 'SUNEG', 'DILOT', 'GELOF', 'SURCI', 'SULOT') as $sigla) {
+foreach (array('SUCOL', 'SUNEG', 'DILOT', 'SUCTF', 'SURCI', 'SULOT') as $sigla) {
     catalogo_ok(isset($unidadesPorSigla[$sigla]) && !empty($unidadesPorSigla[$sigla]['ativo']), 'Unidade preenchedora ausente ou inativa: ' . $sigla . '.');
 }
+catalogo_ok(!isset($unidadesPorSigla['GELOF']), 'GELOF nao deve permanecer como unidade apuradora; o preenchimento e da SUCTF.');
 $activeGroups = $db->query("SELECT codigo, tipo_escopo, escopo_referencia FROM dbo.grupos_preenchimento WHERE ativo = 1 ORDER BY codigo")->fetchAll(PDO::FETCH_ASSOC);
 $activeGroupCodes = array_map(function ($group) { return (string) $group['codigo']; }, $activeGroups);
-$expectedGroupCodes = array('DILOT', 'GELOF', 'SUCOL', 'SULOT', 'SUNEG', 'SURCI');
+$expectedGroupCodes = array('DILOT', 'SUCOL', 'SUCTF', 'SULOT', 'SUNEG', 'SURCI');
 catalogo_ok($activeGroupCodes === $expectedGroupCodes, 'Grupos ativos de preenchimento devem refletir as unidades preenchedoras de 2027.');
 foreach ($activeGroups as $group) {
     catalogo_ok($group['tipo_escopo'] === 'UNIDADE' && $group['escopo_referencia'] === $group['codigo'], 'Grupo de preenchimento deve ter escopo UNIDADE igual ao codigo: ' . $group['codigo'] . '.');
@@ -61,7 +62,7 @@ $unidadesPreenchedoras = array(
     3 => 'SUCOL', 2 => 'SUCOL', 26 => 'SUCOL', 25 => 'SUCOL', 16 => 'SUCOL', 29 => 'SUCOL',
     24 => 'SUNEG', 22 => 'SUNEG', 27 => 'SUNEG',
     12 => 'DILOT', 15 => 'DILOT',
-    7 => 'GELOF', 6 => 'GELOF', 13 => 'GELOF', 14 => 'GELOF',
+    7 => 'SUCTF', 6 => 'SUCTF', 13 => 'SUCTF', 14 => 'SUCTF',
     18 => 'SURCI', 31 => 'SURCI',
     4 => 'SULOT', 28 => 'SULOT', 30 => 'SULOT',
 );
