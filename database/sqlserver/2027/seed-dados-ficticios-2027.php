@@ -72,7 +72,7 @@ $unitUser = array(
     'SUNEG' => 'TESTE_DICOT',
     'SULOT' => 'TESTE_DICOT',
     'DILOT' => 'TESTE_DILOT',
-    'GELOF' => 'TESTE_SUCTF',
+    'SUCTF' => 'TESTE_SUCTF',
     'SURCI' => 'TESTE_DICOT',
     // Chaves legadas do MVP, mantidas para bases anteriores à vinculação.
     'UAP-CLIENTES-MVP' => 'TESTE_MVP_CLIENTES',
@@ -84,6 +84,11 @@ $unitUser = array(
     'UAP-TECNOLOGIA-MVP' => 'TESTE_MVP_TECNOLOGIA',
 );
 $directorateHomologator = array(
+    'DIFIR' => 'C161443',
+    'DICOT' => 'TESTE_MVP_HOM_RESULTADO',
+    'DILOT' => 'TESTE_MVP_HOM_PESSOAS',
+    'DICRI' => 'TESTE_MVP_HOM_INTEGRIDADE',
+    // Chaves legadas do MVP, mantidas para bases anteriores à vinculação das homologadoras.
     'DIR-MERCADO-MVP' => 'TESTE_MVP_HOM_MERCADO',
     'DIR-RESULTADO-MVP' => 'TESTE_MVP_HOM_RESULTADO',
     'DIR-PESSOAS-MVP' => 'TESTE_MVP_HOM_PESSOAS',

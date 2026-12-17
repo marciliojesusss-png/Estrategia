@@ -5,7 +5,7 @@ Este diretório contém os scripts para criar a base local `Estrategia_2027` e c
 ## Premissas do MVP
 
 - Unidades preenchedoras vinculadas conforme a coluna B (Unidade) do `Consolidado_2027_Formulas_Revisadas.xlsx`: SUCOL, SUNEG, DILOT, SUCTF, SURCI e SULOT. Para os indicadores em que a planilha indica GELOF, o preenchimento é da SUCTF (superintendência da GELOF).
-- As diretorias homologadoras permanecem com os identificadores `-MVP` até a etapa de vinculação das unidades homologadoras.
+- As diretorias homologadoras seguem o padrão de 2026: DILOT → DILOT; SUCOL, SULOT e SUNEG → DICOT; SUCTF → DIFIR; SURCI → DICRI.
 - Preenchimento manual pela unidade apuradora.
 - Evidência obrigatória como documento anexado.
 - Periodicidade mensal para todos os indicadores.
@@ -63,13 +63,16 @@ sqlcmd -S ".\SQLEXPRESS01" -E -b -I -f 65001 -d Estrategia_2027 -i ".\database\s
 
 # 16. Substituir GELOF por SUCTF como unidade preenchedora dos indicadores de pessoas/resultado
 sqlcmd -S ".\SQLEXPRESS01" -E -b -I -f 65001 -d Estrategia_2027 -i ".\database\sqlserver\2027\15-substitui-gelof-por-suctf-2027.sql"
+
+# 17. Vincular as unidades homologadoras (diretorias responsáveis) conforme o padrão de 2026
+sqlcmd -S ".\SQLEXPRESS01" -E -b -I -f 65001 -d Estrategia_2027 -i ".\database\sqlserver\2027\16-vincula-unidades-homologadoras-2027.sql"
 ```
 
 Os scripts `07` a `11` registram a evolução incremental dos cálculos do MVP; o script `12` é a
 consolidação final de conformidade com a apresentação, o script `13` aplica a vinculação das
 unidades preenchedoras, o script `14` configura os grupos de preenchimento por unidade usados
-pelo seletor **Visualizar como** e pelos filtros, e o script `15` aplica a substituição GELOF → SUCTF
-definida pelo negócio. Execute-os nessa ordem em bases novas ou existentes.
+pelo seletor **Visualizar como** e pelos filtros, o script `15` aplica a substituição GELOF → SUCTF
+definida pelo negócio e o script `16` vincula as unidades homologadoras. Execute-os nessa ordem em bases novas ou existentes.
 
 O parâmetro `-I` é necessário porque o schema possui índices que exigem `QUOTED_IDENTIFIER ON`. O parâmetro `-f 65001` garante a leitura correta dos textos em UTF-8.
 
@@ -97,7 +100,7 @@ O parâmetro `-I` é necessário porque o schema possui índices que exigem `QUO
 - Atualiza `dbo.indicadores.unidade_apuradora` conforme a coluna B (Unidade) do consolidado revisado: SUCOL (6 indicadores), SUNEG (3), DILOT (2), SUCTF (4 — no lugar de GELOF), SURCI (2) e SULOT (3).
 - Atualiza `dbo.lancamentos.unidade_apuradora` de todas as competências de 2027 para refletir a unidade do indicador.
 - Inclui SUNEG na configuração `unidades` (SUCTF já existe; GELOF é removida pelo script `15`).
-- Mantém inalterada a diretoria homologadora (`diretoria_responsavel`) nesta etapa.
+- A vinculação das diretorias homologadoras (`diretoria_responsavel`) é feita pelo script `16`.
 
 ## O que o script de grupos por unidade faz
 
@@ -105,7 +108,6 @@ O parâmetro `-I` é necessário porque o schema possui índices que exigem `QUO
 - Associa cada grupo somente à sua unidade em `grupos_preenchimento_unidades`.
 - Desativa os grupos legados `DICOT` e `GRP-*-MVP`, que não correspondem às unidades de 2027.
 - Com isso, o seletor **Visualizar como** exibe `Preenchimento - SUCOL`, `Preenchimento - SUNEG`, `Preenchimento - DILOT`, `Preenchimento - SUCTF`, `Preenchimento - SURCI` e `Preenchimento - SULOT`, filtrando os indicadores e lançamentos pela unidade apuradora.
-- As opções de homologação continuam com as diretorias atuais (`DIR-*-MVP`) até a etapa de vinculação das unidades homologadoras.
 
 ## O que o script de substituição GELOF → SUCTF faz
 
@@ -113,6 +115,12 @@ O parâmetro `-I` é necessário porque o schema possui índices que exigem `QUO
 - Atualiza `dbo.lancamentos.unidade_apuradora` das competências de 2027 desses indicadores.
 - Ativa/atualiza o grupo `SUCTF` com escopo `UNIDADE` em `SUCTF` e desativa o grupo `GELOF`, se existir.
 - Remove `GELOF` da configuração `unidades` (unidades apuradoras), mantendo `SUCTF` ativa.
+
+## O que o script de unidades homologadoras faz
+
+- Atualiza `dbo.indicadores.diretoria_responsavel` conforme o padrão de 2026: DILOT → DILOT; SUCOL, SULOT e SUNEG → DICOT; SUCTF → DIFIR; SURCI → DICRI.
+- Atualiza `dbo.lancamentos.diretoria_responsavel` de todas as competências de 2027 pelo indicador.
+- O seletor **Visualizar como** passa a exibir `Homologacao - DICOT`, `Homologacao - DICRI`, `Homologacao - DIFIR` e `Homologacao - DILOT`, filtrando pela diretoria responsável.
 
 ## O que o script de prazos cria
 

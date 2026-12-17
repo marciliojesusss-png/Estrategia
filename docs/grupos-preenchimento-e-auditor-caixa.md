@@ -1,6 +1,6 @@
 # Grupos de preenchimento e Auditor CAIXA
 
-> **Nota 2027:** no banco `Estrategia_2027`, os scripts `database/sqlserver/2027/14-grupos-preenchimento-unidades-2027.sql` e `15-substitui-gelof-por-suctf-2027.sql` substituem os grupos legados por seis grupos com escopo `UNIDADE` (`SUCOL`, `SUNEG`, `DILOT`, `SUCTF`, `SURCI` e `SULOT`), com a SUCTF no lugar da GELOF como unidade preenchedora. O texto abaixo descreve a implantação original de 2026 no banco `Estrategia`.
+> **Nota 2027:** no banco `Estrategia_2027`, os scripts `database/sqlserver/2027/14-grupos-preenchimento-unidades-2027.sql` e `15-substitui-gelof-por-suctf-2027.sql` substituem os grupos legados por seis grupos com escopo `UNIDADE` (`SUCOL`, `SUNEG`, `DILOT`, `SUCTF`, `SURCI` e `SULOT`), com a SUCTF no lugar da GELOF como unidade preenchedora. O script `database/sqlserver/2027/16-vincula-unidades-homologadoras-2027.sql` vincula as homologadoras (DILOT → DILOT; SUCOL/SULOT/SUNEG → DICOT; SUCTF → DIFIR; SURCI → DICRI). O texto abaixo descreve a implantação original de 2026 no banco `Estrategia`.
 
 ## O que mudou
 

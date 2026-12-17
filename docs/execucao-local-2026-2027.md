@@ -131,7 +131,18 @@ Detalhamento completo em [`especificacao-indicadores-2027.md`](especificacao-ind
 - `dbo.lancamentos.unidade_apuradora` das competências de 2027 alinhado ao indicador.
 - O seletor **Visualizar como** exibe `Preenchimento - SUCOL`, `SUNEG`, `DILOT`, `SUCTF`, `SURCI` e `SULOT`; cada visão filtra pela unidade apuradora (72, 36, 24, 48, 24 e 36 competências de 2027, respectivamente).
 - Os grupos legados (`DICOT`, `GELOF` e `GRP-*-MVP`) foram desativados; `SUCTF` permanece ativa com escopo `UNIDADE`.
-- SUNEG foi incluída em `configuracoes.unidades`; GELOF foi removida do catálogo de unidades apuradoras. As diretorias homologadoras e as opções de homologação permanecem inalteradas até a próxima etapa.
+- SUNEG foi incluída em `configuracoes.unidades`; GELOF foi removida do catálogo de unidades apuradoras.
+
+## Vinculação das unidades homologadoras 2027 (17/12/2026)
+
+- Aplicado o script `database/sqlserver/2027/16-vincula-unidades-homologadoras-2027.sql` no banco `Estrategia_2027`.
+- Diretorias responsáveis vinculadas conforme o padrão de 2026:
+  - DILOT → DILOT (2 indicadores);
+  - SUCOL, SULOT e SUNEG → DICOT (12 indicadores);
+  - SUCTF → DIFIR (4 indicadores);
+  - SURCI → DICRI (2 indicadores).
+- `dbo.indicadores.diretoria_responsavel` e `dbo.lancamentos.diretoria_responsavel` (competências de 2027) atualizados.
+- O seletor **Visualizar como** passou a exibir `Homologacao - DICOT`, `Homologacao - DICRI`, `Homologacao - DIFIR` e `Homologacao - DILOT`; o filtro **Diretoria responsável** mostra `DICOT`, `DILOT`, `DIFIR` e `DICRI`.
 
 ## Encerrar as instâncias
 
