@@ -67,6 +67,14 @@ foreach ($launches as $launch) {
 }
 
 $unitUser = array(
+    // Unidades preenchedoras vinculadas em 13-vincula-unidades-preenchedoras-2027.sql.
+    'SUCOL' => 'TESTE_DICOT',
+    'SUNEG' => 'TESTE_DICOT',
+    'SULOT' => 'TESTE_DICOT',
+    'DILOT' => 'TESTE_DILOT',
+    'GELOF' => 'TESTE_SUCTF',
+    'SURCI' => 'TESTE_DICOT',
+    // Chaves legadas do MVP, mantidas para bases anteriores à vinculação.
     'UAP-CLIENTES-MVP' => 'TESTE_MVP_CLIENTES',
     'UAP-COMERCIAL-MVP' => 'TESTE_MVP_COMERCIAL',
     'UAP-ECOSSISTEMA-MVP' => 'TESTE_MVP_ECOSSISTEMA',

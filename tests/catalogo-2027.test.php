@@ -27,18 +27,37 @@ if ($database !== 'Estrategia_2027') {
 }
 
 $db = Database::getConnection();
-$indicators = $db->query('SELECT id, nome, unidade_medida, tipo_calculo, tipo_consolidacao, ativo FROM dbo.indicadores ORDER BY CAST(id AS INT)')->fetchAll(PDO::FETCH_ASSOC);
-$launches = $db->query('SELECT id, indicador_id, mes, meta_referencia, status, situacao, resultado_calculado FROM dbo.lancamentos ORDER BY CAST(indicador_id AS INT), mes')->fetchAll(PDO::FETCH_ASSOC);
+$indicators = $db->query('SELECT id, nome, unidade_apuradora, unidade_medida, tipo_calculo, tipo_consolidacao, ativo FROM dbo.indicadores ORDER BY CAST(id AS INT)')->fetchAll(PDO::FETCH_ASSOC);
+$launches = $db->query('SELECT id, indicador_id, mes, unidade_apuradora, meta_referencia, status, situacao, resultado_calculado FROM dbo.lancamentos ORDER BY CAST(indicador_id AS INT), mes')->fetchAll(PDO::FETCH_ASSOC);
 $rulesJson = $db->query("SELECT valor_json FROM dbo.configuracoes WHERE chave = N'regrasIndicadores'")->fetchColumn();
 $metasJson = $db->query("SELECT valor_json FROM dbo.configuracoes WHERE chave = N'metas'")->fetchColumn();
 $pluriJson = $db->query("SELECT valor_json FROM dbo.configuracoes WHERE chave = N'metasPlurianuais'")->fetchColumn();
+$unidadesJson = $db->query("SELECT valor_json FROM dbo.configuracoes WHERE chave = N'unidades'")->fetchColumn();
 $rules = json_decode((string) $rulesJson, true);
 $metas = json_decode((string) $metasJson, true);
 $pluri = json_decode((string) $pluriJson, true);
+$unidades = json_decode((string) $unidadesJson, true);
 
 catalogo_ok(is_array($rules) && count($rules) === 20, 'regrasIndicadores deve conter 20 regras.');
 catalogo_ok(is_array($metas) && count($metas) === 240, 'metas deve conter 240 metas mensais.');
 catalogo_ok(is_array($pluri) && count($pluri) === 100, 'metasPlurianuais deve conter 100 registros.');
+catalogo_ok(is_array($unidades) && count($unidades) >= 16, 'unidades deve conter as unidades preenchedoras do consolidado.');
+$unidadesPorSigla = array();
+foreach ($unidades as $unidade) {
+    $sigla = strtoupper((string) ($unidade['sigla'] ?? ''));
+    if ($sigla !== '') $unidadesPorSigla[$sigla] = $unidade;
+}
+foreach (array('SUCOL', 'SUNEG', 'DILOT', 'GELOF', 'SURCI', 'SULOT') as $sigla) {
+    catalogo_ok(isset($unidadesPorSigla[$sigla]) && !empty($unidadesPorSigla[$sigla]['ativo']), 'Unidade preenchedora ausente ou inativa: ' . $sigla . '.');
+}
+$unidadesPreenchedoras = array(
+    3 => 'SUCOL', 2 => 'SUCOL', 26 => 'SUCOL', 25 => 'SUCOL', 16 => 'SUCOL', 29 => 'SUCOL',
+    24 => 'SUNEG', 22 => 'SUNEG', 27 => 'SUNEG',
+    12 => 'DILOT', 15 => 'DILOT',
+    7 => 'GELOF', 6 => 'GELOF', 13 => 'GELOF', 14 => 'GELOF',
+    18 => 'SURCI', 31 => 'SURCI',
+    4 => 'SULOT', 28 => 'SULOT', 30 => 'SULOT',
+);
 catalogo_ok(count($indicators) === 20, 'O catalogo 2027 deve conter 20 indicadores.');
 catalogo_ok(count($launches) === 240, 'O catalogo 2027 deve conter 240 lancamentos.');
 
@@ -111,12 +130,14 @@ foreach ($launches as $launch) {
     $expectedMeta = $metasByKey[$id . '-' . $month];
     $actualMeta = catalogo_numero($launch['meta_referencia']);
     catalogo_ok($actualMeta !== null && abs($actualMeta - $expectedMeta) <= 0.01, 'Meta divergente no lancamento ' . $launch['id'] . '.');
+    catalogo_ok((string) ($launch['unidade_apuradora'] ?? '') === $unidadesPreenchedoras[$id], 'Unidade preenchedora divergente no lancamento ' . $launch['id'] . '.');
 }
 
 foreach ($indicators as $indicator) {
     $id = (int) $indicator['id'];
     catalogo_ok(in_array($indicator['unidade_medida'], $units, true), 'Unidade invalida no indicador ' . $id . '.');
     catalogo_ok(isset($rulesById[$id]), 'Regra ausente para o indicador ' . $id . '.');
+    catalogo_ok((string) $indicator['unidade_apuradora'] === $unidadesPreenchedoras[$id], 'Unidade preenchedora divergente no indicador ' . $id . '.');
     $rule = $rulesById[$id];
     $expectedType = $automatic[$id] ?? 'manual_homologado';
     catalogo_ok($indicator['tipo_calculo'] === $expectedType, 'Tipo de calculo divergente no indicador ' . $id . '.');

@@ -4,7 +4,8 @@ Este diretório contém os scripts para criar a base local `Estrategia_2027` e c
 
 ## Premissas do MVP
 
-- Unidades apuradoras e diretorias fictícias, com sufixo `-MVP`.
+- Unidades preenchedoras vinculadas conforme a coluna B (Unidade) do `Consolidado_2027_Formulas_Revisadas.xlsx`: SUCOL, SUNEG, DILOT, GELOF, SURCI e SULOT.
+- As diretorias homologadoras permanecem com os identificadores `-MVP` até a etapa de vinculação das unidades homologadoras.
 - Preenchimento manual pela unidade apuradora.
 - Evidência obrigatória como documento anexado.
 - Periodicidade mensal para todos os indicadores.
@@ -53,10 +54,14 @@ sqlcmd -S ".\SQLEXPRESS01" -E -b -I -f 65001 -d Estrategia_2027 -i ".\database\s
 
 # 13. Adequar o ciclo 2027 à apresentação oficial (metas, curvas, fórmulas, marcos e textos)
 sqlcmd -S ".\SQLEXPRESS01" -E -b -I -f 65001 -d Estrategia_2027 -i ".\database\sqlserver\2027\12-conformidade-apresentacao-2027.sql"
+
+# 14. Vincular os indicadores às unidades preenchedoras da coluna B do consolidado revisado
+sqlcmd -S ".\SQLEXPRESS01" -E -b -I -f 65001 -d Estrategia_2027 -i ".\database\sqlserver\2027\13-vincula-unidades-preenchedoras-2027.sql"
 ```
 
 Os scripts `07` a `11` registram a evolução incremental dos cálculos do MVP; o script `12` é a
-consolidação final de conformidade com a apresentação e deve ser sempre o último executado.
+consolidação final de conformidade com a apresentação e o script `13` aplica a vinculação das
+unidades preenchedoras. Execute-os nessa ordem em bases novas ou existentes.
 
 O parâmetro `-I` é necessário porque o schema possui índices que exigem `QUOTED_IDENTIFIER ON`. O parâmetro `-f 65001` garante a leitura correta dos textos em UTF-8.
 
@@ -66,7 +71,7 @@ O parâmetro `-I` é necessário porque o schema possui índices que exigem `QUO
 - 20 indicadores do ciclo 2027.
 - 20 regras de preenchimento manual (`manual_homologado`).
 - 20 frequências de cobrança operacional mensais.
-- 14 unidades (7 reais legadas + 7 fictícias `-MVP`).
+- 14 unidades no seed inicial (7 reais legadas + 7 fictícias `-MVP`); o script `13` inclui SUNEG e GELOF, totalizando 16 unidades no catálogo.
 - 8 diretorias (4 reais legadas + 4 fictícias `-MVP`).
 - 7 grupos de preenchimento `GRP-*-MVP`.
 - 19 usuários: os 8 existentes copiados do banco 2026 e 11 usuários de teste do MVP.
@@ -78,6 +83,13 @@ O parâmetro `-I` é necessário porque o schema possui índices que exigem `QUO
 - 100 metas plurianuais de referência (20 indicadores x 5 anos), armazenadas na configuração `metasPlurianuais`.
 - As metas seguem a apresentação oficial e o consolidado revisado, detalhados em [`docs/especificacao-indicadores-2027.md`](../../../docs/especificacao-indicadores-2027.md).
 - O script `12-conformidade-apresentacao-2027.sql` reaplica os mesmos valores e regras em bases já carregadas, de forma idempotente.
+
+## O que o script de unidades preenchedoras faz
+
+- Atualiza `dbo.indicadores.unidade_apuradora` conforme a coluna B (Unidade) do consolidado revisado: SUCOL (6 indicadores), SUNEG (3), DILOT (2), GELOF (4), SURCI (2) e SULOT (3).
+- Atualiza `dbo.lancamentos.unidade_apuradora` de todas as competências de 2027 para refletir a unidade do indicador.
+- Inclui SUNEG e GELOF na configuração `unidades`, que já participam dos grupos de preenchimento `DICOT` e `SUCTF`.
+- Mantém inalterada a diretoria homologadora (`diretoria_responsavel`) nesta etapa.
 
 ## O que o script de prazos cria
 
@@ -156,7 +168,8 @@ Em 04/12/2026, a carga foi executada com sucesso em `LUKIN\SQLEXPRESS01`:
 A auditoria foi limpa após os testes de validação da carga inicial.
 
 O script `03-metas-2027.sql`, os scripts incrementais `07` a `11`, o consolidado
-`12-conformidade-apresentacao-2027.sql` e a carga fictícia `seed-dados-ficticios-2027.php`
+`12-conformidade-apresentacao-2027.sql`, o vínculo de unidades
+`13-vincula-unidades-preenchedoras-2027.sql` e a carga fictícia `seed-dados-ficticios-2027.php`
 compõem a configuração de conformidade. Para bases locais já carregadas, execute o script `12` e,
 se for uma base de testes com dados fictícios, regenere a massa com `--force`:
 
@@ -245,7 +258,7 @@ Resultado esperado:
 | Grupos | 11 |
 | Pilares | 4 |
 | Objetivos | 7 |
-| Unidades | 14 |
+| Unidades | 16 (14 do seed inicial + SUNEG e GELOF após o script 13) |
 | Diretorias | 8 |
 | Frequências | 20 |
 | Regras | 20 |

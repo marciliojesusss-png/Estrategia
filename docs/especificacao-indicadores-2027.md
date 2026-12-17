@@ -13,7 +13,8 @@ apresentação oficial e o consolidado revisado de fórmulas.
 
 ## Premissas
 
-- Unidades e diretorias são fictícias (`-MVP`).
+- As **unidades preenchedoras** seguem a coluna B (Unidade) da planilha `Consolidado_2027_Formulas_Revisadas.xlsx`: SUCOL, SUNEG, DILOT, GELOF, SURCI e SULOT.
+- As **unidades homologadoras** (diretorias responsáveis) permanecem como estavam no MVP nesta etapa; a vinculação será feita em etapa posterior.
 - O preenchimento é feito pela unidade apuradora, com evidência anexada conforme a regra de governança.
 - A periodicidade é mensal para todos os indicadores; a consolidação e os fechamentos seguem a regra de cada um.
 - **18 indicadores possuem cálculo automático** no backend (`CalculoIndicadoresService`) e no frontend (`formulas.js`).
@@ -42,28 +43,43 @@ apresentação oficial e o consolidado revisado de fórmulas.
 
 ## Quadro dos indicadores
 
-| ID | Plano | Indicador | Fórmula | Unidade | Meta 2027 | Entrada / cálculo |
-|---:|---|---|---|---|---|---|
-| 3 | PEI | Clientes Ativos em Canais Digitais | Resultado oficial: média móvel de 12 meses (quantidade); complemento: (média móvel 12 meses ÷ mesma média um ano antes − 1) × 100 | inteiro (quantidade de clientes) | 3,81 mi; curva trimestral 3,15 / 3,58 / 3,68 / 3,81 mi | Média móvel de 12 meses atual e do ano anterior; automático |
-| 2 | PEI | Índice de Satisfação de Clientes (NPS) | % promotores − % detratores | pontos (−100 a 100) | 61 | % promotores e % detratores; automático |
-| 22 | PEI | Arrecadação Gerada com o Ecossistema | 2027: soma da arrecadação via ecossistema no ano (R$); 2028–2031: variação percentual anual | moeda (R$) | R$ 200 mi | Componentes LOTEX, novos jogos, canais, loterias estaduais e outras; automático |
-| 12 | PEI | Clima Organizacional (GPTW) | Média geral da pesquisa GPTW (metodologia Index) | pontos | 62 | Manual; plurianual 62 / 64 / 66 / 68 / 70 |
-| 24 | PEI | Inovação em Desenvolvimento de TI | (Etapa realizada ÷ etapa prevista) × 100, com pesos por etapa no ano: 1S 75% e 2S 25% | percentual | 1S lançamento da plataforma com novo produto; 2S migração de 1 produto de prognóstico numérico (75% + 25%) | Marcos semestrais (Sim/Não); automático |
-| 25 | PEI | Arrecadação Total | Soma da arrecadação de todos os produtos de loterias no ano (R$) | moeda (R$) | R$ 28,44 bi (piso condicional: maior entre R$ 28,44 bi e realizado 2026 + 3,5%) | Componentes de arrecadação; automático |
-| 26 | PEI | Arrecadação de Base | Arrecadação bruta elegível − exclusões (acumulados acima da normalidade e concursos especiais); comparação anual complementar | moeda (R$) | R$ 18,7 bi | Bruta, exclusões e base do ano anterior (opcional); automático |
-| 6 | PEI | Índice de Eficiência Operacional (IEO) | (Despesas G&A + serviços de pagamento + outras despesas operacionais) ÷ (receitas operacionais − tributos) × 100 | percentual (menor é melhor) | ≤ 23,55% | Componentes de despesa e receita; automático |
-| 7 | PEI | Lucro Líquido Recorrente | Lucro líquido do exercício, excluídos itens não recorrentes | moeda (R$) | R$ 1,54 bi | Lucro líquido recorrente do mês; automático |
-| 18 | PEI | Princípios de Jogo Responsável (RGF-WLA) | Nível de certificação RGF obtido junto à WLA | inteiro (nível) | Nível 3 | Manual; Nível 4 a partir de 2028 |
-| 4 | PN | Aprimoramento da Experiência do Cliente | (Melhorias entregues acumuladas ÷ 15 melhorias definidas no ano) × 100 | percentual | 40% (6 de 15 ações); 1T 1, 2T 2, 3T 1, 4T 2 | Melhorias acumuladas; automático |
-| 27 | PN | Ampliação da Capacidade de Novos Negócios | (Etapa realizada ÷ etapa prevista) × 100 | percentual | 1 contratação, parceria ou oportunidade em 2027 | Marco único (Sim/Não); automático |
-| 13 | PN | Mulheres Gestoras | (Mulheres gestoras ÷ total de gestores) × 100, apurado mensalmente | percentual | 42,5% | Mulheres gestoras e total de gestores; automático |
-| 14 | PN | Diversidade na Gestão | (Gestores pretos, pardos, amarelos ou indígenas e/ou PcD ÷ total de gestores) × 100, apurado mensalmente | percentual | 35% | Gestores enquadrados e total de gestores; automático |
-| 15 | PN | Capacitação dos Empregados | (Concluintes da Trilha de Desenvolvimento ÷ total de empregados com função) × 100 | percentual | 90% | Concluintes e total com função; automático |
-| 28 | PN | Inovação do Canal Digital de Loterias | M1 + M2 + M3 + M4 ou M5, limitado a 100%: M1 15%, M2 20%, M3 15%, M4 ou M5 50% | percentual | Benchmark, diagnóstico e oportunidades concluídos; ≥ 2 melhorias implantadas ou novo app | Marcos M1–M5 (Sim/Não; M4 e M5 alternativos); automático |
-| 29 | PN | Taxa de Conversão de Ofertas de Push | (Conversão do grupo de tratamento − conversão do grupo de controle) ÷ conversão do grupo de controle × 100 | percentual | 1,5% de conversão incremental | Conversões dos grupos; automático |
-| 30 | PN | Eficiência de Processos | M1 20% + M2 25% + M3 25% + M4 30%, com limites de 100% em cada componente | percentual | Mapear e diagnosticar processos críticos; propostas ≥ 50%; implantações ≥ 20% | Contagens de processos/propostas/melhorias; automático |
-| 31 | PN | Iniciativas rumo ao Nível 4 da WLA | (Iniciativas concluídas ÷ iniciativas mapeadas) × 100, com pesos iguais | percentual | 75% (6 de 8 iniciativas) | Iniciativas concluídas e mapeadas (8); automático |
-| 16 | PN | Apoio ao Desenvolvimento Socioambiental | Nº de iniciativas socioambientais apoiadas no ano | inteiro | 4 iniciativas | Iniciativas acumuladas; automático |
+| ID | Unidade preenchedora | Plano | Indicador | Fórmula | Unidade | Meta 2027 | Entrada / cálculo |
+|---:|---|---|---|---|---|---|---|
+| 3 | SUCOL | PEI | Clientes Ativos em Canais Digitais | Resultado oficial: média móvel de 12 meses (quantidade); complemento: (média móvel 12 meses ÷ mesma média um ano antes − 1) × 100 | inteiro (quantidade de clientes) | 3,81 mi; curva trimestral 3,15 / 3,58 / 3,68 / 3,81 mi | Média móvel de 12 meses atual e do ano anterior; automático |
+| 2 | SUCOL | PEI | Índice de Satisfação de Clientes (NPS) | % promotores − % detratores | pontos (−100 a 100) | 61 | % promotores e % detratores; automático |
+| 22 | SUNEG | PEI | Arrecadação Gerada com o Ecossistema | 2027: soma da arrecadação via ecossistema no ano (R$); 2028–2031: variação percentual anual | moeda (R$) | R$ 200 mi | Componentes LOTEX, novos jogos, canais, loterias estaduais e outras; automático |
+| 12 | DILOT | PEI | Clima Organizacional (GPTW) | Média geral da pesquisa GPTW (metodologia Index) | pontos | 62 | Manual; plurianual 62 / 64 / 66 / 68 / 70 |
+| 24 | SUNEG | PEI | Inovação em Desenvolvimento de TI | (Etapa realizada ÷ etapa prevista) × 100, com pesos por etapa no ano: 1S 75% e 2S 25% | percentual | 1S lançamento da plataforma com novo produto; 2S migração de 1 produto de prognóstico numérico (75% + 25%) | Marcos semestrais (Sim/Não); automático |
+| 25 | SUCOL | PEI | Arrecadação Total | Soma da arrecadação de todos os produtos de loterias no ano (R$) | moeda (R$) | R$ 28,44 bi (piso condicional: maior entre R$ 28,44 bi e realizado 2026 + 3,5%) | Componentes de arrecadação; automático |
+| 26 | SUCOL | PEI | Arrecadação de Base | Arrecadação bruta elegível − exclusões (acumulados acima da normalidade e concursos especiais); comparação anual complementar | moeda (R$) | R$ 18,7 bi | Bruta, exclusões e base do ano anterior (opcional); automático |
+| 6 | GELOF | PEI | Índice de Eficiência Operacional (IEO) | (Despesas G&A + serviços de pagamento + outras despesas operacionais) ÷ (receitas operacionais − tributos) × 100 | percentual (menor é melhor) | ≤ 23,55% | Componentes de despesa e receita; automático |
+| 7 | GELOF | PEI | Lucro Líquido Recorrente | Lucro líquido do exercício, excluídos itens não recorrentes | moeda (R$) | R$ 1,54 bi | Lucro líquido recorrente do mês; automático |
+| 18 | SURCI | PEI | Princípios de Jogo Responsável (RGF-WLA) | Nível de certificação RGF obtido junto à WLA | inteiro (nível) | Nível 3 | Manual; Nível 4 a partir de 2028 |
+| 4 | SULOT | PN | Aprimoramento da Experiência do Cliente | (Melhorias entregues acumuladas ÷ 15 melhorias definidas no ano) × 100 | percentual | 40% (6 de 15 ações); 1T 1, 2T 2, 3T 1, 4T 2 | Melhorias acumuladas; automático |
+| 27 | SUNEG | PN | Ampliação da Capacidade de Novos Negócios | (Etapa realizada ÷ etapa prevista) × 100 | percentual | 1 contratação, parceria ou oportunidade em 2027 | Marco único (Sim/Não); automático |
+| 13 | GELOF | PN | Mulheres Gestoras | (Mulheres gestoras ÷ total de gestores) × 100, apurado mensalmente | percentual | 42,5% | Mulheres gestoras e total de gestores; automático |
+| 14 | GELOF | PN | Diversidade na Gestão | (Gestores pretos, pardos, amarelos ou indígenas e/ou PcD ÷ total de gestores) × 100, apurado mensalmente | percentual | 35% | Gestores enquadrados e total de gestores; automático |
+| 15 | DILOT | PN | Capacitação dos Empregados | (Concluintes da Trilha de Desenvolvimento ÷ total de empregados com função) × 100 | percentual | 90% | Concluintes e total com função; automático |
+| 28 | SULOT | PN | Inovação do Canal Digital de Loterias | M1 + M2 + M3 + M4 ou M5, limitado a 100%: M1 15%, M2 20%, M3 15%, M4 ou M5 50% | percentual | Benchmark, diagnóstico e oportunidades concluídos; ≥ 2 melhorias implantadas ou novo app | Marcos M1–M5 (Sim/Não; M4 e M5 alternativos); automático |
+| 29 | SUCOL | PN | Taxa de Conversão de Ofertas de Push | (Conversão do grupo de tratamento − conversão do grupo de controle) ÷ conversão do grupo de controle × 100 | percentual | 1,5% de conversão incremental | Conversões dos grupos; automático |
+| 30 | SULOT | PN | Eficiência de Processos | M1 20% + M2 25% + M3 25% + M4 30%, com limites de 100% em cada componente | percentual | Mapear e diagnosticar processos críticos; propostas ≥ 50%; implantações ≥ 20% | Contagens de processos/propostas/melhorias; automático |
+| 31 | SURCI | PN | Iniciativas rumo ao Nível 4 da WLA | (Iniciativas concluídas ÷ iniciativas mapeadas) × 100, com pesos iguais | percentual | 75% (6 de 8 iniciativas) | Iniciativas concluídas e mapeadas (8); automático |
+| 16 | SUCOL | PN | Apoio ao Desenvolvimento Socioambiental | Nº de iniciativas socioambientais apoiadas no ano | inteiro | 4 iniciativas | Iniciativas acumuladas; automático |
+
+
+## Unidades preenchedoras (coluna B do consolidado revisado)
+
+| Unidade preenchedora | Indicadores (ID) | Quantidade |
+|---|---|---:|
+| SUCOL | 3 (Clientes Ativos), 2 (NPS), 26 (Arrecadação de Base), 25 (Arrecadação Total), 16 (Apoio Socioambiental), 29 (Push) | 6 |
+| SUNEG | 24 (Inovação em TI), 22 (Ecossistema), 27 (Ampliação de Novos Negócios) | 3 |
+| DILOT | 12 (GPTW), 15 (Capacitação) | 2 |
+| GELOF | 7 (Lucro Líquido Recorrente), 6 (IEO), 13 (Mulheres Gestoras), 14 (Diversidade na Gestão) | 4 |
+| SURCI | 18 (RGF-WLA), 31 (Iniciativas rumo ao Nível 4 da WLA) | 2 |
+| SULOT | 4 (Aprimoramento), 28 (Inovação do Canal Digital), 30 (Eficiência de Processos) | 3 |
+
+- O script `database/sqlserver/2027/13-vincula-unidades-preenchedoras-2027.sql` atualiza `dbo.indicadores.unidade_apuradora`, alinha o snapshot de `dbo.lancamentos.unidade_apuradora` das competências de 2027 e inclui SUNEG e GELOF em `configuracoes.unidades`.
+- As diretorias homologadoras (`diretoria_responsavel`) não foram alteradas nesta etapa.
 
 ## Metas mensais e curvas
 
@@ -176,5 +192,5 @@ php tests\calculo-indicadores-backend.test.php
 node tests\formulas.test.js
 ```
 
-Script de adequação: `database/sqlserver/2027/12-conformidade-apresentacao-2027.sql` (idempotente,
-executa somente em `Estrategia_2027`).
+Scripts de adequação: `database/sqlserver/2027/12-conformidade-apresentacao-2027.sql` e
+`database/sqlserver/2027/13-vincula-unidades-preenchedoras-2027.sql` (idempotentes, executam somente em `Estrategia_2027`).

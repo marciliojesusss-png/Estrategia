@@ -124,6 +124,13 @@ O ciclo 2027 foi adequado à apresentação oficial e ao consolidado revisado de
 
 Detalhamento completo em [`especificacao-indicadores-2027.md`](especificacao-indicadores-2027.md).
 
+## Vinculação das unidades preenchedoras 2027 (17/12/2026)
+
+- Aplicado o script `database/sqlserver/2027/13-vincula-unidades-preenchedoras-2027.sql` no banco `Estrategia_2027`.
+- Indicadores vinculados às unidades da coluna B do `Consolidado_2027_Formulas_Revisadas.xlsx`: SUCOL (6), SUNEG (3), DILOT (2), GELOF (4), SURCI (2) e SULOT (3).
+- `dbo.lancamentos.unidade_apuradora` das competências de 2027 alinhado ao indicador.
+- SUNEG e GELOF incluídas em `configuracoes.unidades`; as diretorias homologadoras permanecem inalteradas até a próxima etapa.
+
 ## Encerrar as instâncias
 
 Feche os terminais ou interrompa os processos nas portas:
