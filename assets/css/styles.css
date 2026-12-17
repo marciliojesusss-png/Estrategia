@@ -7626,9 +7626,13 @@ html[data-theme="light"] .painel-pilares__grafico canvas {
 }
 
 .executive-performance-card.executive-performance-amarelo {
-  --perf-top: #946408;
-  --perf-mid: #7a5105;
-  --perf-bottom: #5a3a03;
+  --perf-top: #a67408;
+  --perf-mid: #865f06;
+  --perf-bottom: #624404;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.015) 30%, rgba(0, 0, 0, 0.14) 100%),
+    radial-gradient(95% 130% at 100% 0%, rgba(243, 181, 27, 0.40) 0%, rgba(243, 181, 27, 0.10) 38%, rgba(243, 181, 27, 0) 62%),
+    linear-gradient(155deg, var(--perf-top) 0%, var(--perf-mid) 50%, var(--perf-bottom) 100%);
 }
 
 .executive-performance-card.executive-performance-vermelho {
