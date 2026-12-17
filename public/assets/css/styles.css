@@ -1350,19 +1350,19 @@ button:focus-visible {
 }
 
 .pilar-gauge-ok .pilar-card-status {
-  color: #74f290;
+  color: #62e39b;
 }
 
 .pilar-gauge-attention .pilar-card-status {
-  color: #ffac59;
+  color: #ffd15c;
 }
 
 .pilar-gauge-progress .pilar-card-status {
-  color: #ffd35a;
+  color: #7ddcff;
 }
 
 .pilar-gauge-neutral .pilar-card-status {
-  color: #9eb5ce;
+  color: #b9c8d8;
 }
 
 .executive-chart-panel canvas {
@@ -6435,11 +6435,11 @@ select:disabled {
   }
 
   html[data-theme="light"] .pilar-gauge-attention .pilar-card-status {
-    color: #a64f00;
+    color: #8a6100;
   }
 
   html[data-theme="light"] .pilar-gauge-progress .pilar-card-status {
-    color: #8a6100;
+    color: #075887;
   }
 
   html[data-theme="light"] .pilar-gauge-neutral .pilar-card-status {

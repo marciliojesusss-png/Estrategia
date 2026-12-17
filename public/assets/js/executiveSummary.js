@@ -35,6 +35,13 @@
     sem_dados: { label: "Indicadores sem dados", situation: "Sem dados" }
   };
   const CHART_DEVICE_PIXEL_RATIO = Math.min(Math.max(window.devicePixelRatio || 1, 2), 3);
+  const STATUS_PALETTE = Object.freeze({
+    ok: "#24b86a",
+    attention: "#f3b51b",
+    critical: "#e04455",
+    tracking: "#2d9cdb",
+    neutral: "#8ca3b8"
+  });
   let chartInstance = null;
 
   function neonParseColor(value) {
@@ -1225,10 +1232,11 @@
   }
 
   function gaugeColor(status) {
-    if (status === "Atingido") return "#35d65b";
-    if (status === "Abaixo da meta") return "#ff7a00";
-    if (status === "Em acompanhamento") return "#f9c846";
-    return "#91a7bd";
+    if (status === "Atingido" || status === "Superado") return STATUS_PALETTE.ok;
+    if (status === "Abaixo da meta") return STATUS_PALETTE.attention;
+    if (status === "Crítico") return STATUS_PALETTE.critical;
+    if (status === "Em acompanhamento") return STATUS_PALETTE.tracking;
+    return STATUS_PALETTE.neutral;
   }
 
   function gaugeTone(status) {
@@ -1369,10 +1377,10 @@
 
     if (!groups.length || !window.Chart) return;
     const chartSegments = [
-      { label: "Atingido", situation: "Atingido", key: "achieved", color: "#35d65b", muted: "rgba(53, 214, 91, 0.26)" },
-      { label: "Abaixo da meta", situation: "Abaixo da meta", key: "attention", color: "#ff7a00", muted: "rgba(255, 122, 0, 0.28)" },
-      { label: "Em acompanhamento", situation: "Em acompanhamento", key: "tracking", color: "#f9c846", muted: "rgba(249, 200, 70, 0.28)" },
-      { label: "Sem dados", situation: "Sem dados", key: "noData", color: "#91a7bd", muted: "rgba(145, 167, 189, 0.32)" }
+      { label: "Atingido", situation: "Atingido", key: "achieved", color: STATUS_PALETTE.ok, muted: neonRgba(STATUS_PALETTE.ok, 0.26) },
+      { label: "Abaixo da meta", situation: "Abaixo da meta", key: "attention", color: STATUS_PALETTE.attention, muted: neonRgba(STATUS_PALETTE.attention, 0.28) },
+      { label: "Em acompanhamento", situation: "Em acompanhamento", key: "tracking", color: STATUS_PALETTE.tracking, muted: neonRgba(STATUS_PALETTE.tracking, 0.28) },
+      { label: "Sem dados", situation: "Sem dados", key: "noData", color: STATUS_PALETTE.neutral, muted: neonRgba(STATUS_PALETTE.neutral, 0.32) }
     ];
     const activeFilter = hasChartFilter();
     const isSelectedSegment = (row, situation) => (
